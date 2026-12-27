@@ -1,0 +1,111 @@
+{
+  "full": {
+    "bag": [
+      "8733cb195999bd3908bf34ed03af4ea6115774ec0d6820f3c135e5663bef5343"
+    ],
+    "buy": [
+      "78f530460bf0ced34cc736ceb0345f4f71b8c826246cc3466ca7917216dfcd28"
+    ],
+    "field": [
+      "4b9d035e2221f6a925185eb872a3b7aeb0aa9e7e6b9d0eb2b0957fee71179052"
+    ],
+    "offer": [
+      "78f530460bf0ced34cc736ceb0345f4f71b8c826246cc3466ca7917216dfcd28"
+    ],
+    "paid": [
+      "78f530460bf0ced34cc736ceb0345f4f71b8c826246cc3466ca7917216dfcd28"
+    ],
+    "shop": [
+      "f1f4ba0acdc728bca3405cdf7f313b171e1a433a9b765e4e422f303a9ab63762"
+    ]
+  },
+  "inventory": {
+    "field": [
+      "8909f5f64c559c9e574c59da63d69e1c267553b6fe73f1930e18037a756ebc52"
+    ],
+    "gear": [
+      "a576c34cd75d6571b35c3f289cdab2e90e77a6001596345dad8c0e1ac9af11cc"
+    ],
+    "inventory": [
+      "1bff7aab18d9e67bd35003b46e44076e49f1d3912cc14e5f36063fe7dfaadacb"
+    ],
+    "picker": [
+      "df49c8572ce30c75ddd6caf17afb28e0a50a7858baf33259180e8c3de3619b22"
+    ],
+    "status": [
+      "63f3f7d42d96f0b0ed2b1273b2ee139b8e44d79f7e1f27557d415abff3ce1b18"
+    ]
+  },
+  "limit": {
+    "bag": [
+      "dc0838d7eeaa3148ac4c7a3b02a19ee7657b3287d869119412e7c311c8ff9726"
+    ],
+    "buy": [
+      "78f530460bf0ced34cc736ceb0345f4f71b8c826246cc3466ca7917216dfcd28"
+    ],
+    "field": [
+      "4b9d035e2221f6a925185eb872a3b7aeb0aa9e7e6b9d0eb2b0957fee71179052"
+    ],
+    "offer": [
+      "78f530460bf0ced34cc736ceb0345f4f71b8c826246cc3466ca7917216dfcd28"
+    ],
+    "paid": [
+      "78f530460bf0ced34cc736ceb0345f4f71b8c826246cc3466ca7917216dfcd28"
+    ],
+    "shop": [
+      "f1f4ba0acdc728bca3405cdf7f313b171e1a433a9b765e4e422f303a9ab63762"
+    ]
+  },
+  "navigation": {
+    "field": [
+      "ad32412f5ce680a92d8dd87b073a0dc4615577d7659df2f93d4d095a523525ca",
+      "8697d309008dbb00935855206a8fb8d3470611e575af10fc5253aec59da4e776"
+    ],
+    "menu": [
+      "a904e6cf44894d0268252debecbdc70f7171985239c2f1f784c0d76ae8e0888a"
+    ],
+    "row4": [
+      "250052eb52a8f81c0118c556fc4cac1ff3cd164981dab42ba5caa972c8b1c473"
+    ]
+  },
+  "poor": {
+    "bag": [
+      "bd0c3a28ac8036b677eee6545f37d9f3549ffcaf7f194c47b4de5c3aa97f4ce8"
+    ],
+    "buy": [
+      "5e36c5cd7e627c8c773dafca38706087ba0452229a8eacb92efb5def000e9bf1"
+    ],
+    "field": [
+      "4b9d035e2221f6a925185eb872a3b7aeb0aa9e7e6b9d0eb2b0957fee71179052"
+    ],
+    "offer": [
+      "5e36c5cd7e627c8c773dafca38706087ba0452229a8eacb92efb5def000e9bf1"
+    ],
+    "paid": [
+      "5e36c5cd7e627c8c773dafca38706087ba0452229a8eacb92efb5def000e9bf1"
+    ],
+    "shop": [
+      "e034b13f36da7c2a0072a76e3ad0d3e433925eec0e4017db561e8b6d73731bad"
+    ]
+  },
+  "sale": {
+    "bag": [
+      "138dd7ec70a4cbc430ec9fb08f598fefee7c21620a211eb8a8ef34bf7744456f"
+    ],
+    "buy": [
+      "78f530460bf0ced34cc736ceb0345f4f71b8c826246cc3466ca7917216dfcd28"
+    ],
+    "field": [
+      "4b9d035e2221f6a925185eb872a3b7aeb0aa9e7e6b9d0eb2b0957fee71179052"
+    ],
+    "offer": [
+      "f5b5b564bc2b36658e695b1e566b3b7dd4930e251415e9e090af0437387ff38f"
+    ],
+    "paid": [
+      "1f7602a78287c828c75a2a8f520441721ac0758966c12732b72cf09c3dd4bd15"
+    ],
+    "shop": [
+      "f1f4ba0acdc728bca3405cdf7f313b171e1a433a9b765e4e422f303a9ab63762"
+    ]
+  }
+}

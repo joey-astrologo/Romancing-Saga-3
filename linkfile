@@ -1,0 +1,4 @@
+[objects]
+main.o
+opaque.o
+data.o

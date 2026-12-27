@@ -1,0 +1,158 @@
+; C0:1BDA indexes by (opcode - $20) * 2. The prefix handler at
+; C0:1C8F instead uses the next byte times two, without a bounds test.
+; Physical table limits do not imply every slot occurs in an event.
+.BANK 0 SLOT 0
+.ORG $3AD6
+.SECTION "EventHandlerTable" FORCE
+EventHandlerTable:
+    .DW EventWideGlyph  ; 20
+    .DW EventWideGlyph  ; 21
+    .DW EventWideGlyph  ; 22
+    .DW EventWideGlyph  ; 23
+    .DW EventNewline  ; 24
+    .DW BeginEventChoices  ; 25
+    .DW AddEventChoice  ; 26
+    .DW ConfirmEventChoice  ; 27
+    .DW OpenFirstSlot  ; 28
+    .DW OpenSecondSlot  ; 29
+    .DW CloseEventWindow  ; 2A
+    .DW DelayEvent  ; 2B
+    .DW EventPause  ; 2C
+    .DW ToggleTextPalette  ; 2D
+    .DW ReturnFromEvent  ; 2E
+    .DW FollowEventChoice  ; 2F
+    .DW QueueEventChoice  ; 30
+    .DW RequireEventChoice  ; 31
+    .DW ReplaceEvent  ; 32
+    .DW BranchOnFlagRange  ; 33
+    .DW BranchOnFlagMask  ; 34
+    .DW MaskEventFlag  ; 35
+    .DW AssignEventFlag  ; 36
+    .DW IncrementEventFlag  ; 37
+    .DW DecrementEventFlag  ; 38
+    .DW PrintPartyCharacter  ; 39
+    .DW PrintEventItem  ; 3A
+    .DW PrintEventPlace  ; 3B
+    .DW OpenEventTextSlot  ; 3C
+    .DW PrintEventByte  ; 3D
+    .DW PrintEventWord  ; 3E
+    .DW OffsetEventText  ; 3F
+    .DW EventStoreByte  ; 40
+    .DW EventStoreWord  ; 41
+    .DW GrantEventItem  ; 42
+    .DW AbandonEventChain  ; 43
+    .DW PrintScratchTotal  ; 44
+    .DW CompareIndirectEventByte  ; 45
+    .DW SkipEventSelector  ; 46
+    .DW EventCallFF06A0  ; 47
+    .DW FillEventScratch  ; 48
+    .DW CheckFundsLimit  ; 49
+    .DW PrintEventCharacter  ; 4A
+    .DW SelectEventActor  ; 4B
+    .DW CheckPartyFunds  ; 4C
+    .DW SelectTextPresetOne  ; 4D
+    .DW EventSkipBytes  ; 4E
+    .DW DispatchExtendedEvent  ; 4F
+EventHandlerTableEnd:
+.ENDS
+
+.BANK 0 SLOT 0
+.ORG $3B36
+.SECTION "ExtendedEventHandlers" FORCE
+ExtendedEventHandlers:
+    .DW PrintEventPointerByte  ; 4F00
+    .DW PrintEventPointerWord  ; 4F01
+    .DW PrintEventBinaryByte  ; 4F02
+    .DW StoreEventPointerByte  ; 4F03
+    .DW StoreEventPointerWord  ; 4F04
+    .DW QueueWindowDigits  ; 4F05
+    .DW RestoreMemberPairs  ; 4F06
+    .DW EventWaitForButton  ; 4F07
+    .DW SendEventByte  ; 4F08
+    .DW SendEventWord  ; 4F09
+    .DW SendEventCommand  ; 4F0A
+    .DW RestartFromEvent  ; 4F0B
+    .DW FadeEventIn  ; 4F0C
+    .DW FadeEventOut  ; 4F0D
+    .DW RemoveBagStacks  ; 4F0E
+    .DW CheckPartyItem  ; 4F0F
+    .DW DebitPartyFunds  ; 4F10
+    .DW PrintCurrentPlace  ; 4F11
+    .DW PrintEventEnemy  ; 4F12
+    .DW PrintEventSkill  ; 4F13
+    .DW PrintEventFormation  ; 4F14
+    .DW PrintEventTitle  ; 4F15
+    .DW RandomEventTransfer  ; 4F16
+    .DW AddFlagToImmediate  ; 4F17
+    .DW PrintEventHexWord  ; 4F18
+    .DW CreditPartyFunds  ; 4F19
+    .DW SelectTextPresetTwo  ; 4F1A
+    .DW SelectTextPresetThree  ; 4F1B
+    .DW ArmEventCancel  ; 4F1C
+    .DW ClearTextPreset  ; 4F1D
+    .DW AddFlagByte  ; 4F1E
+    .DW WriteFlagByte  ; 4F1F
+    .DW ReadFlagByte  ; 4F20
+    .DW BranchOnFlagByte  ; 4F21
+    .DW SumEventBytes  ; 4F22
+    .DW MultiplyEventBytes  ; 4F23
+    .DW SetEventTextMode  ; 4F24
+    .DW ResetEventTextMode  ; 4F25
+    .DW StorePartyItems  ; 4F26
+    .DW TakeOnePerStoredItem  ; 4F27
+    .DW SubtractEventBytes  ; 4F28
+    .DW EnterEventPointer  ; 4F29
+    .DW PrintIndirectGlyph  ; 4F2A
+    .DW FlagToScratch  ; 4F2B
+    .DW ScratchToFlag  ; 4F2C
+    .DW SetEventParam9D  ; 4F2D
+    .DW AddThroughScratchPointer  ; 4F2E
+    .DW PrintScratchCharacter  ; 4F2F
+    .DW ReadWindowParameters  ; 4F30
+    .DW ReadEventTriple  ; 4F31
+    .DW CheckReserveFunds  ; 4F32
+    .DW CaptureEventOrigin  ; 4F33
+    .DW FindPartyCharacter  ; 4F34
+    .DW SetEventFixedColor  ; 4F35
+    .DW CycleEventFlag  ; 4F36
+    .DW FlashEventScreen  ; 4F37
+    .DW CreditReserveFunds  ; 4F38
+    .DW QueueEventTileSet  ; 4F39
+    .DW RestoreEventSound  ; 4F3A
+    .DW LoadScratchIndirect  ; 4F3B
+    .DW DebitReserveFunds  ; 4F3C
+    .DW PrintReserveQuotient  ; 4F3D
+    .DW PrintReserveHighDigits  ; 4F3E
+    .DW RandomEventByte  ; 4F3F
+    .DW ResetEventWindow  ; 4F40
+    .DW SetEventLayers  ; 4F41
+    .DW CompareMemberPairs  ; 4F42
+    .DW PrintCompactScratchByte  ; 4F43
+    .DW RemoveMatchingEquipment  ; 4F44
+    .DW StoreScratchIndirect  ; 4F45
+    .DW EventCallFF069C  ; 4F46
+    .DW SetEventColorWindow  ; 4F47
+    .DW IncrementEventMode  ; 4F48
+    .DW ClearEventMode  ; 4F49
+    .DW RequestColorFadeIn  ; 4F4A
+    .DW RequestColorFadeOut  ; 4F4B
+    .DW UnequipLeaderSlot  ; 4F4C
+    .DW SetEventBackdrop  ; 4F4D
+    .DW CountFlagBits  ; 4F4E
+    .DW SkipEventSelector  ; 4F4F
+    .DW AddStorageByte  ; 4F50
+    .DW UnequipMember  ; 4F51
+    .DW NormalizeEventFlags  ; 4F52
+    .DW SkipEventSelector  ; 4F53
+    .DW SendScratchCommand  ; 4F54
+    .DW IncrementEventByte  ; 4F55
+    .DW CompareEventBytes  ; 4F56
+    .DW ConsumeFirstItem  ; 4F57
+    .DW SkipEventSelector  ; 4F58
+    .DW SkipEventSelector  ; 4F59
+    .DW SkipEventSelector  ; 4F5A
+    .DW SkipEventSelector  ; 4F5B
+    .DW SkipEventSelector  ; 4F5C
+    .DW FadeEventOutSlow  ; 4F5D
+ExtendedEventHandlersEnd:
+.ENDS

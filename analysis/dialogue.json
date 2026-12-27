@@ -1,0 +1,64 @@
+{
+  "fixed": {
+    "path": "5fb39df7ec01de59ebecf8267f8b925c7c314a755c6d266d39f1f2a245f8be44",
+    "screens": {
+      "spoken": [
+        "0a88ae23a79e53c8a7dc32a3032df1e34cf93542f06c3fb0a1763464a54c5173"
+      ]
+    }
+  },
+  "renamed": {
+    "path": "47452a8086bf4b0b3c80f1a178ccdc0ed20f4c2c4f1073fee66f179ca5e232d9",
+    "screens": {
+      "spoken": [
+        "830fc8def0807eeda41371df657a9a8c01a2fb61f5a56f77060f7cf39201c130"
+      ]
+    }
+  },
+  "wait": {
+    "path": "3034e2881b803de1fc46425b9d0ec489efd351beeca074d3b1fe490137e6a92d",
+    "screens": {
+      "prompt": [
+        "0d0ca28d04a87817b215cd8414ce6ff2b7830547bdab846a9a50a7fa630c913f"
+      ],
+      "options": [
+        "f8fd08df36e384ccd999e435c30fea48cccd72d4f75233a70ed235302c12085e"
+      ],
+      "outcome": [
+        "1133c0bce0f19b88e798948dda1dac5211f20374b8dae854c25c393e15365f0f",
+        "86abe1dea3a2947ec2de7ec6a9d741b7cc51c1f14f4083629760169bb209edef",
+        "4d389325da7f7e401d7e90c1a9f7d85c2a8e534f68ff168cd93c7ee404cd8afd"
+      ]
+    }
+  },
+  "prepare": {
+    "path": "9b9361d44ab6c4cff8bd4c6680ddb5f67314f4edf0086dd87612da09e0498239",
+    "screens": {
+      "prompt": [
+        "0d0ca28d04a87817b215cd8414ce6ff2b7830547bdab846a9a50a7fa630c913f"
+      ],
+      "options": [
+        "41e469239f4bbbab2a5f47b888812e5d0bc533143a745bb5074a5d44342074c2"
+      ],
+      "outcome": [
+        "0567ee69bb9b48885e86a3bc0ef9c91e202ade1ed645bcc30dafa0265d8c29fc"
+      ]
+    }
+  },
+  "blocked-actor": {
+    "path": "93b67b28a76edf4df7a2d58ab80e98ceabb76797bca9b11e76bc1d6563148640",
+    "screens": {
+      "returned": [
+        "0567ee69bb9b48885e86a3bc0ef9c91e202ade1ed645bcc30dafa0265d8c29fc"
+      ]
+    }
+  },
+  "blocked-story": {
+    "path": "680b9ae5c0ef0d2bd05f0f9e8a566e4a7e0ab5a8f65e32dcfcbfcd860fb82658",
+    "screens": {
+      "returned": [
+        "0567ee69bb9b48885e86a3bc0ef9c91e202ade1ed645bcc30dafa0265d8c29fc"
+      ]
+    }
+  }
+}

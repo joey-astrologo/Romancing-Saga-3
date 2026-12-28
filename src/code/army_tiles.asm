@@ -128,18 +128,18 @@ LoadArmyFourPlanes:
     jsr.w DecodeArmyFourPlanes
 SendArmyTileBuffer:
     lda.b #$01
-    sta.l $004310
+    sta.l DMAP1
     lda.b #$18
-    sta.l $004311
+    sta.l BBAD1
     rep #$20
     lda.b $30
-    sta.l $004312
+    sta.l A1TL1
     sep #$20
     lda.b #$7F
-    sta.l $004314
+    sta.l A1B1
     rep #$20
     lda.b $2E
-    sta.l $004315
+    sta.l DASL1
     pla
     sta.l VMADDL
     sep #$20

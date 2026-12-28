@@ -42,7 +42,7 @@ BuildPartyBoundsAt22:
     sta (battleCommand),y
     tax
     sep #$20
-    lda.l $E6E400,x
+    lda.l romEnemyDimensions,x
     pha
     and.b #$0F
     asl a
@@ -478,7 +478,7 @@ CheckBattleSpriteSize:
     and.w #$1FFF
     tax
     sep #$20
-    lda.l $E6E400,x
+    lda.l romEnemyDimensions,x
     and.b #$0F
     asl a
     asl a
@@ -487,7 +487,7 @@ CheckBattleSpriteSize:
     bcc CheckBattleSpriteSizeAt1D
     bra CheckBattleSpriteSizeAt2B
 CheckBattleSpriteSizeAt1D:
-    lda.l $E6E400,x
+    lda.l romEnemyDimensions,x
     and.b #$F0
     lsr a
     lsr a
@@ -660,7 +660,7 @@ BuildEnemyBounds:
     sta (battleCommand),y
     tax
     sep #$20
-    lda.l $E6E400,x
+    lda.l romEnemyDimensions,x
     pha
     and.b #$0F
     asl a

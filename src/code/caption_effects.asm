@@ -7,13 +7,13 @@ ToggleCaptionSound:
     lda.b $AD
     bit.b #$01
     bne ToggleCaptionSoundAt15
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     jsr.w PlayArmyEffect1A
     lda.b #$01
     tsb.b $AD
     bra ToggleCaptionSoundAt20
 ToggleCaptionSoundAt15:
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     jsr.w PlayArmyEffect19
     lda.b #$01
     trb.b $AD
@@ -29,18 +29,18 @@ ToggleCaptionSoundEnd:
 ToggleCaptionSoundFD:
     lda.b #$FD
 ToggleCaptionArgument:
-    sta.l $001C02
+    sta.l cpuMailboxParam
     ldx.b captionCursor
     lda.b $AD
     bit.b #$01
     bne ToggleCaptionSoundFDAt1B
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     jsr.w PlayArmyEffect1AWithParam
     lda.b #$01
     tsb.b $AD
     bra ToggleCaptionSoundFDAt26
 ToggleCaptionSoundFDAt1B:
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     jsr.w PlayArmyEffect19WithParam
     lda.b #$01
     trb.b $AD
@@ -149,17 +149,17 @@ FillCaptionMapRun:
     clc
     adc.b $32
     sta.b $32
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.b armyCounter
     sep #$20
     lda.b #$7F
     sta.b captionSourceBank
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b $30
     stz.b $31
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     asl a
@@ -407,7 +407,7 @@ ApplyArmyPalettesEnd:
 .SECTION "LightenSavedCaption" FORCE
 LightenSavedCaption:
     ldx.b captionCursor
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b armyTemp
     stz.b armyParam
     lda.b #$00
@@ -427,7 +427,7 @@ LightenSavedCaption:
     asl a
     asl a
     sta.b $32
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
 LightenSavedCaptionLoop27:
     lda.w wCaptionSavedColors,x
@@ -475,7 +475,7 @@ LightenSavedCaptionEnd:
 .SECTION "DarkenSavedCaption" FORCE
 DarkenSavedCaption:
     ldx.b captionCursor
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b armyTemp
     stz.b armyParam
     lda.b #$00
@@ -495,7 +495,7 @@ DarkenSavedCaption:
     asl a
     asl a
     sta.b $32
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
 DarkenSavedCaptionLoop27:
     lda.w wCaptionSavedColors,x
@@ -540,7 +540,7 @@ DarkenSavedCaptionEnd:
 .SECTION "SplitCaptionScroll" FORCE
 SplitCaptionScroll:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.l BBAD5
     lda.b #$42
     sta.l DMAP5
@@ -579,11 +579,11 @@ OffsetCaptionBands:
     rep #$20
     lda.w wCaptionFirstBand
     clc
-    adc.l $FA0001,x
+    adc.l CaptionBank+1,x
     sta.w wCaptionFirstBand
     lda.w wCaptionLastBand
     clc
-    adc.l $FA0003,x
+    adc.l CaptionBank+3,x
     sta.w wCaptionLastBand
     sep #$20
     rts
@@ -599,9 +599,9 @@ SetArmyCaptionRegister:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $7F44,y
     ply
     rts
@@ -617,9 +617,9 @@ AddArmyCaptionRegister:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     clc
     adc.w $7F44,y
     sta.w $7F44,y
@@ -635,32 +635,32 @@ AddArmyCaptionRegisterEnd:
 .SECTION "ClearCaptionChannel" FORCE
 ClearCaptionChannel:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyCounter
     stz.b $2F
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.b $30
-    lda.l $FA0005,x
+    lda.l CaptionBank+5,x
     sta.b $34
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     sta.b $36
     stz.b $37
     rep #$20
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b $32
     ldx.b armyCounter
     lda.w #$0E78
     clc
     adc.b $32
-    sta.l $004302,x
+    sta.l A1TL0,x
     sep #$20
     lda.b $34
-    sta.l $004300,x
+    sta.l DMAP0,x
     lda.b $30
-    sta.l $004301,x
+    sta.l BBAD0,x
     lda.b #$7F
-    sta.l $004304,x
-    sta.l $004307,x
+    sta.l A1B0,x
+    sta.l DASB0,x
     ldx.b $32
     lda.b #$F0
     sta.w $0E78,x
@@ -713,12 +713,12 @@ ClearCaptionChannelEnd:
 StartCaptionChannel:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyCounter
     clc
     adc.w #$0ECD
     sta.b captionSource
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b $30
     tax
     sep #$20
@@ -828,12 +828,12 @@ MakeCaptionBandsEnd:
 StepCaptionChannel:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyCounter
     clc
     adc.w #$0ECD
     sta.b captionSource
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b $30
     tax
     sep #$20

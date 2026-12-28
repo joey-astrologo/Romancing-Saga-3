@@ -146,7 +146,7 @@ AddPanelWeaponsLoop03:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE379F,x
+    lda.l romWeaponActions,x
     cmp.b #$FF
     beq AddPanelWeaponsAt5A
     sta.b battleActionID

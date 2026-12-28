@@ -323,7 +323,7 @@ DrawPeriodArea:
     asl a
     asl a
     tax
-    lda.l $EF23A4,x
+    lda.l romTradeAreas+$4,x
     and.w #$00FF
     jsr.w DrawTradeName10
     rts

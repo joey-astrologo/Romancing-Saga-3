@@ -1091,11 +1091,11 @@ FxMeasureTargetAt19:
     lda.w wC1Param1
     bit.b #$40
     bne FxMeasureTargetAt3B
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1TrackLoopCount,y
     rts
 FxMeasureTargetAt3B:
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1TrackAmplitude,y
     rts
 FxMeasureTargetEnd:

@@ -35,7 +35,8 @@ TILES = (
     (0x21F200,0x21E7A0),
 )
 # E1:F200 itself is a duplicate, so D6:FF40 uses its encoded counterpart directly.
-COPIES = ((0x16C000,0x21B000,0x2360),(0x16E360,0x21D620,0x1BE0),
+# Sixteen unindexed empty pages match sixteen consecutive encoded FieldPages.
+COPIES = ((0x0D0C21,0x0D1061,16*68),(0x16C000,0x21B000,0x2360),(0x16E360,0x21D620,0x1BE0),
           (0x16FF40,0x21E7A0,32),(0x16FF60,0x21F220,160),
           *((p,q,32) for p,q in TILES),(0x2A5A75,0x2A5875,395))
 

@@ -685,7 +685,7 @@ SelectStrongestOrderWeaponLoop25:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE379F,x
+    lda.l romWeaponActions,x
     sta.b battleActionID
     ldx.b battleResult
     phx
@@ -960,7 +960,7 @@ TryWeaponTechnique:
     lda (battleActor),y
     bra TryWeaponTechniqueAt2B
 TryWeaponTechniqueAt17:
-    lda.l $FE3800
+    lda.l romArtCategories+$1
     sta.b battleWorkWord
     stz.b $8B
     ldx.w #$0002
@@ -1136,7 +1136,7 @@ ChooseSpellOrderAt0B:
     bit.b battleWorkB
     beq ChooseSpellOrderAt42
     ldy.w #$0008
-    lda.l $D7E5B2,x
+    lda.l romSpellOrders,x
     sta (battleCommand),y
 ChooseSpellOrderAt42:
     jsr.w ChooseSchoolDefault
@@ -1284,7 +1284,7 @@ ChooseSchoolDefaultLoop31:
     bra ChooseSchoolDefaultLoop31
 ChooseSchoolDefaultAt38:
     ldy.w #$0008
-    lda.l $D7E5B2,x
+    lda.l romSpellOrders,x
     sta (battleCommand),y
 ChooseSchoolDefaultAt41:
     ldy.w #$0007
@@ -2074,7 +2074,7 @@ ChooseStrongestSchoolAt25:
     phy
     sta.b battleProficiency
     ldy.w #$0008
-    lda.l $D7E5B2,x
+    lda.l romSpellOrders,x
     sta (battleCommand),y
     ply
     bra ChooseStrongestSchoolLoop13
@@ -2124,7 +2124,7 @@ AssignSchoolCommand:
     lda.w wBattlePartnerSchool
     tax
     ldy.w #$0008
-    lda.l $D7E5B2,x
+    lda.l romSpellOrders,x
     sta (battleCommand),y
     ldy.w #$0007
     lda.b #$01

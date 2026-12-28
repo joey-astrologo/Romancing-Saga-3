@@ -18,6 +18,13 @@ from .pilot import reassemble
 def capture(image, script, folder, refresh=False, opening=False, *, fixture=False, scenario=None, timeout=60,
             seed=None, save=False, sram=None):
     verify(image)
+    return _capture(image,script,folder,refresh,opening,fixture=fixture,scenario=scenario,timeout=timeout,
+                    seed=seed,save=save,sram=sram)
+
+
+def _capture(image, script, folder, refresh=False, opening=False, *, fixture=False, scenario=None, timeout=60,
+             seed=None, save=False, sram=None):
+    """Shared runner. Only the separate private edit proof supplies a non-stock image."""
     exe = Path(os.getenv("MESEN_BIN") or
                "/Applications/Mesen.app/Contents/MacOS/Mesen").expanduser().resolve()
     require(exe.is_file(), "Set MESEN_BIN to the Mesen executable")
@@ -47,7 +54,9 @@ def capture(image, script, folder, refresh=False, opening=False, *, fixture=Fals
     if not refresh and meta.is_file() and out.is_file() and log.is_file():
         try:
             cached = json.loads(meta.read_text())
-        except ValueError:
+        except (ValueError,RecursionError):
+            cached = {}
+        if not isinstance(cached,dict):
             cached = {}
         valid_state = not save or (state.is_file() and cached.get("state") == sha(state.read_bytes()))
         if (valid_state and cached.get("key") == key and cached.get("digest") == sha(out.read_bytes())

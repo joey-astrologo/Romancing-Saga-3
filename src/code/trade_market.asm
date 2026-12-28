@@ -120,9 +120,9 @@ LoadTradeTargetList:
     stz.b ledgerRing
     stz.b tradeTextY
     stz.b $C2
-    lda.l $004214
+    lda.l RDDIVL
     asl a
-    adc.l $004214
+    adc.l RDDIVL
     cmp.b #$09
     bcs LoadTradeTargetListAt7C
     lda.b #$09

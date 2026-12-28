@@ -788,14 +788,14 @@ ClearBattleWorkspace:
     sta.l MDMAEN
     rep #$20
     lda.w #$2000
-    sta.l $002181
+    sta.l WMADDL
     lda.w #BattleClearByte
     sta.l A1TL0
     lda.w #$0840
     sta.l DASL0
     sep #$20
     lda.b #$7E
-    sta.l $002183
+    sta.l WMADDH
     lda.b #$08
     sta.l DMAP0
     lda.b #$80

@@ -394,7 +394,7 @@ ReadTradeOwner:
     phy
     sta.w wTradeOwners,y
     rep #$30
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeReadBits
     jsr.w TradeTestBit16
     sep #$30
@@ -446,9 +446,9 @@ SizeOwnedFirmList:
     sta.l WRDIVB
     stx.w wTradeOwnedCount
     jsr.w EmptyC4Task
-    lda.l $004214
+    lda.l RDDIVL
     asl a
-    adc.l $004214
+    adc.l RDDIVL
     cmp.b #$09
     bcs StoreTradeListSize
     lda.b #$09

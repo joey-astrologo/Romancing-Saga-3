@@ -229,11 +229,11 @@ At0C06:
     mov $4D,a
     mov a,$91
     and a,#$0F
-    cmp a,$81
+    cmp a,RequestedDelay
     beq At0C24
-    mov $81,a
+    mov RequestedDelay,a
     or DriverFlags,#$03
-    call !Driver1453
+    call !PrepareEchoTransfer
 At0C24:
     mov y,!$F164
     beq At0C4D
@@ -279,7 +279,7 @@ At0C4D:
 At0C7C:
     inc VoiceTicks+x
     mov VoiceOffset,x
-    call !Driver1B82
+    call !WriteVoiceSampleNumber
     mov a,x
     xcn a
     lsr a
@@ -307,12 +307,12 @@ At0CAD:
     bbc DriverFlags.0,At0CC5
     bbc DriverFlags.1,At0CBE
     mov x,#$82
-    call !Driver1436
-    mov $83,#$00
-    call !Driver14D4
+    call !WaitEchoTicks
+    mov EchoElapsed,#$00
+    call !EnableEchoWrites
 At0CBE:
     mov x,#$81
-    call !Driver1436
+    call !WaitEchoTicks
     clr1 DriverFlags.0
 At0CC5:
     mov EchoMask,BaseEcho
@@ -512,7 +512,7 @@ Overlap0E19:
     mov VoiceBit,#$80
     bra At0E4F
 At0E48:
-    call !Driver1E1C
+    call !RetireVoice
 At0E4B:
     dec x
     dec x
@@ -540,11 +540,11 @@ At0E6D:
     mov VoiceBit,#$40
     mov x,#$1C
     mov VoiceOffset,x
-    call !Driver1E1C
+    call !RetireVoice
     asl VoiceBit
     mov x,#$1E
     mov VoiceOffset,x
-    call !Driver1E1C
+    call !RetireVoice
     mov a,#$C0
     tset1 !EffectMask
     tclr1 !SpecialMask

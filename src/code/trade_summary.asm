@@ -206,7 +206,7 @@ DrawTradeSummaryArea:
     asl a
     asl a
     tax
-    lda.l $EF23A4,x
+    lda.l romTradeAreas+$4,x
     jsr.w DrawTradeName10
     rts
 DrawTradeSummaryAreaEnd:

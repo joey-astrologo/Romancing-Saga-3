@@ -6,33 +6,33 @@
 .SECTION "SetupCaptionWave" FORCE
 SetupCaptionWave:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.b armyCounter
     stz.b $2F
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b $30
     rep #$20
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b $32
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     sta.b $34
-    lda.l $FA0008,x
+    lda.l CaptionBank+8,x
     sta.b $36
     ldx.b armyCounter
     lda.w #$0E78
     clc
     adc.b $32
-    sta.l $004302,x
+    sta.l A1TL0,x
     sep #$20
     lda.b #$42
-    sta.l $004300,x
+    sta.l DMAP0,x
     lda.b $30
-    sta.l $004301,x
+    sta.l BBAD0,x
     lda.b #$7F
-    sta.l $004304,x
-    sta.l $004307,x
+    sta.l A1B0,x
+    sta.l DASB0,x
     ldx.b $32
     lda.b armyTemp
     cmp.b #$00
@@ -106,7 +106,7 @@ ExpandCaptionWave:
     sta [captionSource],y
     sta [captionSecondPtr],y
     dey
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     bit.b #$80
     beq SetupCaptionWaveAtF7
     pha
@@ -139,11 +139,11 @@ CycleCaptionWave:
     sta.b captionSecondBank
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyCounter
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b $30
-    lda.l $FA0005,x
+    lda.l CaptionBank+5,x
     tax
     lda.l $7F0000,x
     sta.b armyTemp
@@ -229,9 +229,9 @@ ProjectCaptionSpanBEnd:
 .SECTION "DisableCaptionLayers" FORCE
 DisableCaptionLayers:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     trb.w $0042
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     trb.b $AA
     rts
 DisableCaptionLayersEnd:
@@ -244,9 +244,9 @@ DisableCaptionLayersEnd:
 ReadCaptionOffsets:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     tax
     sep #$20
     lda.b #$38
@@ -254,7 +254,7 @@ ReadCaptionOffsets:
 ReadCaptionOffsetsLoop14:
     lda.b #$00
     sta.w $1D0C,y
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     bit.b #$80
     beq ReadCaptionOffsetsAt28
     pha
@@ -279,7 +279,7 @@ ReadCaptionOffsetsEnd:
 AmplifyCaptionOffsets:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     ldy.w #$0038
 AmplifyCaptionOffsetsLoop0C:
@@ -304,7 +304,7 @@ AmplifyCaptionOffsetsEnd:
 ReduceCaptionOffsets:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     ldy.w #$0038
 ReduceCaptionOffsetsLoop0C:
@@ -561,7 +561,7 @@ IgnoreCaptionParameterEnd:
 .SECTION "SetCaptionFlags" FORCE
 SetCaptionFlags:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     ora.w wCaptionFlags,y
     sta.w wCaptionFlags,y
     rts
@@ -576,7 +576,7 @@ ClearCaptionFlags:
     ldx.b captionCursor
     lda.w wCaptionFlags,y
     sta.b armyTemp
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     trb.b armyTemp
     lda.b armyTemp
     sta.w wCaptionFlags,y
@@ -593,14 +593,14 @@ BranchOnMissingCaptionFlags:
     ldx.b captionCursor
     lda.w wCaptionFlags,y
     sta.b armyTemp
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     bit.b armyTemp
     bne BranchOnMissingCaptionFlagsAt24
     lda.l CaptionCommands+4,x
     sta.b armyTemp
     stz.b armyParam
     rep #$20
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -619,12 +619,12 @@ BranchOnMissingActorBits:
     sta.b armyTemp
     stz.b armyParam
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     and.b captionRemaining
-    cmp.l $FA0001,x
+    cmp.l CaptionBank+1,x
     beq BranchOnMissingActorBitsAt23
     rep #$20
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -640,7 +640,7 @@ BranchOnMissingActorBitsEnd:
 .SECTION "SetPartyArrivals" FORCE
 SetPartyArrivals:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b captionPartyDone
     rts
 SetPartyArrivalsEnd:
@@ -652,7 +652,7 @@ SetPartyArrivalsEnd:
 .SECTION "SetEnemyArrivals" FORCE
 SetEnemyArrivals:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b captionEnemyDone
     rts
 SetEnemyArrivalsEnd:
@@ -664,7 +664,7 @@ SetEnemyArrivalsEnd:
 .SECTION "ShiftCaptionCountLeft" FORCE
 ShiftCaptionCountLeft:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     tyx
 ShiftCaptionCountLeftLoop09:
@@ -681,7 +681,7 @@ ShiftCaptionCountLeftEnd:
 .SECTION "ShiftCaptionCountRight" FORCE
 ShiftCaptionCountRight:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     tyx
 ShiftCaptionCountRightLoop09:
@@ -701,12 +701,12 @@ BranchOnActorBits:
     sta.b armyTemp
     stz.b armyParam
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     and.b captionRemaining
-    cmp.l $FA0001,x
+    cmp.l CaptionBank+1,x
     bne BranchOnActorBitsAt23
     rep #$20
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -723,7 +723,7 @@ BranchOnActorBitsEnd:
 PointCaptionParameters:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionParameters,y
     sep #$20
     rts
@@ -738,13 +738,13 @@ RotateCaptionColorsRight:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     rep #$20
     dec a
     sta.b armyTemp
     asl a
     clc
-    adc.l $FA0001,x
+    adc.l CaptionBank+1,x
     tax
     lda.w wCaptionBaseColors,x
     sta.b armyCounter
@@ -775,7 +775,7 @@ RotateCaptionColorsRightEnd:
 .SECTION "SetCaptionLight" FORCE
 SetCaptionLight:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionLight,y
     rts
 SetCaptionLightEnd:
@@ -817,7 +817,7 @@ DecreaseCaptionLightEnd:
 .SECTION "LightenCaptionRange" FORCE
 LightenCaptionRange:
     ldx.b captionCursor
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b armyTemp
     stz.b armyParam
     lda.b #$00
@@ -837,7 +837,7 @@ LightenCaptionRange:
     asl a
     asl a
     sta.b $32
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
 AddCaptionLight:
     lda.w wCaptionBaseColors,x
@@ -885,7 +885,7 @@ LightenCaptionRangeEnd:
 .SECTION "DarkenCaptionRange" FORCE
 DarkenCaptionRange:
     ldx.b captionCursor
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b armyTemp
     stz.b armyParam
     lda.b #$00
@@ -905,7 +905,7 @@ DarkenCaptionRange:
     asl a
     asl a
     sta.b $32
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
 SubtractCaptionLight:
     lda.w wCaptionBaseColors,x
@@ -953,14 +953,14 @@ DarkenCaptionRangeEnd:
 QueueCaptionPattern:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b armyCounter
     lda.w #$0100
     sta.b $38
     sep #$20
-    lda.l $FA0005,x
+    lda.l CaptionBank+5,x
     sta.b $36
     cmp.b #$D9
     bne QueueCaptionPatternAt2A
@@ -969,17 +969,17 @@ QueueCaptionPattern:
     sta.b $38
     sep #$20
 QueueCaptionPatternAt2A:
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     sta.b $30
     stz.b $31
-    lda.l $FA0007,x
+    lda.l CaptionBank+7,x
     sta.b $32
     sta.b armyFactor
     sta.b armyMultiplier
     jsr.w MultiplyArmyFactors
     lda.b armyProduct
     sta.b armyFactor
-    lda.l $FA0008,x
+    lda.l CaptionBank+8,x
     sta.b $34
     lda.w wCaptionPattern,y
     sta.b armyMultiplier
@@ -1066,7 +1066,7 @@ QueueCaptionPatternEnd:
 .SECTION "SetCaptionFacing" FORCE
 SetCaptionFacing:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionFacing,y
     rts
 SetCaptionFacingEnd:
@@ -1079,7 +1079,7 @@ SetCaptionFacingEnd:
 SetCaptionPose:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionPose,y
     sep #$20
     rts
@@ -1094,7 +1094,7 @@ SetCaptionPoseEnd:
 ChangeCaptionBackdrop:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     cmp.w $0080
     beq ChangeCaptionBackdropAt2D
     pha
@@ -1123,7 +1123,7 @@ ChangeCaptionBackdropEnd:
 .SECTION "ChangeCaptionSound" FORCE
 ChangeCaptionSound:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     cmp.w wCaptionSound
     beq ChangeCaptionSoundAt19
     pha
@@ -1143,7 +1143,7 @@ ChangeCaptionSoundEnd:
 .SECTION "SetPartySpawnCount" FORCE
 SetPartySpawnCount:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b captionPartyCount
     rts
 SetPartySpawnCountEnd:
@@ -1155,7 +1155,7 @@ SetPartySpawnCountEnd:
 .SECTION "SetEnemySpawnCount" FORCE
 SetEnemySpawnCount:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b captionEnemyCount
     rts
 SetEnemySpawnCountEnd:
@@ -1167,7 +1167,7 @@ SetEnemySpawnCountEnd:
 .SECTION "SetCaptionBrightness" FORCE
 SetCaptionBrightness:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0000
     rts
 SetCaptionBrightnessEnd:

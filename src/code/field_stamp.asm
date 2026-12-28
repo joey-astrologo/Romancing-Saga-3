@@ -128,7 +128,7 @@ MeasureLayoutStampAt6B:
     eor.b #$FF
     inc a
     sta.b dpFillOriginX
-    lda.l $004214
+    lda.l RDDIVL
     sta.b dpFillColumns
     lda.l RDMPYL
     beq MeasureLayoutStampAtA3
@@ -147,7 +147,7 @@ MeasureLayoutStampAtA3:
     sta.b dpLayoutRow
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b dpFillRows
     lda.l RDMPYL
     beq TileLayoutStamp

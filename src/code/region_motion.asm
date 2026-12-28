@@ -177,24 +177,24 @@ CopyRegionQuadrantEnd:
 .SECTION "ScrollRegion" FORCE
 ScrollRegion:
     lda.b #$42
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$12
-    sta.l $004341
+    sta.l BBAD4
     lda.b armyRegionEdge
     cmp.b #$03
     bcc ScrollRegionAt18
     lda.b #$11
-    sta.l $004341
+    sta.l BBAD4
 ScrollRegionAt18:
     rep #$20
     stz.w $000C
     stz.w $0014
     lda.w #$0E78
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7F
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     ldx.w #$0000
 ScrollRegionLoop36:
     lda.b #$90

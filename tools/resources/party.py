@@ -38,15 +38,34 @@ def order(row):
     require(sorted(v.value("field") for v in row.rows("priority",16))==list(range(16)), "Award permutation")
 
 
+def roster(row):
+    row.value("sprite")
+    row.value("member",maximum=7)
+    row.columns("label title")
+
+
+def school_rule(row):
+    row.value("specialty",maximum=8)
+    row.value("star",maximum=4)
+    row.value("mask",minimum=1)
+    row.value("school",maximum=5)
+
+
+def specialty(row):
+    # C5:9664 indexes from F025. Choice eight increments F030.
+    require(row.value("skill") in (0,1,2,3,4,11),"Unsafe starting skill offset")
+    row.value("weapon",maximum=95)
+
+
 def views(image):
     for name,p,count,width,schema,reader in (
         ("MemberTemplates",0x0600,48,48,member,"InitializeMember"),
         ("GrowthThresholds",0x31AA,21,1,columns("threshold"),"GrowthChanceFromScores"),
         ("GrowthAffinities",0x31BF,48,16,affinity,"CalculateLevelChances"),
         ("GrowthOrders",0x34BF,8,16,order,"ProcessGrowthOrder"),
-        ("HeroRoster",0x961B,8,4,columns("sprite member label title"),"SelectHeroRecord"),
-        ("HeroSchools",0x96EE,6,4,columns("specialty star mask school"),"SetHeroStartingMagic"),
-        ("HeroSpecialties",0x9706,9,2,columns("skill weapon"),"ApplyHeroSpecialty")):
+        ("HeroRoster",0x961B,8,4,roster,"SelectHeroRecord"),
+        ("HeroSchools",0x96EE,6,4,school_rule,"SetHeroStartingMagic"),
+        ("HeroSpecialties",0x9706,9,2,specialty,"ApplyHeroSpecialty")):
         yield from table(image,"5I",name,0x3E0000+p,count,width,schema,reader)
 
 

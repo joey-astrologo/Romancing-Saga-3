@@ -8,7 +8,7 @@ from .cartridge import require
 from .members import Party, hp
 from .route_coverage import Coverage, samples
 
-COUNTS = dict(party=6, boundaries=16, growth=5, allocation=5, reserve=3, packing=3)
+COUNTS = dict(party=6, boundaries=16, growth=5, allocation=5, reserve=3, packing=3, relay=12)
 EQUIP = {"wear": 0x90, "takeoff": 255, "cancel": 0xA9, "limit": 0xA9}
 ROOM = (7800, "room", 7, 0, 0x25F, 0x128, 0x70, 100)
 
@@ -55,6 +55,12 @@ def recruit(case, rows, rom):
                 "Six-bit level packing")
     if case == "reserve":
         require([r["ids"] for r in results] == [[7, 1], [7, 1], [7]], "Full reserve")
+    if case == "relay":
+        # The seven other protagonists already occupy the room save's reserve.
+        require([r["reserve"] for r in results]==[6,5,4,5,6,7,6,5,4,4,5,4] and
+                results[-1]["ids"]==[7,2,3,1,40] and
+                all(results[i]["services"]==[3,4] for i in (0,1,2,6,7,8,11)),
+                "Reserve compaction or alias restore")
     if case == "boundaries":
         require(results[9]["ids"] == results[10]["ids"] == results[11]["ids"] == [7, 1, 2, 3, 4, 5]
                 and results[-1]["ids"] == [1, 3, 4], "Membership guards")

@@ -775,7 +775,7 @@ DrawStandingDetailsAt5B:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     bra DrawStandingDetailsAt74
 DrawStandingDetailsAt6E:
@@ -788,7 +788,7 @@ DrawStandingDetailsAt74:
     asl a
     asl a
     tax
-    lda.l $EF23A4,x
+    lda.l romTradeAreas+$4,x
     and.w #$00FF
 DrawStandingDetailsAt81:
     jsr.w DrawTradeName10

@@ -67,7 +67,8 @@ def record(row, short=False):
         for slot in row.rows("initial",5):
             enemy(slot,empty=True)
         if short:
-            # ID F2 ends here. ReadEncounterWaveFields continues into ID F3.
+            # ID F2 ends here. ReadEncounterWaveFields reads eight bytes of F3
+            # and four bytes of F4. SelectWaveScript reads F4 byte four.
             return
         for slot in row.rows("reserve",5):
             enemy(slot,empty=True)

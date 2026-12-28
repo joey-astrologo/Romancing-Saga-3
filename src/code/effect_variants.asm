@@ -192,7 +192,7 @@ FxLoadActorBlendTarget:
     asl a
     asl a
     tax
-    lda.l $F9A003,x
+    lda.l romFieldActors+$3,x
     and.w #$00FF
     asl a
     asl a
@@ -282,7 +282,7 @@ FxLoadMode7StepEnd:
 .SECTION "FxOrbitMode7Center" FORCE
 FxOrbitMode7Center:
     ldx.w $0D82
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     sta.w wC1MathRight
     rep #$20
     lda.w #$0300
@@ -668,7 +668,7 @@ FxShapeSplitBands:
     lda.w wC1TrackSigns,y
     and.w #$01FF
     tax
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     and.w #$00FF
     asl a
     asl a
@@ -1106,7 +1106,7 @@ FxStretchVerticalScroll:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sec
     sbc.w #$0100
     sta.w $0D64

@@ -26,6 +26,16 @@ end
 local skip=route=="skip"
 run(skip and 3200 or 18000,function(f) if skip and f>=2500 and f<2504 then return "start" end end,
  function(n)
- if id>=0x805 and id<=0x808 and n==at+480 then screen(string.format("%03X-%d",id,count)) end
- if n==480 then screen("coast") end
+ if id==0x805 and (n==at+480 or n==at+500) then
+  -- Two visits to the same moving panel can render the identical frame.
+  -- Keep the historical +480 checkpoint and sample a second phase on each visit.
+  record("wave",count,n-at,b(0xd77c),b(0xd77d),b(0xd780),w(0xd781),w(0xd949))
+  screen(string.format("805-%d%s",count,n==at+480 and "" or "-late"))
+ elseif id>=0x806 and id<=0x808 and n==at+480 then
+  screen(string.format("%03X-%d",id,count))
+ end
+ if n>=477 and n<=483 then
+  record("scroll",w(0xd941))
+  screen("shore"..n)
+ end
 end)

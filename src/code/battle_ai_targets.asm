@@ -375,7 +375,7 @@ DeriveWeaponCommand:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE379F,x
+    lda.l romWeaponActions,x
     cmp.b #$FF
     bne DeriveWeaponCommandAt33
 DeriveWeaponCommandAt31:

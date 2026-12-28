@@ -27,7 +27,7 @@ BuildFirmValuesLoop23:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     sta.b valueArea
     stz.b valueLow

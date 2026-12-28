@@ -67,16 +67,16 @@ ResetSceneWindowsEnd:
 EnableSceneWindows:
     sep #$20
     lda.b #$41
-    sta.l $004310
+    sta.l DMAP1
     lda.b #$26
-    sta.l $004311
+    sta.l BBAD1
     rep #$20
     lda.w #$29F5
-    sta.l $004312
+    sta.l A1TL1
     sep #$20
     lda.b #$7E
-    sta.l $004317
-    sta.l $004314
+    sta.l DASB1
+    sta.l A1B1
     lda.b #$41
     sta.l DMAP2
     lda.b #$28
@@ -346,13 +346,13 @@ RequestSceneTrack:
     sep #$20
     sta.b $38
 RequestSceneTrackLoop05:
-    lda.l $001C00
+    lda.l cpuMailbox
     bne RequestSceneTrackLoop05
     jsr.w WaitSceneFrame
     lda.b #$10
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b $38
-    sta.l $001C01
+    sta.l cpuMailboxArg
     jsl.l ProcessSoundCommand
     plp
     rts
@@ -368,19 +368,19 @@ RequestSceneEffect:
     php
     sep #$20
     sta.b $38
-    lda.l $001C00
+    lda.l cpuMailbox
     bne RequestSceneEffectAt30
     lda.b #$F2
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b #$01
-    sta.l $001C01
+    sta.l cpuMailboxArg
     jsl.l ProcessSoundCommand
     lda.b #$18
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b $38
-    sta.l $001C01
+    sta.l cpuMailboxArg
     xba
-    sta.l $001C02
+    sta.l cpuMailboxParam
     jsl.l ProcessSoundCommand
 RequestSceneEffectAt30:
     plp

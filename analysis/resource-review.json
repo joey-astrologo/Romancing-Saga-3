@@ -1,0 +1,67 @@
+{
+  "D8F400": {
+    "state":"resolved",
+    "evidence":"Assisted AE4 on both cartridges. The symbolic map predicts all 12,288 bytes at return and in VRAM including 126 inherited and 765 untouched bytes. D9 tiles own the final 116 compressed bytes."
+  },
+  "EDC240": {
+    "state":"bounded",
+    "evidence":"All sixteen forced selectors copy 64 alternating bytes each at 64-byte source spacing. Selector 3F reaches ED:C67E. The FF interval beginning C3C0 is readable through this routine.",
+    "next":"Trace naturally issued selectors and the width used by each caller. Preserve the full forced range."
+  },
+  "E12D4D": {
+    "state":"resolved",
+    "evidence":"Paired OAM snapshots for both list heads agree with 32 combinations of view, flip bits and position, including the two otherwise clipped pieces. Twelve bytes stay with the shorter list."
+  },
+  "EFE010": {
+    "state":"resolved",
+    "evidence":"The extra two lane writes land at 7F:B959 and B95B. In the isolated 16 by 16 conversion, ConvertOverlayTiles replaces all 16,384 bytes before the upload source is used."
+  },
+  "F4BDDE": {
+    "state":"bounded",
+    "evidence":"Redirecting a stairs load to 0175 preserves the 64 by 128 size, with 186 distinct reads through BE97. The ten other exceptions are local exit indices beyond the list, not coordinate bounds. Forced calls read flags in subsequent descriptors.",
+    "next":"Trace unassisted entries from map 0174 or 0286 and verify which spill indices actually have walkable triggers."
+  },
+  "FE8BBF": {
+    "state":"resolved",
+    "evidence":"Event 809 on the unassisted title loop executes F2 between F1 and F3. Eight mode bytes come from F3 and four from F4. F4 byte 4 supplies zero patterns and SelectWaveScript leaves FFFF. No refill call in this battle."
+  },
+  "FE0180": {
+    "state":"bounded",
+    "evidence":"Equipment and field records are distinct consumers. The current defense and menu checks prove specific projections. A coupled change must validate all intersecting fields.",
+    "next":"Exercise one shared property through both readers and guard any other overlapping outputs."
+  },
+  "FE0600": {
+    "state":"bounded",
+    "evidence":"Recruit normalization has four direct callers and rewrites 21 through 28 to 12 before a capacity check. Active, packed and template layouts use different field positions.",
+    "next":"Check the variant and equipment projections through a cold restore."
+  },
+  "FD9A00": {
+    "state":"bounded",
+    "evidence":"All 2,240 fixed FD slots consume complete glyphs and the extended menu strip copy is now bounded. Variable pools and conditional event substitutions require separate context.",
+    "next":"Preserve numeric controls and compare condition flag effects on additional menu and event paths."
+  },
+  "EF9592": {
+    "state":"bounded",
+    "evidence":"Thirty scenario headers select additional orders beyond the currently demonstrated victories and losses. The alternate C0:BA19 strategy entry lacks a caller.",
+    "next":"Exercise unvisited orders from documented army entry conditions."
+  },
+  "E9C89B": {
+    "state":"resolved",
+    "evidence":"The fourth appended row dispatches the embedded E9:0124 stop and clears active. EA:C226 leaves the borrowed row inactive. Both B8 selectors enqueue 12 or 13 total tracks according to packet actor FF or 03. Actor and command bytes agree."
+  },
+  "FA8000": {
+    "state":"bounded",
+    "evidence":"Staff cards agree. Third-scene scratch and the displayed transfer agree in a paired assisted replay. This alone does not explain all 21 earlier picture comparisons.",
+    "next":"Compare rendered frames at equivalent queue and script states and retain the historical measurements."
+  },
+  "C62AAC": {
+    "state":"bounded",
+    "evidence":"All 93 remaining long transfer shapes in raw data lie inside verified private audio payloads. The reviewed driver includes alternate decode contexts under transfer patching.",
+    "next":"Trace more protocol requests and changes to the patched sites using metadata alone."
+  },
+  "D6C000": {
+    "state":"open",
+    "evidence":"All four segments match independently encoded sources. The sampled Julian DMA index provides no separate proof that the redundant pose copy is selected.",
+    "next":"Capture indirect and DMA reads in D6 during the other protagonist routes. Keep the two layouts distinct."
+  }
+}

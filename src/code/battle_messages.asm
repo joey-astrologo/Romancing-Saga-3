@@ -103,7 +103,7 @@ MeasureBattleMessage:
     and.w #$00FF
     asl a
     tax
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     sta.b battleWorkWord
     sep #$20
     lda.b $65
@@ -112,7 +112,7 @@ MeasureBattleMessage:
     inc a
     asl a
     tax
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     sec
     sbc.b battleWorkWord
     sta.b battleWorkWord

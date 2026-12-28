@@ -51,7 +51,7 @@ NextBarTile:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b menuResult+$4
     lda.l RDMPYL
     lsr a
@@ -450,7 +450,7 @@ CheckBagArmor:
     adc.b menuScratch
     tax
     sep #$20
-    lda.l $FE0185,x
+    lda.l romArmor+$5,x
     sta.b $39
     plx
     lda.b gearSlot
@@ -672,7 +672,7 @@ CheckEquippedArmor:
     lda.b gearSlot
     cmp.b $3D
     beq AdvanceArmorMask
-    lda.l $FE0185,x
+    lda.l romArmor+$5,x
     and.b #$5F
     ora.w wGearArmorMask
     sta.w wGearArmorMask

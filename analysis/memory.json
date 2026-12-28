@@ -1,0 +1,453 @@
+{
+  "Vectors": {
+    "base": "7E1300",
+    "stride": 6,
+    "count": 1,
+    "lifetime": "interrupt",
+    "notes": "Native handlers use bank-zero mirrors. Owners save and restore displaced targets.",
+    "fields": {
+      "wNmiTarget": [0, 3, "ptr24", "Native NMI target consumed by long indirect jump"],
+      "wIrqTarget": [3, 3, "ptr24", "Native IRQ target installed separately"]
+    }
+  },
+  "Event": {
+    "base": "7E0076",
+    "stride": 7,
+    "count": 1,
+    "lifetime": "event",
+    "notes": "D=0000. Nested bytecode ranges save five bytes per call.",
+    "fields": {
+      "dpEventActive": [0, 1, "u8", "Zero bypasses VM service"],
+      "dpEventDepth": [1, 1, "u8", "Stack depth in five-byte records"],
+      "dpEventCursor": [2, 2, "u16", "Offset of current opcode within bank"],
+      "dpEventBank": [4, 1, "bank", "Script bank, common to cursor and limit"],
+      "dpEventEnd": [5, 2, "u16", "Exclusive end offset"]
+    }
+  },
+  "EventArgument": {
+    "base": "7E008D",
+    "stride": 2,
+    "count": 1,
+    "lifetime": "event",
+    "notes": "Event requests use a word. Nibble accesses destroy the argument.",
+    "fields": {
+      "dpEventArgument": [0, 2, "u16", "Selection ID or dispatch offset. WriteEventFlag halves the low byte"]
+    }
+  },
+  "SpriteInit": {
+    "base": "7E008D",
+    "stride": 1,
+    "count": 1,
+    "lifetime": "startup",
+    "notes": "Overlaps the later event ID.",
+    "fields": {
+      "dpSpriteCount": [0, 1, "u8", "Countdown from 128 while hiding sprites"]
+    }
+  },
+  "AudioMailbox": {
+    "base": "7E1C00",
+    "stride": 6,
+    "count": 1,
+    "lifetime": "audio",
+    "notes": "D=1C00 inside C6. The CPU port adapters use bank-zero mirrors.",
+    "fields": {
+      "apuCommand": [0, 1, "u8", "Request code, zero skips submission"],
+      "cpuMailboxArg": [1, 1, "u8", "First parameter, protagonist substitution for selected commands"],
+      "cpuMailboxParam": [2, 1, "u8", "Additional command parameter, pan for selected effects"],
+      "apuStatus": [5, 1, "bits", "80 admits command dispatch"]
+    }
+  },
+  "Party": {
+    "base": "7EF000",
+    "stride": 128,
+    "count": 6,
+    "lifetime": "mixed",
+    "notes": "InitializeMember populates selected offsets. Only a packed subset survives save and load.",
+    "fields": {
+      "wPartyMembers": [0, 1, "id", "Member ID in the template domain"],
+      "wMemberType": [1, 1, "id", "Sprite selector from template"],
+      "wMemberTitle": [2, 1, "id", "Title selector from template"],
+      "wMemberFlags": [3, 1, "bits", "Template flags at offset 2"],
+      "wMemberHP": [20, 2, "u16", "Current HP initialized to maximum. Restore derives it from packed maximum"],
+      "wMemberMaxHP": [22, 2, "u16", "Maximum HP after the template progress adjustment"],
+      "wMemberLP": [24, 1, "u8", "Current life points, included in compact record"],
+      "wMemberMaxLP": [25, 1, "u8", "Maximum life points from template"],
+      "wMemberWP": [26, 1, "u8", "Remaining weapon points"],
+      "wMemberMaxWP": [27, 1, "u8", "Weapon point limit"],
+      "wMemberJP": [28, 1, "u8", "Remaining magic points"],
+      "wMemberMaxJP": [29, 1, "u8", "Magic point limit"],
+      "wMemberStats": [30, 7, "array", "Strength, dexterity, speed, endurance, intelligence, will and charm"],
+      "wWeaponLevels": [37, 5, "array", "Weapon proficiency bytes before reserve packing"],
+      "wSchoolLevels": [42, 6, "array", "Four primary and two opposed school levels"],
+      "wMemberLevel30": [48, 1, "u8", "Extra template skill. Specialty eight increments this byte outside preview WP"],
+      "wMemberTechs": [55, 8, "array", "Technique slots, FF for empty"],
+      "wMemberSpells": [63, 8, "array", "Spell slots, FF for empty"],
+      "wEquipment": [71, 4, "array", "Weapon and carried item slots"],
+      "wEquippedArmor": [75, 4, "array", "Armor slots, FF for empty"],
+      "wMemberTraits": [80, 7, "array", "Formation, star, aptitude row, specialty, weapon class, armor class and restrictions"]
+    }
+  },
+  "PartyHeader": {
+    "base": "7EF300",
+    "stride": 28,
+    "count": 1,
+    "lifetime": "mixed",
+    "notes": "Shared save runs skip frame count. The next run starts at F30E.",
+    "fields": {
+      "wPlayerName": [0, 8, "array", "Eight stored name bytes, with glyph mapping external"],
+      "wFirstTrait": [8, 1, "id", "Chosen star row, zero through four"],
+      "wSecondTrait": [9, 1, "id", "Specialty row, zero through eight"],
+      "wPlayHours": [10, 1, "u8", "Hours saturate at 99"],
+      "wPlayMinutes": [11, 1, "u8", "Minutes modulo 60"],
+      "wPlaySeconds": [12, 1, "u8", "Seconds modulo 60"],
+      "wPlayFrames": [13, 1, "u8", "Live frames modulo 60, excluded from slot"],
+      "wPartyCount": [25, 1, "u8", "Active member count, at most six"],
+      "wMenuWallet": [26, 2, "u16", "Available party funds in the menu"]
+    }
+  },
+  "Bag": {
+    "base": "7EF32A",
+    "stride": 2,
+    "count": 32,
+    "lifetime": "persistent",
+    "notes": "Live inventory. Shop finds existing stacks before free ones.",
+    "fields": {
+      "wBagItem": [0, 1, "id", "Item selector. FF marks a removed stack"],
+      "wBagCount": [1, 1, "u8", "Zero is free, additions cap at 99"]
+    }
+  },
+  "HeroGrid": {
+    "base": "7E3D83",
+    "stride": 2,
+    "count": 1,
+    "lifetime": "hero",
+    "notes": "Two-stage grid before a protagonist has been selected.",
+    "fields": {
+      "wHeroGroupCursor": [0, 1, "id", "Current hero group"],
+      "wHeroRow": [1, 1, "id", "Selected row within that group"]
+    }
+  },
+  "StarMenu": {
+    "base": "7E3D85",
+    "stride": 2,
+    "count": 1,
+    "lifetime": "hero",
+    "notes": "Star selection borrows the later weapon row.",
+    "fields": {
+      "wHeroStarRow": [0, 1, "id", "Highlighted star, wraps at five"],
+      "wHeroStarPreviewTick": [1, 1, "bits", "Low five bits select one of four eight-tick animation phases"]
+    }
+  },
+  "SpecialtyMenu": {
+    "base": "7E3D86",
+    "stride": 2,
+    "count": 1,
+    "lifetime": "hero",
+    "notes": "Template selection resets the old animation phase to a row.",
+    "fields": {
+      "wHeroWeaponRow": [0, 1, "id", "Highlighted specialty, wraps at nine"],
+      "wHeroPreviewTick": [1, 1, "bits", "Low five bits drive the portrait animation"]
+    }
+  },
+  "RosterCopy": {
+    "base": "7E063C",
+    "stride": 4,
+    "count": 1,
+    "lifetime": "menu",
+    "notes": "D=0600. Zero length is unsafe for the post-tested loops.",
+    "fields": {
+      "rosterLength": [0, 1, "u8", "Positive byte count, decremented to zero"],
+      "rosterField": [2, 2, "u16", "Byte offset into live member. High byte cleared on entry"]
+    }
+  },
+  "SlotService": {
+    "base": "7E0606",
+    "stride": 3,
+    "count": 1,
+    "lifetime": "menu",
+    "notes": "D=0600 while saving, loading or checking a slot.",
+    "fields": {
+      "saveOperation": [0, 1, "id", "Zero load, one store, other values preview"],
+      "saveIndex": [1, 1, "id", "Zero-based slot, 0 through 2"],
+      "saveMemberCount": [2, 1, "u8", "Countdown of six party record conversions"]
+    }
+  },
+  "SlotPointers": {
+    "base": "7E0675",
+    "stride": 6,
+    "count": 1,
+    "lifetime": "menu",
+    "notes": "Pointer pair in D=0600 for the slot copier.",
+    "fields": {
+      "saveBufferPointer": [0, 2, "u16", "Temporary work area base, normally 43DE"],
+      "saveBufferBank": [2, 1, "bank", "Buffer bank 7E"],
+      "saveSlotPointer": [3, 2, "u16", "Offset of checksum in cartridge SRAM aperture"],
+      "saveSlotBank": [5, 1, "bank", "Slot bank 30"]
+    }
+  },
+  "SlotBuffer": {
+    "base": "7E43DE",
+    "stride": 2730,
+    "count": 1,
+    "lifetime": "menu",
+    "notes": "Only while holding one checked or newly encoded slot. Other services reuse this range.",
+    "fields": {
+      "wSaveBuffer": [0, 2730, "buffer", "Slot staging, including five inherited suffix bytes. The copy helpers begin at Y=2"]
+    }
+  },
+  "SlotPreview": {
+    "base": "7E43DE",
+    "stride": 16,
+    "count": 1,
+    "lifetime": "menu",
+    "notes": "Summary view only. Byte seven is skipped by the preview writer.",
+    "fields": {
+      "wSavePreviewSprite": [1, 1, "id", "Template sprite byte"],
+      "wSavePreviewHP": [2, 2, "u16", "Leader maximum HP"],
+      "wSavePreviewLP": [4, 1, "u8", "Packed life points"],
+      "wSavePreviewMaxLP": [5, 1, "u8", "Template life limit"],
+      "wSavePreviewLocation": [6, 1, "id", "Location selector in the preview row"],
+      "wSavePreviewHours": [8, 1, "u8", "Stored hours"],
+      "wSavePreviewMinutes": [9, 1, "u8", "Stored minutes"]
+    }
+  },
+  "LastSlot": {
+    "base": "306001",
+    "stride": 1,
+    "count": 1,
+    "lifetime": "sram",
+    "notes": "Cartridge aperture. Physical offset one.",
+    "fields": {
+      "sLastSlot": [0, 1, "id", "Last selected zero-based slot. FF is the erased state"]
+    }
+  },
+  "FieldGrid": {
+    "base": "7E001C",
+    "stride": 3,
+    "count": 1,
+    "lifetime": "field",
+    "notes": "D=0000 during cell lookup.",
+    "fields": {
+      "dpTileGrid": [0, 3, "ptr24", "Row-major cell grid in WRAM"]
+    }
+  },
+  "Terrain": {
+    "base": "7ED8FC",
+    "stride": 4,
+    "count": 1,
+    "lifetime": "field",
+    "notes": "Terrain attribute cache written by ReadTerrainCell.",
+    "fields": {
+      "wTerrain": [0, 2, "u16", "First word of the indexed F9 terrain record"],
+      "wTerrainFlags": [2, 2, "bits", "Second property word of the same record"]
+    }
+  },
+  "FieldActor": {
+    "base": "7ED99A",
+    "stride": 64,
+    "count": 32,
+    "lifetime": "field",
+    "notes": "Live actor slots. Restoring a snapshot reconstructs additional fields and pose.",
+    "fields": {
+      "wFieldObjects": [0, 1, "bits", "Activation byte. Zero skips the movement fields"],
+      "wObjectFrames": [11, 1, "u8", "Animation frame count state"],
+      "wObjectSequence": [12, 1, "u8", "Sequence selector paired with attributes in snapshots"],
+      "wObjectAttr": [13, 1, "bits", "Attributes copied alongside sequence"],
+      "wObjectFacing": [15, 1, "id", "Facing, low three bits persisted"],
+      "wObjectX": [16, 2, "u16", "Horizontal position in pixels"],
+      "wObjectY": [18, 2, "u16", "Vertical position in pixels"],
+      "wObjectScript": [25, 2, "u16", "Script selector word saved across scene changes"],
+      "wObjectCursor": [27, 2, "u16", "Byte cursor incremented by SkipActorOpcode"],
+      "wObjectInput": [29, 1, "u8", "Pending input state"],
+      "wObjectMode": [30, 1, "id", "Update mode. Bit zero shares the saved pace byte"],
+      "wObjectTask": [31, 1, "id", "Task controlling resumption after restore"],
+      "wObjectHeading": [32, 1, "id", "Movement direction"],
+      "wObjectSpeeds": [33, 1, "bits", "Packed movement rates, low seven bits retained"],
+      "wObjectEvent": [56, 2, "id", "Event word copied to the snapshot"],
+      "wObjectLink": [63, 1, "id", "FE suppresses restoration of a linked actor"]
+    }
+  },
+  "ActorSnapshot": {
+    "base": "7EFB00",
+    "stride": 24,
+    "count": 32,
+    "lifetime": "persistent",
+    "notes": "Compact field snapshot. Inactive rows can leave stale fields after the first byte.",
+    "fields": {
+      "wSnapshotFlags": [0, 1, "bits", "Zero means inactive"],
+      "wSnapshotSequence": [1, 2, "pair", "Animation sequence and attributes"],
+      "wSnapshotFrames": [3, 1, "u8", "Saved animation frame state"],
+      "wSnapshotPose": [4, 1, "bits", "Facing in bits 0 through 2, animation in bits 3 through 7"],
+      "wSnapshotX": [5, 1, "u8", "Tile X. Task 3B copies from the preceding row"],
+      "wSnapshotY": [6, 1, "u8", "Tile Y with the same preceding-row exception"],
+      "wSnapshotOam": [7, 2, "bits", "Pair of sprite flags"],
+      "wSnapshotScript": [10, 2, "u16", "Actor script word"],
+      "wSnapshotCursor": [12, 2, "u16", "Saved script byte position"],
+      "wSnapshotInput": [14, 1, "u8", "Input state before resuming"],
+      "wSnapshotHeading": [15, 1, "id", "Direction for movement reconstruction"],
+      "wSnapshotPace": [16, 1, "bits", "Seven speed bits and low mode bit shifted to bit seven"],
+      "wSnapshotEvent": [17, 2, "id", "Event word"],
+      "wSnapshotLink": [20, 1, "id", "Actor link or special FE"],
+      "wSnapshotBranch": [22, 1, "u8", "Slot zero instead stores the run lock and clears it on restore"],
+      "wSnapshotTask": [23, 1, "id", "Determines resumption path"]
+    }
+  },
+  "Tracks": {
+    "base": "7EAD9E",
+    "stride": 31,
+    "count": 60,
+    "lifetime": "battle",
+    "notes": "Clear all records then reserve ten for reactions on the action path. Overlaps field OAM.",
+    "fields": {
+      "wC1TrackPc": [0, 2, "u16", "Bank-relative command cursor"],
+      "wC1TrackControl": [2, 1, "bits", "80 active, 10 selects EA instead of E9"],
+      "wC1TrackAttrs": [3, 1, "bits", "Attribute byte copied with control"],
+      "wC1TrackTile": [4, 2, "u16", "Tile word initialized to DC30 for action tracks"],
+      "wC1TrackFracX": [6, 1, "fraction", "Low eight bits below horizontal pixel position"],
+      "wC1TrackX": [7, 2, "u16", "Horizontal coordinate word"],
+      "wC1TrackFracY": [9, 1, "fraction", "Low eight bits below vertical pixel position"],
+      "wC1TrackY": [10, 2, "u16", "Vertical coordinate word initialized to E0 for action tracks"],
+      "wC1TrackActor": [23, 1, "id", "Actor with side tag. FF in the packet suppresses append"],
+      "wC1TrackTarget": [24, 1, "id", "Result target selector"],
+      "wC1TrackWeapon": [29, 1, "id", "Weapon animation selector"],
+      "wC1TrackFlip": [30, 1, "bits", "Packed orientation calculated by PackTrackResult"]
+    }
+  },
+  "TrackCommand": {
+    "base": "7E11B0",
+    "stride": 8,
+    "count": 1,
+    "lifetime": "battle",
+    "notes": "Dispatcher workspace reused by each active slot.",
+    "fields": {
+      "wC1Handler": [0, 2, "ptr16", "Same-bank indirect target in C1"],
+      "wC1CommandFlags": [2, 1, "bits", "01 party, 02 enemy, 40 wait for transfer, 80 yield"],
+      "wC1CommandLength": [3, 1, "u8", "Post-handler byte increment, may differ from descriptor"],
+      "wC1Param1": [4, 2, "pair", "Prefetched first two parameter bytes"],
+      "wC1Param3": [6, 2, "pair", "Prefetched third and fourth bytes even for short commands"]
+    }
+  },
+  "BattleRandom": {
+    "base": "7E0900",
+    "stride": 256,
+    "count": 1,
+    "lifetime": "battle",
+    "notes": "D=0900. DivideBattleWords shares the workspace.",
+    "fields": {
+      "battleRandomIndex": [20, 2, "u16", "Next byte index modulo 1024"],
+      "battleActor": [184, 2, "ptr16", "Selected enemy or party record"],
+      "battleRandomLow": [191, 1, "u8", "Inclusive lower bound overwritten by the result"],
+      "battleRandomHigh": [192, 1, "u8", "Inclusive upper bound"]
+    }
+  },
+  "ArmyMath": {
+    "base": "7E0370",
+    "stride": 12,
+    "count": 1,
+    "lifetime": "army",
+    "notes": "D=0300, distinct from DBR=7F roster data.",
+    "fields": {
+      "armyDividend": [0, 2, "u16", "Input to hardware division"],
+      "armyQuotient": [4, 2, "u16", "Dividend when divisor zero"],
+      "armyRemainder": [6, 2, "u16", "Zero when division skipped"],
+      "armyFactor": [8, 1, "u8", "Multiplicand"],
+      "armyMultiplier": [9, 1, "u8", "Multiplier or divisor depending on helper"],
+      "armyProduct": [10, 2, "u16", "Hardware product"]
+    }
+  },
+  "TradeGauge": {
+    "base": "7E0A3F",
+    "stride": 13,
+    "count": 1,
+    "lifetime": "trade",
+    "notes": "D=0A00 on entry to gauge commands. D may change in video setup.",
+    "fields": {
+      "tradeDrive": [0, 2, "u16", "Motion control cleared when reaching a limit"],
+      "tradeVelocity": [2, 2, "u16", "Motion value cleared on terminal crossing"],
+      "tradeGauge": [4, 2, "u16", "Position with bounds 0000 and FFFF"],
+      "tradeResult": [11, 2, "u16", "Incremented or decremented when crossing a bound"]
+    }
+  },
+  "TradeSave": {
+    "base": "7EFA49",
+    "stride": 99,
+    "count": 1,
+    "lifetime": "persistent",
+    "notes": "Venture initialization copies 128 bytes. This view stops at the final named word.",
+    "fields": {
+      "wTradeHoldings": [0, 32, "bits", "Firm flags, least significant bit first"],
+      "wTradeRating": [32, 1, "u8", "Current company rating"],
+      "wTradePackedLevels": [33, 13, "array", "Two four-bit levels per byte"],
+      "wTradeRelationBase": [46, 20, "array", "Relation bytes. One-based callers index from FA76"],
+      "wTradeCash": [66, 6, "u48", "Three little-endian words with carries between them"],
+      "wTradeBaseMultiplier": [72, 2, "u16", "Base valuation multiplier"],
+      "wTradeSelection": [74, 1, "id", "Selected firm"],
+      "wTradeTitle": [75, 1, "id", "Trade title selector"],
+      "wTradeHome": [76, 1, "id", "Home area"],
+      "wTradePartner": [77, 1, "id", "Partner selector"],
+      "wTradeGroups": [78, 6, "bits", "Group membership flags"],
+      "wTradeTactics": [84, 8, "bits", "Tactic flags"],
+      "wTradeSavedRating": [96, 1, "u8", "Retained comparison rating"],
+      "wTradeOldRank": [97, 2, "u16", "Previous rank"]
+    }
+  },
+  "FieldSprites": {
+    "base": "7EAD00",
+    "stride": 544,
+    "count": 1,
+    "lifetime": "field",
+    "notes": "DMA channel six sends this shadow during the field display service.",
+    "fields": {
+      "wOamShadow": [0, 544, "buffer", "128 four-byte objects then 32 packed high bytes"]
+    }
+  },
+  "WordScroll": {
+    "base": "7EC425",
+    "stride": 2,
+    "count": 224,
+    "lifetime": "field",
+    "notes": "Initializer sets every row to 00FF.",
+    "fields": {
+      "wWordScanlines": [0, 2, "u16", "Indirect HDMA data word per scanline"]
+    }
+  },
+  "SoundState": {
+    "base": "0000",
+    "stride": 240,
+    "count": 1,
+    "lifetime": "aram",
+    "notes": "Driver page zero, distinct from the 65816 direct page.",
+    "fields": {
+      "KeyOnMask": [34, 1, "bits", "Pending DSP KON voice bits"],
+      "KeyOffMask": [35, 1, "bits", "Pending DSP KOFF voice bits"],
+      "BaseMask": [83, 1, "bits", "Active base voices"],
+      "RequestedDelay": [129, 1, "bits", "Low nibble for the requested EDL"],
+      "PreviousDelay": [130, 1, "bits", "Saved low EDL nibble"],
+      "EchoElapsed": [131, 1, "u8", "Accumulated timer one ticks modulo 256"],
+      "EffectMask": [134, 1, "bits", "Voices claimed by effects"],
+      "DriverFlags": [137, 1, "bits", "Includes echo changes and timer override at bit 5"],
+      "RequestArg": [143, 1, "u8", "First request parameter"],
+      "VoiceBit": [146, 1, "bits", "Current DSP voice selection"]
+    }
+  },
+  "ApuIO": {
+    "base": "00F1",
+    "stride": 14,
+    "count": 1,
+    "lifetime": "aram",
+    "notes": "SPC control, DSP selector, bidirectional ports and read-to-clear counters.",
+    "fields": {
+      "ApuControl": [0, 1, "bits", "Timers and host latch control"],
+      "DspAddress": [1, 1, "id", "Latched DSP register"],
+      "DspData": [2, 1, "u8", "Selected DSP register value"],
+      "HostToken": [3, 1, "u8", "Transfer handshake and command token"],
+      "HostArg1": [4, 1, "u8", "First host argument"],
+      "HostArg2": [5, 1, "u8", "Second host argument"],
+      "HostArg3": [6, 1, "u8", "Third host argument"],
+      "Timer0Target": [9, 1, "u8", "Timer zero target"],
+      "Timer1Target": [10, 1, "u8", "Timer one target"],
+      "Timer0Count": [12, 1, "bits", "Read and clear elapsed timer zero count"],
+      "Timer1Count": [13, 1, "bits", "Read and clear elapsed timer one count"]
+    }
+  }
+}

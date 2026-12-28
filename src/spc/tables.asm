@@ -215,8 +215,8 @@ ControlOps:
     .DW SetRoutingFlag   ; 0E
     .DW Control0F   ; 0F
     .DW Control10   ; 10
-    .DW Driver0FD8   ; 11
-    .DW Driver0FFB   ; 12
+    .DW ReleaseBaseVoices   ; 11
+    .DW StopSelectedEffects   ; 12
     .DW Control13   ; 13
     .DW ReplaceMuteMask   ; 14
     .DW Control15   ; 15

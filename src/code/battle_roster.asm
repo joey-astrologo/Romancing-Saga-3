@@ -274,7 +274,7 @@ SelectThreeBattleMembersAt30:
     and.w #$00FF
     jsr.w ScaleBattleIndex128
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleActor
     sep #$20
     jsl.l CopyBattleActor
@@ -305,7 +305,7 @@ AppendEncounterGuest:
     dec a
     jsr.w ScaleBattleIndex128
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleActor
     sta.w wGrowthExcluded
     sep #$20
@@ -439,7 +439,7 @@ AddEncounterMemberAt25:
     and.w #$00FF
     jsr.w ScaleBattleIndex128
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleActor
     sep #$20
     jsl.l CopyBattleActor
@@ -794,11 +794,11 @@ ChooseBattleArmorClassLoop0D:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE0186,x
+    lda.l romArmor+$6,x
     and.b #$07
     beq ChooseBattleArmorClassAt45
     sta.b battleWorkB
-    lda.l $FE0185,x
+    lda.l romArmor+$5,x
     bit.b battleWorkA
     beq ChooseBattleArmorClassAt45
     ldy.w #$0004
@@ -837,20 +837,20 @@ MergeBattleArmorPiece:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE0186,x
+    lda.l romArmor+$6,x
     and.b #$F8
     sta.b battleWorkB
     ldy.w #$0004
     lda (battleActor),y
     ora.b battleWorkB
     sta (battleActor),y
-    lda.l $FE0184,x
+    lda.l romArmor+$4,x
     sta.b battleWorkB
     ldy.w #$0063
     lda (battleActor),y
     ora.b battleWorkB
     sta (battleActor),y
-    lda.l $FE0188,x
+    lda.l romArmor+$8,x
     bit.b #$40
     beq MergeBattleArmorPieceAt41
     ldy.w #$0007
@@ -858,7 +858,7 @@ MergeBattleArmorPiece:
     ora.b #$10
     sta (battleActor),y
 MergeBattleArmorPieceAt41:
-    lda.l $FE0188,x
+    lda.l romArmor+$8,x
     and.b #$3F
     clc
     adc.b battleWorkA

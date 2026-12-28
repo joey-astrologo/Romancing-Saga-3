@@ -316,16 +316,16 @@ SetOverlayModesEnd:
 .SECTION "SetOverlayLayers" FORCE
 SetOverlayLayers:
     lda.b #$41
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$2C
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$14B7
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7F
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$28
     sta.w wOverlayLayers
     lda.b #$48

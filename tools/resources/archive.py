@@ -64,7 +64,8 @@ def units(image):
     yield from captions.extract(image)
     yield from cinema.extract(image)
     yield from tracks.extract(image)
-    from . import audio
+    from . import audio, boundaries
+    yield from boundaries.extract(image)
     yield from audio.extract(image)
     from . import conditional, residual_battle, residual_field, residual_scenes
     for source in (conditional,residual_battle,residual_field,residual_scenes):

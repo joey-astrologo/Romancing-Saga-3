@@ -306,7 +306,7 @@ BuildTargetBandLoop2F:
     rep #$20
     lda.w #$0000
     sta.w wC1ScrollValue,y
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1ScrollStep,y
     sep #$20
     inx
@@ -734,20 +734,20 @@ FxSetPerspectiveBandsLoopB6:
     stx.w $0CAD
     stz.w $0CAF
     lda.b #$1B
-    sta.l $004311
+    sta.l BBAD1
     lda.b #$1E
     sta.l BBAD3
     lda.b #$43
-    sta.l $004310
+    sta.l DMAP1
     sta.l DMAP3
     lda.b #$7E
-    sta.l $004314
-    sta.l $004317
+    sta.l A1B1
+    sta.l DASB1
     sta.l A1B3
     sta.l DASB3
     rep #$20
     lda.w #$0CA2
-    sta.l $004312
+    sta.l A1TL1
     lda.w #$0CA9
     sta.l A1TL3
     stz.w $0D60
@@ -874,7 +874,7 @@ FxDistortWindowRows:
 FxDistortWindowRowsLoop31:
     phx
     ldx.w $0D64
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     inx
     inx
@@ -884,28 +884,28 @@ FxDistortWindowRowsLoop31:
     plx
     lda.w $0000,x
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     bcs FxDistortWindowRowsAt51
     lda.b #$00
 FxDistortWindowRowsAt51:
     sta.w $0000,x
     lda.w $0001,x
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     bcs FxDistortWindowRowsAt60
     lda.b #$00
 FxDistortWindowRowsAt60:
     sta.w $0001,x
     lda.w $0000,y
     clc
-    adc.l $004217
+    adc.l RDMPYH
     bcc FxDistortWindowRowsAt6F
     lda.b #$FF
 FxDistortWindowRowsAt6F:
     sta.w $0000,y
     lda.w $0001,y
     clc
-    adc.l $004217
+    adc.l RDMPYH
     bcc FxDistortWindowRowsAt7E
     lda.b #$FF
 FxDistortWindowRowsAt7E:
@@ -1006,15 +1006,15 @@ FxSetSplitPerspectiveLoop50:
     sta.w $0C6C
     sep #$20
     lda.b #$0D
-    sta.l $004341
+    sta.l BBAD4
     lda.b #$43
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     rep #$20
     lda.w #$0C68
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$F8
     sta.w $0C61

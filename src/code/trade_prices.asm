@@ -344,14 +344,14 @@ AddTradeDemandAt2E:
     tya
     bit.w #$0080
     beq AddTradeDemandAt66
-    lda.l $EF23A0,x
+    lda.l romTradeAreas,x
     and.w #$00FF
     cmp.b priceID
     bne AddTradeDemandAt86
     asl.b priceDemand
     bra AddTradeDemandAt86
 AddTradeDemandAt66:
-    lda.l $EF23A0,x
+    lda.l romTradeAreas,x
     and.w #$00FF
     tay
     lda.b priceDemand

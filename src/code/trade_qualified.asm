@@ -37,9 +37,9 @@ OpenQualifiedFirms:
     stz.b ledgerRing
     stz.b tradeTextY
     stz.b $C2
-    lda.l $004214
+    lda.l RDDIVL
     asl a
-    adc.l $004214
+    adc.l RDDIVL
     cmp.b #$0F
     bcs OpenQualifiedFirmsAt62
     lda.b #$0F

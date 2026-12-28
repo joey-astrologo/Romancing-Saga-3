@@ -744,7 +744,7 @@ EstimateSecondWeapon:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE379F,x
+    lda.l romWeaponActions,x
     sta.b battleActionID
     sta.w wBattleOtherAction
     ldy.w #$0008

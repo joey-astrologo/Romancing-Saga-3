@@ -383,7 +383,7 @@ MatrixQuadrantThreeEnd:
 .ORG $AF59
 .SECTION "NegativeMatrixDiagonal" FORCE
 NegativeMatrixDiagonal:
-    lda.l $E6BD40,x
+    lda.l romArcB,x
     sta.l WRMPYA
     lda.w wC1MathResult
     sta.l WRMPYB
@@ -391,7 +391,7 @@ NegativeMatrixDiagonal:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     stz.w $0D6B
     lda.w $1056
@@ -419,7 +419,7 @@ NegativeMatrixDiagonalEnd:
 .ORG $AF9D
 .SECTION "PositiveMatrixDiagonal" FORCE
 PositiveMatrixDiagonal:
-    lda.l $E6BD40,x
+    lda.l romArcB,x
     sta.l WRMPYA
     lda.w wC1MathResult
     sta.l WRMPYB
@@ -427,7 +427,7 @@ PositiveMatrixDiagonal:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     stz.w $0D6B
     lda.w $1056
@@ -451,7 +451,7 @@ PositiveMatrixDiagonalEnd:
 .ORG $AFD7
 .SECTION "PositiveMatrixB" FORCE
 PositiveMatrixB:
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     sta.l WRMPYA
     lda.w wC1MathResult
     sta.l WRMPYB
@@ -459,7 +459,7 @@ PositiveMatrixB:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     stz.w $0D6B
     lda.w $1056
@@ -486,7 +486,7 @@ PositiveMatrixBEnd:
 .ORG $B018
 .SECTION "PositiveMatrixC" FORCE
 PositiveMatrixC:
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     sta.l WRMPYA
     lda.w wC1MathResult
     sta.l WRMPYB
@@ -494,7 +494,7 @@ PositiveMatrixC:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     stz.w $0D6B
     lda.w $1056
@@ -540,7 +540,7 @@ BuildScaleDivisorsAt1C:
     lda.w wC1ScaleBase
     sta.w wC1MathLeft
     sep #$20
-    lda.l $E6BD40,x
+    lda.l romArcB,x
     sta.w wC1MathRight
     jsr.w MultiplyBattleWord
     stz.w $0D64
@@ -561,7 +561,7 @@ BuildScaleDivisorsAt49:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D69
     sep #$20
     stz.w $0D68
@@ -573,7 +573,7 @@ BuildScaleDivisorsAt49:
     sta.l WRDIVB
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
-    lda.l $004214
+    lda.l RDDIVL
     clc
     adc.w $0D68
     sta.w $0D68
@@ -733,20 +733,20 @@ InstallMatrixHdmaLoop08:
     stx.w $0CAD
     stz.w $0CAF
     lda.b #$1B
-    sta.l $004311
+    sta.l BBAD1
     lda.b #$1D
     sta.l BBAD3
     lda.b #$43
-    sta.l $004310
+    sta.l DMAP1
     sta.l DMAP3
     lda.b #$7E
-    sta.l $004314
-    sta.l $004317
+    sta.l A1B1
+    sta.l DASB1
     sta.l A1B3
     sta.l DASB3
     rep #$20
     lda.w #$0CA2
-    sta.l $004312
+    sta.l A1TL1
     lda.w #$0CA9
     sta.l A1TL3
     stz.w wC1ScaleBase

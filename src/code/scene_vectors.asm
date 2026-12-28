@@ -120,7 +120,7 @@ DrawSceneDiamond:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $42
     lda.b $0B
     sta.l WRMPYB
@@ -128,7 +128,7 @@ DrawSceneDiamond:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $43
     rep #$20
     lda.b $06
@@ -287,7 +287,7 @@ ScaleSceneVectorAt2E:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $06
     lda.b $0A
     sta.l WRMPYB
@@ -295,7 +295,7 @@ ScaleSceneVectorAt2E:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $0A
     rep #$20
     lda.b $3A

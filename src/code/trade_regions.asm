@@ -448,7 +448,7 @@ DrawTradeAreaRow:
     ldx.w #DrawSavedTradeAmountSlot
     jsr.w RightAlignTradeText
     plx
-    lda.l $EF23A4,x
+    lda.l romTradeAreas+$4,x
     jsr.w DrawTradeName10
     clc
     lda.b tradeTextX

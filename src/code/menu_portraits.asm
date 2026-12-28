@@ -237,7 +237,7 @@ QueuePortraitPalette:
     asl a
     asl a
     tax
-    lda.l $F9A003,x
+    lda.l romFieldActors+$3,x
     and.w #$00FF
     xba
     lsr a
@@ -304,7 +304,7 @@ LoadPortraitPalettesLoop1D:
     asl a
     asl a
     tax
-    lda.l $F9A003,x
+    lda.l romFieldActors+$3,x
     and.w #$00FF
     xba
     lsr a
@@ -394,7 +394,7 @@ AssemblePortrait:
     asl a
     asl a
     tax
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     sta.b $40
     and.w #$FFE0
     sta.b menuPortraitPattern
@@ -493,7 +493,7 @@ AssembleReflectedPortrait:
     asl a
     asl a
     tax
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     sta.b $40
     and.w #$FFE0
     sta.b menuPortraitPattern

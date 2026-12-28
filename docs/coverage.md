@@ -1,6 +1,6 @@
 # Native coverage by subsystem
 
-Reproduce with `make regression`. After that, `make integration` refreshes this view in `build/integration/coverage.md` using the existing paired captures.
+Reproduce with `make regression`. After that, `make integration` refreshes this view in `build/integration/coverage.md` using the existing paired captures. The ten original groups exclude the [extended routes](phase6.md#6i--gameplay).
 
 ## Reviewed assembly
 
@@ -27,7 +27,7 @@ Each module has one primary role. Shared routines count once. An entry is a uniq
 | World and atlas | 9 | 6,047 | 13,424 | 4,191 | 9,337 | 76 | 47 |
 | **Total** | 404 | 198,317 | 434,412 | 104,682 | 228,905 | 5,221 | 2,837 |
 
-The audited contract register covers 18 routines (458 bytes). 94 section starts lack a known incoming edge under the current static model. See the integration notes for the interpretation of alternate entries and overlapping streams.
+The original register (see [expanded contracts](routines.md)) covers 18 routines (458 bytes). 94 section starts lack a known incoming edge under the current static model. See the integration notes for the interpretation of alternate entries and overlapping streams.
 
 ## Scenario groups
 
@@ -65,7 +65,7 @@ Other includes VM records, names, the battle directory, header and vectors. Reso
 | CA | 0 | 0 | 0 | 0 | 38 | 0 | 0 | 0 | 65,498 |
 | CB | 0 | 0 | 0 | 0 | 66 | 0 | 0 | 0 | 65,470 |
 | CC | 0 | 0 | 0 | 0 | 130 | 0 | 0 | 0 | 65,406 |
-| CD | 0 | 0 | 0 | 0 | 64,440 | 0 | 0 | 0 | 1,096 |
+| CD | 0 | 0 | 0 | 0 | 64,440 | 0 | 1,088 | 0 | 8 |
 | CE | 0 | 0 | 0 | 0 | 65,441 | 0 | 0 | 0 | 95 |
 | CF | 0 | 0 | 0 | 0 | 65,532 | 0 | 0 | 0 | 4 |
 | D0 | 0 | 0 | 0 | 0 | 64,490 | 0 | 0 | 0 | 1,046 |
@@ -77,7 +77,7 @@ Other includes VM records, names, the battle directory, header and vectors. Reso
 | D6 | 0 | 0 | 0 | 0 | 41,826 | 0 | 16,384 | 0 | 7,326 |
 | D7 | 0 | 0 | 0 | 1,180 | 57,003 | 0 | 0 | 0 | 7,353 |
 | D8 | 0 | 0 | 0 | 0 | 59,754 | 0 | 0 | 0 | 5,782 |
-| D9 | 0 | 0 | 0 | 0 | 53,229 | 0 | 0 | 0 | 12,307 |
+| D9 | 0 | 0 | 0 | 0 | 59,021 | 0 | 0 | 0 | 6,515 |
 | DA | 0 | 0 | 0 | 0 | 65,248 | 0 | 256 | 0 | 32 |
 | DB | 0 | 0 | 0 | 0 | 65,248 | 0 | 224 | 0 | 64 |
 | DC | 0 | 0 | 0 | 0 | 65,248 | 0 | 224 | 0 | 64 |
@@ -95,7 +95,7 @@ Other includes VM records, names, the battle directory, header and vectors. Reso
 | E8 | 0 | 0 | 0 | 0 | 64,901 | 0 | 0 | 0 | 635 |
 | E9 | 0 | 0 | 0 | 0 | 64,900 | 0 | 0 | 0 | 636 |
 | EA | 6,861 | 6,520 | 15,304 | 20 | 42,277 | 0 | 395 | 0 | 7,540 |
-| EB | 947 | 901 | 2,282 | 0 | 58,788 | 0 | 0 | 0 | 4,466 |
+| EB | 947 | 901 | 2,282 | 0 | 58,789 | 0 | 0 | 0 | 4,465 |
 | EC | 0 | 0 | 0 | 0 | 65,536 | 0 | 0 | 0 | 0 |
 | ED | 0 | 0 | 0 | 0 | 37,023 | 0 | 0 | 0 | 28,513 |
 | EE | 0 | 0 | 0 | 0 | 57,344 | 0 | 0 | 0 | 8,192 |
@@ -114,5 +114,5 @@ Other includes VM records, names, the battle directory, header and vectors. Reso
 | FB | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 65,529 | 7 |
 | FC | 0 | 0 | 0 | 0 | 4,347 | 0 | 0 | 57,385 | 3,804 |
 | FD | 0 | 0 | 0 | 0 | 47,750 | 0 | 0 | 2,318 | 15,468 |
-| FE | 9,338 | 6,484 | 20,002 | 4,795 | 37,132 | 0 | 0 | 0 | 3,607 |
+| FE | 9,338 | 6,484 | 20,002 | 4,795 | 37,223 | 0 | 0 | 0 | 3,516 |
 | FF | 19,959 | 9,544 | 42,441 | 1,589 | 12,703 | 0 | 0 | 0 | 8,803 |

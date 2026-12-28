@@ -128,7 +128,7 @@ MultiplyMenuPrice:
     nop
     lda.l RDMPYL
     sta.b menuProduct
-    lda.l $004217
+    lda.l RDMPYH
     sta.b menuScratchHigh
     lda.b menuProduct+1
     sta.l WRMPYB

@@ -414,7 +414,7 @@ DrawSceneWindowLoop2B:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $4A
     clc
     adc.b eaPacketBank

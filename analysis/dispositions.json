@@ -96,11 +96,6 @@
       "evidence": "Two identical 12-byte continuations outside the declared tactics pages.",
       "next": "Check alternate entry offsets, page stops and the unused menu variant."
     },
-    "empty_pages": {
-      "status": "decoded",
-      "evidence": "Sixteen complete empty plane pages decode exactly between indexed sources but have no IDs.",
-      "next": "Check indirect page selection before exposing these as selectable graphics."
-    },
     "lz_tail": {
       "status": "open",
       "evidence": "Short residue after an exact compressed length. EA:04B9, 1A37 and 4AD4 boundaries have long FF suffixes. The decoder has stopped.",
@@ -128,8 +123,8 @@
     },
     "atlas_tail": {
       "status": "open",
-      "evidence": "After 128 rotation pairs. C400..CBFD is patterned, followed by 5,122 zero bytes through DFFF.",
-      "next": "Check bank-local atlas DMA and any indirect render source from C400 to CBFF."
+      "evidence": "Zero bytes after the 16A0-byte atlas upload ends at DAA0.",
+      "next": "Trace other DMA lengths and indirect atlas readers before reuse."
     },
     "unused_tiles": {
       "status": "open",
@@ -165,11 +160,6 @@
       "status": "open",
       "evidence": "224 bytes between exact layer streams. Does not start a valid independent map of the same format.",
       "next": "Trace the first-scene map, planar and raster sources with all transition branches."
-    },
-    "staff_tail": {
-      "status": "open",
-      "evidence": "Single zero at the end of staff VRAM setup.",
-      "next": "Check for a data terminator or secondary code entry."
     },
     "trade_tail": {
       "status": "open",
@@ -265,6 +255,11 @@
       "status": "open",
       "evidence": "A space code just after each declared keyboard span.",
       "next": "Test right-edge selection and keyboard page transitions."
+    },
+    "art_skip": {
+      "status": "open",
+      "evidence": "FindArtClass skips this byte before reading D4. No separate header lookup is proven.",
+      "next": "Check alternative art-list header consumers for an ID read at 38CF."
     },
     "combat_tail": {
       "status": "open",
@@ -536,7 +531,6 @@
     ["CC:CF49", 4684, "audio", "Set/5A"],
     ["CC:E197", 2084, "audio", "Set/5B"],
     ["CC:E9BB", 5701, "repeat"],
-    ["CD:0C21", 1088, "empty_pages"],
     ["CD:FFF8", 8, "repeat"],
     ["CE:FFA1", 95, "repeat"],
     ["CF:FFFC", 4, "repeat"],
@@ -567,7 +561,7 @@
     ["D9:6CA8", 88, "repeat"],
     ["D9:B1C2", 318, "repeat"],
     ["D9:BFA6", 90, "repeat"],
-    ["D9:C400", 7168, "atlas_tail"],
+    ["D9:DAA0", 1376, "atlas_tail"],
     ["D9:E147", 89, "repeat"],
     ["D9:E394", 3180, "repeat"],
     ["D9:FAA2", 1374, "repeat"],
@@ -654,7 +648,6 @@
     ["EA:FEEA", 278, "repeat"],
     ["EB:0700", 256, "repeat"],
     ["EB:E4A4", 860, "repeat"],
-    ["EB:F0D5", 1, "staff_tail"],
     ["EB:F2EB", 3349, "repeat"],
     ["ED:5B89", 9335, "trade_tail"],
     ["ED:9306", 2298, "menu_tail"],
@@ -764,7 +757,7 @@
     ["FD:F942", 1, "alphabet_end"],
     ["FD:FDC1", 575, "repeat"],
     ["FE:317F", 1, "repeat"],
-    ["FE:38CF", 92, "combat_tail"],
+    ["FE:38CF", 1, "art_skip"],
     ["FE:39AE", 157, "repeat"],
     ["FE:3C66", 229, "repeat"],
     ["FE:3E9A", 113, "repeat"],

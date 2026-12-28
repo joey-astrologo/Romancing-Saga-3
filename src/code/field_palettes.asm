@@ -49,24 +49,24 @@ LoadActorGraphics:
     asl a
     tax
     sep #$20
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.b #$1F
     clc
     adc.b #$DA
     sta.w wObjectPatternBank,y
-    lda.l $F9A000,x
+    lda.l romFieldActors,x
     rep #$20
     and.w #$00FF
     asl a
     asl a
     phx
     tax
-    lda.l $E10000,x
+    lda.l romFieldLayouts,x
     sta.w wObjectGraphics,y
-    lda.l $E10002,x
+    lda.l romFieldLayouts+$2,x
     sta.w wShapeDirectory,y
     plx
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.w #$FFE0
     sta.w wObjectPattern,y
     sep #$20
@@ -85,7 +85,7 @@ LoadActorGraphicsEnd:
 .SECTION "FindActorPalette" FORCE
 FindActorPalette:
     lda.w wObjectPalettes,y
-    cmp.l $F9A003,x
+    cmp.l romFieldActors+$3,x
     beq FindActorPaletteAt2C
     cmp.b #$FF
     beq FindActorPaletteAt18
@@ -102,7 +102,7 @@ FindActorPaletteAt18:
     bcc FindActorPaletteAt22
     sta.w wObjectPaletteCount
 FindActorPaletteAt22:
-    lda.l $F9A003,x
+    lda.l romFieldActors+$3,x
     sta.w wObjectPalettes,y
     jsr.w QueueActorPalette
 FindActorPaletteAt2C:

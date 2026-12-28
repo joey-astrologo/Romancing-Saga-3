@@ -357,7 +357,7 @@ ComputeFieldDistortionLoop55:
     sta.l M7B
     sta.l M7B
     rep #$20
-    lda.l $002134
+    lda.l MPYL
     bpl ComputeFieldDistortionAt81
     sec
     ror a
@@ -503,7 +503,7 @@ UpdateColorBandsAt7A:
     sep #$20
     lda.b #$7E
     sta.l A1B7
-    sta.l $004377
+    sta.l DASB7
     lda.b #$80
     tsb.b dpPendingHdma
     rts
@@ -762,7 +762,7 @@ AdvanceLinePhaseBLoop4E:
     clc
     adc.w #$000C
     clc
-    adc.l $FF7158,x
+    adc.l romLinePhaseB,x
     sta.w wLineValuesB,y
     iny
     iny
@@ -772,7 +772,7 @@ AdvanceLinePhaseBLoop4E:
     clc
     adc.w #$000C
     clc
-    adc.l $FF7158,x
+    adc.l romLinePhaseB,x
     sta.w wLineValuesB,y
     iny
     iny
@@ -851,13 +851,13 @@ AdvanceSharedWavesLoop5B:
     clc
     adc.w #$000C
     clc
-    adc.l $FF7158,x
+    adc.l romLinePhaseB,x
     sta.w wLineValuesB,y
     lda.w wScrollLowerX
     clc
     adc.w #$000C
     clc
-    adc.l $FF7158,x
+    adc.l romLinePhaseB,x
     sta.w wLineValuesA,y
     iny
     iny
@@ -867,13 +867,13 @@ AdvanceSharedWavesLoop5B:
     clc
     adc.w #$000C
     clc
-    adc.l $FF7158,x
+    adc.l romLinePhaseB,x
     sta.w wLineValuesB,y
     lda.w wScrollPlaneY
     clc
     adc.w #$000C
     clc
-    adc.l $FF7158,x
+    adc.l romLinePhaseB,x
     sta.w wLineValuesA,y
     iny
     iny
@@ -895,16 +895,16 @@ RunThirdWave:
     lda.b #$10
     trb.b dpPendingHdma
     lda.b #$43
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$11
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$D7E2
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$10
     tsb.b dpPendingHdma
     rts
@@ -961,7 +961,7 @@ AdvanceThirdWaveLoop50:
     clc
     adc.w #$000C
     clc
-    adc.l $FF7218,x
+    adc.l romThirdWave,x
     sta.w wLineValuesC,y
     iny
     iny
@@ -1057,7 +1057,7 @@ AdvancePrimaryWaveLoop50:
     adc.w #$000C
     sta.w wLineValuesB,y
     clc
-    adc.l $FF7218,x
+    adc.l romThirdWave,x
     sta.w wLineValuesA,y
     iny
     iny
@@ -1456,7 +1456,7 @@ RunFiveBands:
     sep #$20
     lda.b #$7E
     sta.l A1B7
-    sta.l $004377
+    sta.l DASB7
     lda.b #$80
     tsb.b dpPendingHdma
     rep #$20
@@ -1616,16 +1616,16 @@ ApplyFiveBands:
     lda.b #$10
     trb.b dpPendingHdma
     lda.b #$02
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0F
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$D780
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$10
     tsb.b dpPendingHdma
     rts
@@ -1647,7 +1647,7 @@ RunTwoAxisLines:
     rep #$20
     and.w #$001E
     tax
-    lda.l $FF7218,x
+    lda.l romThirdWave,x
     sta.w wFieldOffsetY
     lda.w wScrollPositions
     clc
@@ -1667,7 +1667,7 @@ RunTwoAxisLinesLoop2C:
     sta.w wLineX,y
     lda.b $90
     clc
-    adc.l $FF7218,x
+    adc.l romThirdWave,x
     and.w #$03FF
     ora.w #$2000
     sta.w wLineY,y
@@ -1702,7 +1702,7 @@ RunVerticalLines:
     rep #$20
     and.w #$001E
     tax
-    lda.l $FF7218,x
+    lda.l romThirdWave,x
     sta.w wFieldOffsetY
     lda.w wScrollPositions
     clc
@@ -1720,7 +1720,7 @@ RunVerticalLinesLoop2C:
     sta.w wLineX,y
     lda.b $90
     clc
-    adc.l $FF7218,x
+    adc.l romThirdWave,x
     and.w #$03FF
     ora.w #$6000
     sta.w wLineY,y
@@ -1924,16 +1924,16 @@ EnableWaveB:
     lda.b #$10
     trb.b dpPendingHdma
     lda.b #$43
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0D
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$D7B1
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$10
     tsb.b dpPendingHdma
     rts

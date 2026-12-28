@@ -602,7 +602,7 @@ ResolveCommanderItem:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE379F,x
+    lda.l romWeaponActions,x
     ldy.w #$0008
     sta (battleCommand),y
     rts

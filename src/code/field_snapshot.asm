@@ -137,7 +137,8 @@ RestoreActorModeEnd:
 
 ; Force the sequence high bit. Convert tile bytes to pixel
 ; words, restore script state, phase the timer by remaining
-; slot count and clear layer bits 1..3.
+; slot count and clear layer bits 1..3. The timer loop expects a
+; nonzero interval from SetObjectPace. It returns 1..interval.
 .BANK 0 SLOT 0
 .ORG $EBC4
 .SECTION "RestoreActorPosition" FORCE
@@ -280,7 +281,9 @@ SaveActorSnapshotEnd:
 
 ; Store facing and pose in one byte. Combine speed and mode
 ; in another. Task 3B takes coordinates from the preceding
-; packed slot at an offset of minus 18 hex.
+; packed slot at an offset of minus 18 hex. Slot zero therefore reads
+; FAED..FAEE outside the array. An FE link clears the marker but the
+; packer still fills that row. See tools/review/snapshots.py.
 .BANK 0 SLOT 0
 .ORG $ECB0
 .SECTION "PackActorMotion" FORCE

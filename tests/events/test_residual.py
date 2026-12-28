@@ -19,7 +19,7 @@ class Residual(unittest.TestCase):
     def test_duplicate_sources(self):
         image = fixture()
         spans = ledger(Path("analysis/ownership.json"))
-        self.assertEqual(len(replicas.copy_products(image,spans)),33)
+        self.assertEqual(len(replicas.copy_products(image,spans)),34)
         bad = bytearray(image)
         bad[0x21B000] ^= 1
         with self.assertRaises(ValueError):

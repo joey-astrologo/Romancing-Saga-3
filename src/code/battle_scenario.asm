@@ -29,7 +29,7 @@ AddInterceptMember:
     and.w #$00FF
     jsr.w ScaleBattleIndex128
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleActor
     sep #$20
     jsl.l CopyBattleActor

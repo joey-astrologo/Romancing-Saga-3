@@ -226,7 +226,7 @@ SetArmyVideoMode:
     lda.b #$00
     sta.l SETINI
     lda.b #$00
-    sta.l $002183
+    sta.l WMADDH
     lda.b #$01
     sta.l NMITIMEN
     lda.b #$FF

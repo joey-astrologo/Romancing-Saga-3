@@ -353,21 +353,21 @@ WaveFieldLinesAt27:
     trb.b dpPendingHdma
     lda.b #$42
     sta.l DMAP3
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0D
     sta.l BBAD3
     lda.b #$0F
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$D780
     sta.l A1TL3
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
     sta.l A1B3
     sta.l DASB3
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$18
     tsb.b dpPendingHdma
     rts
@@ -630,7 +630,7 @@ BuildFoldOffsets:
     sbc.b dpFoldDistance
     sta.b dpFoldY
     sep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.b dpFoldPeriod
     stz.b $91
     rep #$20
@@ -680,21 +680,21 @@ BuildFoldOffsetsAt7A:
     trb.b dpPendingHdma
     lda.b #$42
     sta.l DMAP3
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0E
     sta.l BBAD3
     lda.b #$10
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$D780
     sta.l A1TL3
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
     sta.l A1B3
     sta.l DASB3
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$18
     tsb.b dpPendingHdma
     rts
@@ -737,21 +737,21 @@ EnableHorizontalRuns:
     trb.b dpPendingHdma
     lda.b #$42
     sta.l DMAP3
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0D
     sta.l BBAD3
     lda.b #$0F
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$D780
     sta.l A1TL3
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
     sta.l A1B3
     sta.l DASB3
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$18
     tsb.b dpPendingHdma
     rts
@@ -900,16 +900,16 @@ LowerFoldBoundaryAt2C:
     lda.b #$10
     trb.b dpPendingHdma
     lda.b #$42
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0E
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$BB25
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$10
     tsb.b dpPendingHdma
     rts

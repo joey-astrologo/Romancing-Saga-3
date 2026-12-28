@@ -219,7 +219,7 @@ PrintMarketArea:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     asl a
     asl a
@@ -227,7 +227,7 @@ PrintMarketArea:
     asl a
     asl a
     tax
-    lda.l $EF23A4,x
+    lda.l romTradeAreas+$4,x
     and.w #$00FF
     jsr.w DrawTradeName10
     rts

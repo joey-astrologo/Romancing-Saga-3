@@ -12,7 +12,7 @@ RunSlotService:
     lda.b #$7E
     pha
     plb
-    ldx.w #$43DE
+    ldx.w #wSaveBuffer
     stx.b saveBufferPointer
     lda.b #$7E
     sta.b saveBufferBank
@@ -58,12 +58,12 @@ PackPartyMember:
     bne PackPartyMember
     jsr.w PackSharedSaveFields
     jsr.w WaitMenuVBlank
-    ldx.w #$43DE
+    ldx.w #wSaveBuffer
     stx.b saveBufferPointer
     lda.b #$7E
     sta.b saveBufferBank
     jsr.w StoreSlotWithSum
-    lda.b menuResult+1
+    lda.b saveIndex
     sta.l sLastSlot
     rts
 SaveSelectedSlotEnd:
@@ -82,7 +82,7 @@ ValidateSlotPreview:
     pha
     plb
     rep #$20
-    lda.b menuResult+1
+    lda.b saveIndex
     and.w #$0003
     asl a
     tax
@@ -99,7 +99,7 @@ ValidateSlotPreview:
     sta.b saveScratch
     iny
     iny
-    lda.b menuResult+1
+    lda.b saveIndex
     and.w #$0003
     inc a
     clc
@@ -217,7 +217,7 @@ LoadSelectedSlot:
     jsr.w CopySlotToBuffer
     bne ReturnLoadStatus
     jsr.w WaitMenuVBlank
-    ldx.w #$43DE
+    ldx.w #wSaveBuffer
     stx.b saveBufferPointer
     lda.b #$7E
     sta.b saveBufferBank
@@ -238,7 +238,7 @@ ExpandSavedMember:
     jsr.w UnpackSharedSaveFields
     stz.b saveOperation
     jsr.w RestoreMemberTemplateFields
-    lda.b menuResult+1
+    lda.b saveIndex
     sta.l sLastSlot
     lda.b #$00
 ReturnLoadStatus:
@@ -255,7 +255,7 @@ StoreSlotWithSum:
     php
     phx
     rep #$20
-    lda.b menuResult+1
+    lda.b saveIndex
     and.w #$0003
     asl a
     tax
@@ -268,7 +268,7 @@ StoreSlotWithSum:
     sta.b saveSlotBank
     rep #$20
     ldy.w #$0002
-    lda.b menuResult+1
+    lda.b saveIndex
     and.w #$0003
     inc a
     sta.b saveSum
@@ -309,7 +309,9 @@ StoreSlotWithSumEnd:
 .ENDS
 
 ; Same word groups, reversed copy. A is zero on success, 1
-; otherwise. PLP restores incoming flags including Z.
+; otherwise. PLP restores incoming flags including Z. The ECE1 call
+; requires operation zero, so EE1D sees Z set even after a bad sum.
+; Slot validation before selecting load is significant.
 .BANK 5 SLOT 0
 .ORG $EEB4
 .SECTION "CopySlotToBuffer" FORCE
@@ -317,7 +319,7 @@ CopySlotToBuffer:
     php
     phx
     rep #$20
-    lda.b menuResult+1
+    lda.b saveIndex
     and.w #$0003
     asl a
     tax
@@ -330,7 +332,7 @@ CopySlotToBuffer:
     sta.b saveSlotBank
     rep #$20
     ldy.w #$0002
-    lda.b menuResult+1
+    lda.b saveIndex
     and.w #$0003
     inc a
     sta.b saveSum
@@ -452,7 +454,7 @@ PackFlagsAndReserve:
     sta.b rosterLength
     jsr.w PackMemberRun
     jsr.w WaitMenuVBlank
-    ldx.w #$43DE
+    ldx.w #wSaveBuffer
     stx.b saveBufferPointer
     lda.b #$7E
     sta.b saveBufferBank
@@ -630,7 +632,7 @@ UnpackFlagsAndReserve:
     sta.b rosterLength
     jsr.w UnpackMemberRun
     jsr.w WaitMenuVBlank
-    ldx.w #$43DE
+    ldx.w #wSaveBuffer
     stx.b saveBufferPointer
     lda.b #$7E
     sta.b saveBufferBank

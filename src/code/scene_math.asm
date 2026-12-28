@@ -572,7 +572,7 @@ MultiplySceneByByte:
     nop
     lda.l RDMPYL
     sta.b $06
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $0C
     lda.b $07
     sta.l WRMPYB

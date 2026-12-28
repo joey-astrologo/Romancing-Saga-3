@@ -50,6 +50,10 @@ def hero(case, rows, image):
     end = one(rows, "scene", 0)
     require(end[3] == ids[-1] and end[5:9] == (int(case in FOLLOW), maps[-1], count, member),
             f"{case} cutoff")
+    if case == "monika":
+        old = one(rows, "scene", 2)
+        require(old[0] == 9800 and old[3] == end[3] and old[5:] == end[5:] and
+                len(events(rows, "step", 0xFC1943)) == 1 and events(rows, "step")[-1][2] == 0xFC1950, "Monika wait boundary")
     return dict(slot=slot, member=member, sprite=sprite, label=label, title=title, hp=hp, star=star,
                 specialty=specialty, maps=maps, party=count, xy=end[9:11], active=end[5],
                 idle_cursor=None if end[5] else end[4])
@@ -130,12 +134,17 @@ def ending(case, rows, image):
         require(ids == [0xAF1] and start[4] == 0xFCB26B and staged[4] == 0xFCB2A6 and
                 [r[3:5] for r in steps] == [(43, 32), (79, 13), (43, 32), (23, 27)], "Direct credits")
         return dict(warp="846 to AF1 tail", panels=0)
-    small = case == "pair"
-    count, flag = (2, 0xCA) if small else (6, 0xAA)
+    small = case in ("pair", "trio")
+    count = {"pair":2, "trio":3, "convoy":6}[case]
+    staged_count, flag = (2, 0xCA) if small else (6, 0xAA)
+    if case=="trio":
+        before,after = [one(rows,"check",i) for i in (1,2)]
+        require(before[3:8]==(0xAE4,0xFCB01C,1,0x24B,2) and
+                after[3:8]==before[3:7]+(3,), "Trio switch")
     members = (0, 1, 2, 3, 4, 6) if small else (0, 17, 30, 14, 34, 24)
     require(one(rows, "end", 3)[3:6] == (0x846, 0xFC142E, 0x24B) and
             start[3:6] == staged[3:6] == (0xAE4, 0xFCB01A, 0x24B) and
-            staged[7] == count and one(rows, "cast", count)[3:] == (flag,)+members, "AE4 fixture")
+            staged[7] == staged_count and one(rows, "cast", staged_count)[3:] == (flag,)+members, "AE4 fixture")
     path(rows, "end", 3, 1, 2, 0xEA8000, *([0xC3FC03]*4), 0xC2FD6F)
     require(one(rows, "end", 0xEA8000)[12] == 0xFF00B1 and
             all(r[12] == 0xFF00B1 for r in events(rows, "end", 0xC3FC03)) and
@@ -143,7 +152,7 @@ def ending(case, rows, image):
     captions = [(i, i, image[0x3AB281+8*i]) for i in (1, 7, 6, 4)]
     require([r[3:] for r in events(rows, "caption")] == captions, "Caption selectors")
     ship = ids.index(0xB2C)
-    segments = list(range(0xAED if small else 0xAE5, 0xAEF))
+    segments = list(range(0xAF1-2*count, 0xAEF))
     require(ids[ship+1:ship+2+count] == [0x885]*count+[segments[0]] and ids.count(0x885) == count
             and [x for x in ids if x < 0xB00 and x != 0x885] ==
             [0xAF2, 0xAF4, 0xAF5]+segments+[0xAF0, 0xAF1], "Ending branches")
@@ -153,7 +162,7 @@ def ending(case, rows, image):
     require(party[3:5] == (0x33, 0xAD) and party[9] & 15 == count and
             extra[3:5] == (0x33, 0x32) and extra[8] == flag and
             steps[steps.index(extra)+1][2] == (0xFCB26B if small else 0xFCB1D0) and
-            panels == (4 if small else 10), "Party and panel tests")
+            panels == (count+2 if small else 10), "Party and panel tests")
     return dict(warp="846 field to AE4", party=count, members=members[:count], flag=flag,
                 captions=captions, panels=panels, segments=segments)
 
@@ -180,11 +189,75 @@ def screens(probe, case, panels):
     if probe == "chapter":
         return set()
     if probe == "legend":
-        return {"coast", "805-1"} | (set() if case == "skip" else {"806-1", "807-1", "808-1", "805-2"})
+        return {"coast", "coast-next", "805-1", "805-1-late"} | (set() if case == "skip" else
+                {"806-1", "807-1", "808-1", "805-2", "805-2-late"})
     if case == "staff":
         return {"end"} | {f"page{i+1}" for i in range(18)}
     return {"end", "page1", "movie3500", "movie6500", "movie9500"} | {
         f"panel{i+1}" for i in range(panels)}
+
+
+COAST = (
+    "acf861874ebb08a886383260c4700d0911b2e9f8f39aafd90720c7e057a541e8",
+    "925d8db21c8edbf6fa35fdce25c57244511951a11bb40b232cbf0042bdc6953f",
+    "de0100090e6b31b9ed0e861ed81ba6ca8d6e17cb6bc9f4b81aa9b9f38e359162",
+    "8a3ad2b9a1fb9287964cc29bf7253babbef29510a5aa98a960f23c6e5d8fa8e4",
+)
+
+
+def coast(rows,pics,pins=COAST):
+    """Require both consecutive reference images around frame 480. Retain the raw timeline."""
+    times = range(477,484)
+    scroll = [(r[0],r[2]) for r in events(rows,"scroll")]
+    names = [f"shore{t}" for t in times]
+    require([t for t,s in scroll]==list(times) and
+            [(r[0],r[2]) for r in events(rows,"screen") if r[2].startswith("shore")]==list(zip(times,names))
+            and all(n in pics for n in names), "Missing coast sample")
+    phases = []
+    for name,(t,y) in zip(names,scroll):
+        frame = pics.pop(name)
+        digest = sha(frame)
+        require(digest in pins,f"Unexpected coast pixels at {t}")
+        phase = pins.index(digest)
+        if phase in (1,2):
+            pics["coast" if phase==1 else "coast-next"]=frame
+        phases.append(phase)
+    require(1 in phases and 2 in phases and phases[3] in (1,2)
+            and all(b-a in (0,1) for a,b in zip(phases,phases[1:]))
+            and all(a-b in (0,1) for (_,a),(_,b) in zip(scroll,scroll[1:])),
+            "Coast transfer order")
+    return list(zip(times,phases,[y for t,y in scroll]))
+
+
+def validate_captures(probe,case,rows,pics,panels):
+    require(pics.keys()==screens(probe,case,panels),f"Capture set {probe}/{case}")
+    if probe!="legend":
+        require(len(set(pics.values()))==len(pics),f"Repeated screen {probe}/{case}")
+        return []
+    starts = [r[0] for r in events(rows,"request") if r[3]==0x805]
+    expected = [(i,d) for i in range(1,(2 if case=="skip" else 3)) for d in (480,500)]
+    phases = events(rows,"wave")
+    require(len(starts)*2==len(expected) and [p[2:4] for p in phases]==expected,"Legend samples")
+    # Compare distinct scenes and distinct animation phases. A full circuit
+    # can return to the very same frame of the *same* animated scene.
+    frames = {r[2]:r[0] for r in events(rows,"screen")}
+    seen = {}
+    for t,_,i,d,phase,tick,hdma,ptr,scroll in phases:
+        name = f"805-{i}"+("-late" if d==500 else "")
+        require(t==starts[i-1]+d==frames[name] and scroll==0xFFF4 and
+                phase==(tick>>2)&15 and hdma==(0x90-phase) and ptr==0xD813+2*phase,
+                "Legend scanline state")
+        require((d==480 and 8<=phase<=10) or (d==500 and 13<=phase<=15),
+                f"Legend phase at {t}")
+        token = (d,phase)
+        require(seen.setdefault(pics[name],token)==token,"Frozen legend animation")
+    for name,value in pics.items():
+        if not name.startswith("805-"):
+            require(value not in seen,"Unrelated legend scenes identical")
+            seen[value]=name
+    require(len(seen)>=len(screens(probe,case,panels))-(0 if case=="skip" else 2),
+            "Missing distinct legend scenes")
+    return phases
 
 
 def differences(a, b):
@@ -192,7 +265,7 @@ def differences(a, b):
     changed = {}
     for k in a:
         if a[k] != b[k]:
-            require(k != "coast" and not k.startswith("page"), f"Static capture mismatch {k}")
+            require(not k.startswith(("coast","page")), f"Static capture mismatch {k}")
             require(len(a[k]) == len(b[k]), "Display mode mismatch")
             changed[k] = sum(a[k][i:i+3] != b[k][i:i+3] for i in range(0, len(a[k]), 3))
     return changed
@@ -200,7 +273,7 @@ def differences(a, b):
 
 RUNS = (("heroes", HEROES, hero), ("chapter", FOLLOW, chapter),
         ("legend", ("loop", "skip"), legend), ("ending", ("staff", "pair", "convoy"), ending))
-LENGTH = {("heroes", "mikhail"): 6400, ("heroes", "katarina"): 7800,
+LENGTH = {("heroes", "monika"): 9825, ("heroes", "mikhail"): 6400, ("heroes", "katarina"): 7800,
           ("chapter", "mikhail"): 17600, ("chapter", "monika"): 14900,
           ("legend", "skip"): 3200, ("legend", "loop"): 18000,
           ("ending", "staff"): 15500, ("ending", "pair"): 47000, ("ending", "convoy"): 47000}
@@ -225,10 +298,11 @@ def check(root, output, image, spans):
                 rows, pics = routes.read(trace, case, length)
                 outcome = inspect(case, rows, rom)
                 seq = script(rows, rom)
-                require(pics.keys() == screens(probe, case, outcome.get("panels", 0)) and
-                        len(set(pics.values())) == len(pics), f"Capture set {key}")
+                shoreline = coast(rows,pics) if probe=="legend" else None
+                wave = validate_captures(probe,case,rows,pics,outcome.get("panels",0))
                 starts = set(samples(rows))
                 entry[side] = dict(coverage=coverage.record(key+"/"+side, rows),
+                                   wave=wave,shoreline=shoreline,
                                    transfer=transfer(rows) if probe == "heroes" else None,
                                    screens={k: sha(v) for k, v in pics.items()}, trace=sha(trace.encode()),
                                    screen_frames={r[2]: r[0] for r in events(rows, "screen")},

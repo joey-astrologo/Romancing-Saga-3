@@ -11,7 +11,7 @@ BuildTradeGroups:
     ldx.w #$1120
     ldy.w #$1121
     mvn $7E,$7E
-    lda.w #$FA97
+    lda.w #wTradeGroups
     sta.b tradeReadBits
     sep #$30
     ldx.b #$00
@@ -42,9 +42,9 @@ BuildTradeGroupsAt2D:
     sta.l WRDIVB
     stx.w wTradeGroupCount
     jsr.w EmptyC4Task
-    lda.l $004214
+    lda.l RDDIVL
     asl a
-    adc.l $004214
+    adc.l RDDIVL
     cmp.b #$09
     bcs BuildTradeGroupsAt5B
     lda.b #$09
@@ -66,7 +66,7 @@ BuildTradeTactics:
     ldx.w #$1150
     ldy.w #$1151
     mvn $7E,$7E
-    lda.w #$FA9D
+    lda.w #wTradeTactics
     sta.b tradeReadBits
     sep #$30
     ldx.b #$00
@@ -97,9 +97,9 @@ BuildTradeTacticsAt2D:
     sta.l WRDIVB
     stx.w wTradeTacticCount
     jsr.w EmptyC4Task
-    lda.l $004214
+    lda.l RDDIVL
     asl a
-    adc.l $004214
+    adc.l RDDIVL
     cmp.b #$09
     bcs BuildTradeTacticsAt5B
     lda.b #$09
@@ -331,7 +331,7 @@ StoreTradeRival:
     asl a
     tax
     sep #$20
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     sta.w wTradeRivalArea
     rep #$30
     lda.b predicateFirm

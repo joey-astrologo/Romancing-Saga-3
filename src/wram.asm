@@ -1506,6 +1506,9 @@
 .DEFINE wHeroKeyboard $3D85
 .DEFINE wHeroAnimation $3D86
 .DEFINE wHeroStarRow $3D85
+; The star picker only needs the preview phase. Weapon selection
+; overwrites it with the row and moves the animation clock to 3D87.
+.DEFINE wHeroStarPreviewTick $3D86
 .DEFINE wHeroWeaponRow $3D86
 .DEFINE wHeroPreviewTick $3D87
 .DEFINE wHeroFinalTick $3D88

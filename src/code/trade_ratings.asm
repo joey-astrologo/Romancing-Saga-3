@@ -4,7 +4,7 @@
 .ORG $1097
 .SECTION "RateTradeHoldings" FORCE
 RateTradeHoldings:
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeReadBits
     stz.b $8C
     ldy.w #$0000
@@ -18,7 +18,7 @@ RateTradeHoldingsLoop0A:
     asl a
     asl a
     tax
-    lda.l $EF0084,x
+    lda.l romFirms+$4,x
     and.w #$00FF
     bit.w #$0080
     beq RateTradeHoldingsAt25
@@ -195,7 +195,7 @@ SeedAreaRatingsLoop9C:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     tax
     sta.b $8E
@@ -362,21 +362,21 @@ WeighTradeFirm:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     tay
     phy
     sep #$20
     lda.w wTradeAreaLevels,y
     clc
-    adc.l $EF0087,x
+    adc.l romFirms+$7,x
     bpl WeighTradeFirmAt1F
     lda.b #$00
 WeighTradeFirmAt1F:
     rep #$30
     and.w #$00FF
     tay
-    lda.l $EF0086,x
+    lda.l romFirms+$6,x
     and.w #$00FF
     ldx.w #$0000
     jsr.w MultiplyTradeAmount
@@ -435,7 +435,7 @@ WeighTradeFirmAt7D:
     asl a
     tax
     sep #$20
-    lda.l $EF0085,x
+    lda.l romFirms+$5,x
     pha
     bpl WeighTradeFirmAt97
     eor.b #$FF

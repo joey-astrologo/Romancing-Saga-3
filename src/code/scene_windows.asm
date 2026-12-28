@@ -32,7 +32,7 @@ ShrinkOrbitRing:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $1A
     lda.b #$01
     jsr.w SelectSceneWindow

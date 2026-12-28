@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from ..cartridge import fixture, ledger, require, sha
-from . import archive
+from . import archive, strict
 
 
 def split(data):
@@ -28,7 +28,7 @@ def main():
     spans = ledger(root/"analysis/ownership.json")
     archive.audit(output, spans, image)
     report = json.loads((output/"resource-report.json").read_text())
-    data = split(json.loads((output/"resources.json").read_text()))
+    data = split(strict.read(output/"resources.json"))
     views = archive.views(image,spans)
     extra = split(json.loads(archive.serialize(views)))
     require(not data.keys() & extra.keys(),"Duplicate table view")
@@ -53,13 +53,13 @@ def main():
             path = folder/f"{name}.json"
             if not path.exists():
                 path.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-            require(json.loads(path.read_text(encoding="utf-8")) == rows, f"Changed export {path}")
+            require(strict.same(strict.read(path),rows), f"Changed export {path}")
         print(f"Verified {len(data)} families in {folder.relative_to(root)}")
         if args.action == "repack":
             records = list(archive.units(image))
             require(archive.layout(records) == archive.owners(spans), "Stale resource layout")
             rows = {name+"/"+slot: fields for name in data
-                    for slot,fields in json.loads((folder/f"{name}.json").read_text()).items()}
+                    for slot,fields in strict.read(folder/f"{name}.json").items()}
             rebuilt = archive.produce(image, records+views, rows)
             require(sha(archive.serialize(records).encode()) == report["archive"], "Unstable extraction")
             print(f"PASS independent reconstruction of {len(rebuilt)} units")

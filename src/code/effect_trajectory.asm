@@ -1278,7 +1278,7 @@ DivideTrajectory:
     jsr.w WaitBattleMultiply
     lda.b #$00
     sta.w wC1TrackStepX,y
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $ADB2,y
     lda.l RDMPYL
     sta.l WRDIVH
@@ -1289,7 +1289,7 @@ DivideTrajectory:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     clc
     adc.w wC1TrackStepX,y
     sta.w wC1TrackStepX,y
@@ -1301,7 +1301,7 @@ DivideTrajectory:
     jsr.w WaitBattleMultiply
     lda.b #$00
     sta.w wC1TrackStepY,y
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $ADB4,y
     lda.l RDMPYL
     sta.l WRDIVH
@@ -1312,7 +1312,7 @@ DivideTrajectory:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     clc
     adc.w wC1TrackStepY,y
     sta.w wC1TrackStepY,y
@@ -1324,7 +1324,7 @@ DivideTrajectory:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1TrackPivotY,y
     sep #$20
     rts
@@ -1353,7 +1353,7 @@ ScaleTrajectoryDurationAt0D:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.l WRDIVL
     sta.w $0D68
     sep #$20
@@ -1373,7 +1373,7 @@ ScaleTrajectoryDurationAt0D:
     cmp.b #$00
     beq ScaleTrajectoryDurationAt5D
     sta.w $0D6F
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1TrackLoopCount,y
     jmp.w DivideTrajectory
 ScaleTrajectoryDurationAt5D:

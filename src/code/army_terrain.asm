@@ -259,13 +259,13 @@ ApplyArmyTerrainAt3D:
     asl a
     tax
     stx.b armyTerrainRow
-    lda.l $EFD3D1,x
+    lda.l romGroundEffects,x
     bit.b $2E
     beq ApplyArmyTerrainAt79
     and.b #$04
     cmp.b $2F
     bne ApplyArmyTerrainAt79
-    lda.l $EFD3D3,x
+    lda.l romGroundEffects+$2,x
     asl a
     tax
     phy
@@ -303,19 +303,19 @@ ReduceTroopAttributes:
     jsr.w MatchArmyTerrain
     beq ReduceTroopAttributesAt37
     jsr.w SetArmyTerrainFlag
-    lda.l $EFD3D4,x
+    lda.l romGroundEffects+$3,x
     sta.b $30
     jsr.w ReduceArmySpeed
-    lda.l $EFD3D5,x
+    lda.l romGroundEffects+$4,x
     sta.b $30
     jsr.w ReduceArmyAttack
-    lda.l $EFD3D6,x
+    lda.l romGroundEffects+$5,x
     sta.b $30
     jsr.w ReduceArmyDefense
-    lda.l $EFD3D7,x
+    lda.l romGroundEffects+$6,x
     sta.b $30
     jsr.w ReduceArmyResolve
-    lda.l $EFD3D8,x
+    lda.l romGroundEffects+$7,x
     sta.b $30
     jsr.w ReduceArmyStrength
 ReduceTroopAttributesAt37:
@@ -332,13 +332,13 @@ ShiftTroopTerrainY:
     jsr.w MatchArmyTerrain
     beq ShiftTroopTerrainYAt25
     jsr.w SetArmyTerrainFlag
-    lda.l $EFD3D4,x
+    lda.l romGroundEffects+$3,x
     sta.b $30
     jsr.w ShiftArmyVertical
-    lda.l $EFD3D5,x
+    lda.l romGroundEffects+$4,x
     sta.b $30
     jsr.w ReduceArmyAttack
-    lda.l $EFD3D6,x
+    lda.l romGroundEffects+$5,x
     sta.b $30
     jsr.w ReduceArmyDefense
 ShiftTroopTerrainYAt25:
@@ -355,13 +355,13 @@ ShiftTroopTerrainX:
     jsr.w MatchArmyTerrain
     beq ShiftTroopTerrainXAt25
     jsr.w SetArmyTerrainFlag
-    lda.l $EFD3D4,x
+    lda.l romGroundEffects+$3,x
     sta.b $30
     jsr.w ShiftArmyHorizontal
-    lda.l $EFD3D5,x
+    lda.l romGroundEffects+$4,x
     sta.b $30
     jsr.w ReduceArmyAttack
-    lda.l $EFD3D6,x
+    lda.l romGroundEffects+$5,x
     sta.b $30
     jsr.w ReduceArmyDefense
 ShiftTroopTerrainXAt25:
@@ -379,19 +379,19 @@ TestArmyBarrier:
     jsr.w MatchArmyTerrain
     beq TestArmyBarrierAt32
     jsr.w SetArmyTerrainFlag
-    lda.l $EFD3D4,x
+    lda.l romGroundEffects+$3,x
     sta.b $30
     jsr.w WearArmyBarrier
     bne TestArmyBarrierAt20
-    lda.l $EFD3D5,x
+    lda.l romGroundEffects+$4,x
     sta.b $30
     jsr.w PlayArmyTerrainCaption
     bra TestArmyBarrierAt32
 TestArmyBarrierAt20:
-    lda.l $EFD3D6,x
+    lda.l romGroundEffects+$5,x
     sta.b $30
     jsr.w ShiftArmyBySide
-    lda.l $EFD3D7,x
+    lda.l romGroundEffects+$6,x
     sta.b $30
     jsr.w ReduceArmyResolve
 TestArmyBarrierAt32:
@@ -435,16 +435,16 @@ SlowTroopTerrain:
     inc a
 SlowTroopTerrainAt11:
     sta.w $001C,y
-    lda.l $EFD3D5,x
+    lda.l romGroundEffects+$4,x
     ora.w $0000,y
     sta.w $0000,y
-    lda.l $EFD3D6,x
+    lda.l romGroundEffects+$5,x
     sta.b $30
     jsr.w ReduceArmyDefense
-    lda.l $EFD3D7,x
+    lda.l romGroundEffects+$6,x
     sta.b $30
     jsr.w ReduceArmyResolve
-    lda.l $EFD3D8,x
+    lda.l romGroundEffects+$7,x
     sta.b $30
     jsr.w ReduceArmyStrength
     lda.b #$01
@@ -489,7 +489,7 @@ DamageArmyObstacle:
     lda.w $0001,y
     bit.b #$07
     bne DamageArmyObstacleAt74
-    lda.l $EFD3D8,x
+    lda.l romGroundEffects+$7,x
     sta.b $30
     phx
     phy
@@ -503,13 +503,13 @@ DamageArmyObstacle:
     jsr.w SpendPartyResolve
     ply
     plx
-    lda.l $EFD3D7,x
+    lda.l romGroundEffects+$6,x
     sta.b $30
     jsr.w ShiftArmyBySide
     lda.w $001E,y
     jsr.w AdjustPartyResolve
     sta.b armyFactor
-    lda.l $EFD3D4,x
+    lda.l romGroundEffects+$3,x
     sta.b armyMultiplier
     jsr.w MultiplyArmyFactors
     rep #$20
@@ -548,16 +548,16 @@ StopTroopTerrain:
     jsr.w SetArmyTerrainFlag
     lda.b #$00
     sta.w $001C,y
-    lda.l $EFD3D5,x
+    lda.l romGroundEffects+$4,x
     ora.w $0000,y
     sta.w $0000,y
-    lda.l $EFD3D6,x
+    lda.l romGroundEffects+$5,x
     sta.b $30
     jsr.w ReduceArmyDefense
-    lda.l $EFD3D7,x
+    lda.l romGroundEffects+$6,x
     sta.b $30
     jsr.w ReduceArmyResolve
-    lda.l $EFD3D8,x
+    lda.l romGroundEffects+$7,x
     sta.b $30
     jsr.w ReduceArmyStrength
 StopTroopTerrainAt34:
@@ -575,7 +575,7 @@ TestEnemyBarrier:
     jsr.w MatchArmyTerrain
     beq TestEnemyBarrierAt43
     jsr.w SetArmyTerrainFlag
-    lda.l $EFD3D8,x
+    lda.l romGroundEffects+$7,x
     sta.b $30
     phx
     phy
@@ -589,14 +589,14 @@ TestEnemyBarrier:
     jsr.w SpendEnemyResolve
     ply
     plx
-    lda.l $EFD3D7,x
+    lda.l romGroundEffects+$6,x
     sta.b $30
     jsr.w ShiftArmyBySide
-    lda.l $EFD3D4,x
+    lda.l romGroundEffects+$3,x
     sta.b $30
     jsr.w WearArmyBarrier
     bcs TestEnemyBarrierAt43
-    lda.l $EFD3D5,x
+    lda.l romGroundEffects+$4,x
     sta.b $30
     jsr.w PlayArmyTerrainCaption
     inc.w wArmyObstacleValue
@@ -610,7 +610,7 @@ TestEnemyBarrierEnd:
 .ORG $6A87
 .SECTION "MatchArmyTerrain" FORCE
 MatchArmyTerrain:
-    lda.l $EFD3D2,x
+    lda.l romGroundEffects+$1,x
     and.w $0004,y
     rts
 MatchArmyTerrainEnd:
@@ -621,7 +621,7 @@ MatchArmyTerrainEnd:
 .ORG $6A8F
 .SECTION "SetArmyTerrainFlag" FORCE
 SetArmyTerrainFlag:
-    lda.l $EFD3D1,x
+    lda.l romGroundEffects,x
     and.b #$80
     beq SetArmyTerrainFlagAt10
     lda.b #$10

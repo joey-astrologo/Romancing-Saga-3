@@ -457,10 +457,10 @@ LocateF9Backdrop:
     rep #$20
     lda.l RDMPYL
     tax
-    lda.l $F9AD00,x
+    lda.l romGraphicSources,x
     sta.w wC1Source
     sep #$20
-    lda.l $F9AD02,x
+    lda.l romGraphicSources+$2,x
     sta.w $1049
     jmp.w DecodeBackdropPlanes
 LocateF9BackdropEnd:

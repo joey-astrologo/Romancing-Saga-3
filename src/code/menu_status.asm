@@ -33,7 +33,7 @@ NextSummaryArmor:
     adc.b menuScratch
     tax
     sep #$20
-    lda.l $FE0187,x
+    lda.l romArmor+$7,x
     sta.b menuScratch
     and.b #$20
     beq AddArmorDefenses
@@ -44,12 +44,12 @@ NextSummaryArmor:
     adc.w wGearAdjustedStat
     sta.w wGearAdjustedStat
 AddArmorDefenses:
-    lda.l $FE0188,x
+    lda.l romArmor+$8,x
     and.b #$3F
     clc
     adc.b $3D
     sta.b $3D
-    lda.l $FE0180,x
+    lda.l romArmor,x
     clc
     adc.b $3A
     sta.b $3A
@@ -58,7 +58,7 @@ AddArmorDefenses:
     lda.b #$63
     sta.b $3A
 AddSecondDefense:
-    lda.l $FE0182,x
+    lda.l romArmor+$2,x
     clc
     adc.b $3B
     sta.b $3B
@@ -859,7 +859,7 @@ ReadBonusArmor:
     phx
     tax
     sep #$20
-    lda.l $FE0187,x
+    lda.l romArmor+$7,x
     sta.b $40
     lda.b #$07
     sta.b $3D

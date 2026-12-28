@@ -154,7 +154,7 @@ ScaleTradeSeriesNineteenLoop03:
     asl a
     asl a
     tax
-    lda.l $EF23A1,x
+    lda.l romTradeAreas+$1,x
     and.w #$00FF
     tay
     plx

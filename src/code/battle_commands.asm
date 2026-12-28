@@ -502,7 +502,7 @@ FilterBattleTechniquesLoop05:
     sta.b battleWorkD
     ldx.b $A8
 FilterBattleTechniquesLoop14:
-    lda.l $FE37FF,x
+    lda.l romArtCategories,x
     cmp.b battleWorkC
     bne FilterBattleTechniquesAt2D
     lda.b #$00
@@ -549,7 +549,7 @@ ListBasicTechniquesLoop18:
     cmp.b #$FF
     beq ListBasicTechniquesAt4A
     sta.b battleWorkB
-    lda.l $FE3800
+    lda.l romArtCategories+$1
     sta.b battleWorkC
     ldx.w #$0000
 ListBasicTechniquesLoop2A:
@@ -642,7 +642,7 @@ AppendBattleSchoolsLoop0C:
     clc
     adc.b #$01
     tay
-    lda.l $D7E5B2,x
+    lda.l romSpellOrders,x
     sta (battleSlot),y
     inc.b battleWorkA
 AppendBattleSchoolsAt21:
@@ -661,7 +661,7 @@ AppendBattleSchoolsEnd:
 IsBattleSchool:
     ldx.w #$0000
 IsBattleSchoolLoop03:
-    lda.l $D7E5B2,x
+    lda.l romSpellOrders,x
     cmp.b battleWorkB
     beq IsBattleSchoolAt15
     inx

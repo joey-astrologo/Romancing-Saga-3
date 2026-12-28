@@ -91,7 +91,7 @@ FindTrackAngle:
     rep #$20
     lda.w #$FFFF
     sta.w $0D66
-    lda.l $004214
+    lda.l RDDIVL
     and.w #$FFFE
     ldx.w #$FFFE
 FindTrackAngleLoop2E:
@@ -279,7 +279,7 @@ SampleOrbit:
     phx
     sep #$10
     ldx.w $0D64
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     sta.l WRMPYA
     lda.w $0D66
     sta.l WRMPYB
@@ -287,10 +287,10 @@ SampleOrbit:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D68
     stz.w $0D69
-    lda.l $E6BD40,x
+    lda.l romArcB,x
     sta.l WRMPYA
     lda.w $0D66
     sta.l WRMPYB
@@ -298,7 +298,7 @@ SampleOrbit:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     stz.w $0D6B
     rep #$10
@@ -317,7 +317,7 @@ SampleSwappedOrbit:
     phx
     sep #$10
     ldx.w $0D64
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     sta.l WRMPYA
     lda.w $0D66
     sta.l WRMPYB
@@ -325,10 +325,10 @@ SampleSwappedOrbit:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     stz.w $0D6B
-    lda.l $E6BD40,x
+    lda.l romArcB,x
     sta.l WRMPYA
     lda.w $0D66
     sta.l WRMPYB
@@ -336,7 +336,7 @@ SampleSwappedOrbit:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D68
     stz.w $0D69
     rep #$10
@@ -486,7 +486,7 @@ ReverseEllipsePhaseEnd:
 .ORG $8D8C
 .SECTION "MultiplyEvenPhase" FORCE
 MultiplyEvenPhase:
-    lda.l $E6BD40,x
+    lda.l romArcB,x
     sta.l WRMPYA
     lda.w $0D68
     sta.l WRMPYB
@@ -494,7 +494,7 @@ MultiplyEvenPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6E
     lda.w $0D6A
     sta.l WRMPYB
@@ -502,9 +502,9 @@ MultiplyEvenPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D70
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     sta.l WRMPYA
     lda.w $0D68
     sta.l WRMPYB
@@ -512,7 +512,7 @@ MultiplyEvenPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D72
     lda.w $0D6A
     sta.l WRMPYB
@@ -520,7 +520,7 @@ MultiplyEvenPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D74
     rts
 MultiplyEvenPhaseEnd:
@@ -545,7 +545,7 @@ ReverseOddEllipsePhaseEnd:
 .ORG $8DF3
 .SECTION "MultiplyOddPhase" FORCE
 MultiplyOddPhase:
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     sta.l WRMPYA
     lda.w $0D68
     sta.l WRMPYB
@@ -553,7 +553,7 @@ MultiplyOddPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6E
     lda.w $0D6A
     sta.l WRMPYB
@@ -561,9 +561,9 @@ MultiplyOddPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D70
-    lda.l $E6BD40,x
+    lda.l romArcB,x
     sta.l WRMPYA
     lda.w $0D68
     sta.l WRMPYB
@@ -571,7 +571,7 @@ MultiplyOddPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D72
     lda.w $0D6A
     sta.l WRMPYB
@@ -579,7 +579,7 @@ MultiplyOddPhase:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D74
     rep #$20
     lda.w #$0000

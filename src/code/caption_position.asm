@@ -44,7 +44,7 @@ PatchCaptionCells:
     sta.b captionSourceBank
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     asl a
@@ -53,18 +53,18 @@ PatchCaptionCells:
     sta.b captionSource
     sep #$20
     ldx.w wCaptionParameters,y
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta.b armyTemp
     inx
 PatchCaptionCellsLoop24:
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta.b armyCounter
     stz.b $2F
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b $30
 PatchCaptionCellsLoop34:
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     tay
     lda.b $30
     sta [captionSource],y
@@ -118,7 +118,7 @@ RestoreCaptionPoseEnd:
 .SECTION "UpdateCaptionSound" FORCE
 UpdateCaptionSound:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     cmp.w wCaptionSound
     beq UpdateCaptionSoundAt22
     pha
@@ -198,9 +198,9 @@ StoreEnemyCaptionPositionEnd:
 SetCaptionPosition:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionX,y
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.w wCaptionY,y
     sep #$20
     rts
@@ -213,7 +213,7 @@ SetCaptionPositionEnd:
 .SECTION "EnableCaptionOptions" FORCE
 EnableCaptionOptions:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tsb.b $AB
     rts
 EnableCaptionOptionsEnd:
@@ -225,7 +225,7 @@ EnableCaptionOptionsEnd:
 .SECTION "DisableCaptionOptions" FORCE
 DisableCaptionOptions:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     trb.b $AB
     rts
 DisableCaptionOptionsEnd:
@@ -237,7 +237,7 @@ DisableCaptionOptionsEnd:
 .SECTION "LockCaptionOrders" FORCE
 LockCaptionOrders:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tsb.b $AC
     rts
 LockCaptionOrdersEnd:
@@ -249,7 +249,7 @@ LockCaptionOrdersEnd:
 .SECTION "UnlockCaptionOrders" FORCE
 UnlockCaptionOrders:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     trb.b $AC
     rts
 UnlockCaptionOrdersEnd:
@@ -262,7 +262,7 @@ UnlockCaptionOrdersEnd:
 ActivateAnchoredCaption:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.w wCaptionOriginActor
     tay
@@ -285,7 +285,7 @@ ActivateAnchoredCaptionEnd:
 DisableAnchoredCaption:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.w wCaptionOriginActor
     tay
@@ -317,7 +317,7 @@ SaveCaptionAnchorEnd:
 .SECTION "SetCaptionPriority" FORCE
 SetCaptionPriority:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     lda.w $8231,y
     and.b #$CF
@@ -343,7 +343,7 @@ ResumeArmyUpdateEnd:
 .SECTION "SetCaptionMode" FORCE
 SetCaptionMode:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tsb.b armyMessageMode
     rts
 SetCaptionModeEnd:
@@ -355,7 +355,7 @@ SetCaptionModeEnd:
 .SECTION "ClearCaptionMode" FORCE
 ClearCaptionMode:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     trb.b armyMessageMode
     rts
 ClearCaptionModeEnd:
@@ -411,7 +411,7 @@ PlayCaptionStagesEnd:
 .SECTION "AttachCaptionSprite" FORCE
 AttachCaptionSprite:
     ldx.b captionCursor
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b $7C
     lda.b #$08
     sta.b $32
@@ -424,7 +424,7 @@ AttachCaptionSprite:
     lda.b #$10
     sta.b $32
 AttachCaptionSpriteAt1D:
-    lda.l $FA000A,x
+    lda.l CaptionBank+10,x
     sta.b $7D
     bit.b #$02
     beq AttachCaptionSpriteAt2B
@@ -432,7 +432,7 @@ AttachCaptionSpriteAt1D:
     sta.b $34
 AttachCaptionSpriteAt2B:
     rep #$20
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     clc
     adc.w wCaptionX,y
     clc
@@ -442,7 +442,7 @@ AttachCaptionSpriteAt2B:
     sec
     sbc.b $34
     sta.b armyTemp
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     clc
     adc.w wCaptionY,y
     clc
@@ -452,9 +452,9 @@ AttachCaptionSpriteAt2B:
     sec
     sbc.b $34
     sta.b armyCounter
-    lda.l $FA0008,x
+    lda.l CaptionBank+8,x
     sta.b $30
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     lda.b $30
     sta.w $3E27,x
@@ -538,12 +538,12 @@ BranchOnFieldBits:
     sta.b armyTemp
     stz.b armyParam
     ldx.b captionCursor
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b armyCounter
     rep #$20
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b $30
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     sep #$20
     lda.l $7EF46A,x
@@ -568,12 +568,12 @@ BranchOnFieldBitsEnd:
 SendCaptionCommand81:
     jsr.w WaitArmyMailbox
     ldx.b captionCursor
-    lda.l $FA0001,x
-    sta.l $001C01
-    lda.l $FA0002,x
-    sta.l $001C02
+    lda.l CaptionBank+1,x
+    sta.l cpuMailboxArg
+    lda.l CaptionBank+2,x
+    sta.l cpuMailboxParam
     lda.b #$81
-    sta.l $001C00
+    sta.l cpuMailbox
     jsl.l ProcessSoundCommand
     rts
 SendCaptionCommand81End:

@@ -203,7 +203,7 @@ TradeAmountAtLeastEnd:
 .ORG $06AD
 .SECTION "TradeOwnedCondition" FORCE
 TradeOwnedCondition:
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeReadBits
     lda.b predicateFirm
     and.w #$00FF

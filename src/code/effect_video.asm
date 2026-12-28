@@ -250,7 +250,7 @@ FxPrimeActorColors:
     sta.w $CB66
     lda.w #$001F
     sta.w $CB86
-    lda.l $F9A003
+    lda.l romFieldActors+$3
     tax
     lda.l $EC8002,x
     sta.w $CB02

@@ -245,16 +245,16 @@ SlopeHorizonALoop0A:
     lda.b #$10
     trb.b dpPendingHdma
     lda.b #$42
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$1B
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$200E
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$10
     tsb.b dpPendingHdma
     rts
@@ -359,16 +359,16 @@ ShallowHorizonALoop0A:
     lda.b #$10
     trb.b dpPendingHdma
     lda.b #$42
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$1B
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$200E
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     lda.b #$10
     tsb.b dpPendingHdma
     rts
@@ -464,16 +464,16 @@ WriteHorizonColorsLoop09:
     lda.b #$02
     trb.b dpPendingHdma
     lda.b #$41
-    sta.l $004310
+    sta.l DMAP1
     lda.b #$31
-    sta.l $004311
+    sta.l BBAD1
     rep #$20
     lda.w #$239E
-    sta.l $004312
+    sta.l A1TL1
     sep #$20
     lda.b #$7E
-    sta.l $004314
-    sta.l $004317
+    sta.l A1B1
+    sta.l DASB1
     lda.b #$02
     tsb.b dpPendingHdma
     rts

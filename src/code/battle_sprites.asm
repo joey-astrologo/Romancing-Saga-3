@@ -666,11 +666,11 @@ PrepareGuestImage:
     asl a
     asl a
     tax
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.w #$FFE0
     sta.w wC1PartySource,y
     sep #$20
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.b #$1F
     clc
     adc.b #$DA
@@ -741,11 +741,11 @@ SetPartyImageRecord:
     asl a
     asl a
     tax
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.w #$FFE0
     sta.w wC1PartySource,y
     sep #$20
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.b #$1F
     clc
     adc.b #$DA
@@ -764,7 +764,7 @@ ClearPartyImages:
 ClearPartyImagesLoop03:
     stz.w wC1PartyFlags,x
     rep #$20
-    lda.l $F9A001
+    lda.l romFieldActors+$1
     and.w #$FFE0
     sta.w wC1PartySource,x
     sep #$20
@@ -1447,7 +1447,7 @@ CopyPartyBasePalette:
     asl a
     asl a
     tax
-    lda.l $F9A003,x
+    lda.l romFieldActors+$3,x
     and.w #$00FF
     asl a
     asl a

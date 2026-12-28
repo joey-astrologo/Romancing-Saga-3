@@ -169,7 +169,7 @@ FocusHolding:
     asl a
     asl a
     tax
-    lda.l $EF0081,x
+    lda.l romFirms+$1,x
     pha
     ldy.w #$000D
     jsr.w CopyTradePortraitPalette
@@ -565,7 +565,7 @@ DrawHoldingDetails:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     asl a
     asl a
@@ -573,7 +573,7 @@ DrawHoldingDetails:
     asl a
     asl a
     tax
-    lda.l $EF23A4,x
+    lda.l romTradeAreas+$4,x
     jsr.w DrawTradeName10
     lda.w #$0300
     sta.b tradeTextX

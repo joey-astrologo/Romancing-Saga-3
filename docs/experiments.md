@@ -11,7 +11,8 @@ Measured on arm64 macOS with Python 3.9.6 for the JP tests, Git, tar, WLA-DX and
 | Executable | SHA-256 |
 | --- | --- |
 | wla-65816 10.7a | `ab566db600f9322872edb5918cf988f2e375aabaae97e8b4664fa3f135a47d2b` |
-| wla-spc700 10.7a (Phase 5) | `776606b33d6f715ad5a7aacb33fe95d6ab3391eb00603f053d46ffd861065206` |\n| wlalink 5.22a | `07662c05f43dcb8f4e6a97cc823c8b92f3f25ce3e484b75d5c22269faa6c8041` |
+| wla-spc700 10.7a (Phase 5) | `776606b33d6f715ad5a7aacb33fe95d6ab3391eb00603f053d46ffd861065206` |
+| wlalink 5.22a | `07662c05f43dcb8f4e6a97cc823c8b92f3f25ce3e484b75d5c22269faa6c8041` |
 | Mesen | `ce4446a92096a024145e6ed2793cce8b489460bb3ac034cd9d1d77d96109fced` |
 
 ## JP archive, link and boot

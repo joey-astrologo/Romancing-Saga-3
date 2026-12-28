@@ -197,26 +197,26 @@ At1975:
 Overlap197E:
     mov y,!$25E4    ; Branch to +1 executes mov a,EffectUpdateMask
     and a,VoiceBit
-    beq Driver198F
+    beq ApplyVoiceLevelCurve
     mov a,!$F4E0+x
     mov $B4,a
     mov a,!$F4E1+x
     mov $B5,a
-Driver198F:
+ApplyVoiceLevelCurve:
     cmp x,#$10
-    bcs At1997
+    bcs ReadEffectLevelIndex
     mov y,#$00
-    bra At199B
-At1997:
+    bra LookupVoiceLevel
+ReadEffectLevelIndex:
     mov a,!$0110+x
     mov y,a
-At199B:
+LookupVoiceLevel:
     mov a,!LevelCurve+y
     mov y,a
-    bne At19A5
+    bne ScaleByCurve
     movw ya,$B4
     bra At19B6
-At19A5:
+ScaleByCurve:
     mov $9E,y
     mov a,$B5
     mul ya
@@ -271,7 +271,7 @@ DriverOp0F:
     eor a,#$FF
 At1A0A:
     mov !$F440+x,a
-Driver1A0D:
+ResetVoiceModulationFlags:
     mov a,#$01
     mov !$F321+x,a
     mov a,!$F221+x
@@ -279,9 +279,9 @@ Driver1A0D:
     mov VoiceByte,a
     mov a,!$0130+x
     mov !$0131+x,a
-    beq At1A23
+    beq MergeVoiceModeBits
     mov a,#$70
-At1A23:
+MergeVoiceModeBits:
     or a,VoiceByte
     mov !$F221+x,a
     ret

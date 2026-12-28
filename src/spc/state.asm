@@ -5,72 +5,76 @@ AddClamped:
     mov $B4,y
     clrc
     mov y,a
-    bmi At142F
+    bmi ClampNegativeAdjustment
     adc a,$B4
-    bcc At1435
+    bcc KeepAdjustedByte
     mov a,#$FF
     ret
-At142F:
+ClampNegativeAdjustment:
     adc a,$B4
-    bcs At1435
+    bcs KeepAdjustedByte
     mov a,#$00
-At1435:
+KeepAdjustedByte:
     ret
-Driver1436:
+; X selects the delay byte. Keep polling while timer 1 is silent.
+; Count a nonzero timer observation as one tick, even if several elapsed.
+WaitEchoTicks:
     mov $D8,#$00
     mov a,(x)
-    beq At1452
-    mov a,$83
-    bra At144C
-At1440:
+    beq FinishEchoWait
+    mov a,EchoElapsed
+    bra CompareEchoDelay
+ServiceWhileWaitingEcho:
     mov y,Timer1Count
-    bne At144B
+    bne CountEchoTick
     push a
     call !PollDuringMix
     pop a
-    bra At1440
-At144B:
+    bra ServiceWhileWaitingEcho
+CountEchoTick:
     inc a
-At144C:
+CompareEchoDelay:
     cmp a,(x)
-    bcc At1440
+    bcc ServiceWhileWaitingEcho
     call !DrainPendingCommands
-At1452:
+FinishEchoWait:
     ret
-Driver1453:
-    call !Driver148F
-    mov $83,#$00
-    mov a,$82
-    beq At145E
+PrepareEchoTransfer:
+    call !ProgramEchoDelay
+    mov EchoElapsed,#$00
+    mov a,PreviousDelay
+    beq EnableZeroDelayEcho
     ret
-At145E:
+EnableZeroDelayEcho:
     clr1 DriverFlags.1
-    jmp !Driver14D4
-Driver1463:
+    jmp !EnableEchoWrites
+AccumulateEchoTime:
     mov a,Timer1Count
     clrc
-    adc a,$83
-    mov $83,a
+    adc a,EchoElapsed
+    mov EchoElapsed,a
     ret
 SetEchoDelay:
     mov a,RequestArg
     and a,#$0F
-    cmp a,$81
-    beq At148E
-    mov $83,#$00
-    mov $81,a
-    call !Driver148F
+    cmp a,RequestedDelay
+    beq EchoDelayReady
+    mov EchoElapsed,#$00
+    mov RequestedDelay,a
+    call !ProgramEchoDelay
     mov x,#$82
-    call !Driver1436
-    call !Driver14D4
+    call !WaitEchoTicks
+    call !EnableEchoWrites
     mov x,#$81
-    call !Driver1436
+    call !WaitEchoTicks
     mov a,BaseMask
-    bne At148E
+    bne EchoDelayReady
     mov $4F,a
-At148E:
+EchoDelayReady:
     ret
-Driver148F:
+; Disable DSP echo writes, silence both channels and save the old EDL.
+; Echo area starts at page F1 minus eight pages per delay unit.
+ProgramEchoDelay:
     mov DspAddress,#$6C
     mov a,DspData
     or a,#$20
@@ -88,8 +92,8 @@ Driver148F:
     mov DspAddress,y
     mov a,DspData
     and a,#$0F
-    mov $82,a
-    mov a,$81
+    mov PreviousDelay,a
+    mov a,RequestedDelay
     call !WriteDsp
     asl a
     asl a
@@ -104,7 +108,7 @@ Driver148F:
     mov y,Timer1Count
     mov ApuControl,#$03
     ret
-Driver14D4:
+EnableEchoWrites:
     mov ApuControl,#$01
     mov y,Timer1Count
     mov ApuControl,#$03
@@ -256,7 +260,7 @@ At15DD:
     movw ya,$BC
     push a
     push y
-    call !Driver0FD8
+    call !ReleaseBaseVoices
     pop y
     pop a
     movw $BC,ya
@@ -281,10 +285,10 @@ At1613:
     bne At1625
     mov a,x
     bne At1625
-    call !Driver1022
-    call !Driver1029
-    call !Driver1030
-    call !Driver1037
+    call !StopEffectsSixSeven
+    call !StopEffectsFourFive
+    call !StopEffectsTwoThree
+    call !StopEffectsZeroOne
 At1625:
     mov a,$AE
     beq At1631

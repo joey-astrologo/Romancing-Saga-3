@@ -35,7 +35,7 @@ BuildTradeAreaReportAt38:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     sta.b reportArea
     cmp.b reportHome
@@ -60,7 +60,7 @@ BuildTradeAreaReportLoop65:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     cmp.b reportArea
     bne BuildTradeAreaReportAtA8
@@ -412,7 +412,7 @@ TradeOwnerAttributeAt23:
     asl a
     asl a
     tax
-    lda.l $EF0081,x
+    lda.l romFirms+$1,x
     and.w #$00FF
     rts
 TradeOwnerAttributeEnd:
@@ -472,7 +472,7 @@ CountTradeRivalFirmsEnd:
 CountUnlockedMemberships:
     and.w #$00FF
     sta.b $02
-    lda.w #$FA97
+    lda.w #wTradeGroups
     sta.b tradeReadBits
     stz.b $00
     ldy.w #$0000
@@ -484,12 +484,12 @@ CountUnlockedMembershipsLoop0F:
     pha
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b $04
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     tax
 CountUnlockedMembershipsLoop24:
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     and.w #$00FF
     cmp.b $02
     bne CountUnlockedMembershipsAt33
@@ -518,7 +518,7 @@ CountSharedTradeGroups:
     stz.b $06
     stz.b $08
     stz.b $0A
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeReadBits
     lda.w #$0A06
     sta.b tradeWriteBits
@@ -527,13 +527,13 @@ CountSharedTradeGroupsLoop14:
     pha
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b $04
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     tax
 CountSharedTradeGroupsLoop22:
     phx
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     and.w #$00FF
     tay
     jsr.w TradeTestBit16
@@ -567,12 +567,12 @@ CountSharedTradeGroupsLoop54:
     pha
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b $04
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     tax
 CountSharedTradeGroupsLoop69:
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     and.w #$00FF
     cmp.b $02
     bne CountSharedTradeGroupsAt78

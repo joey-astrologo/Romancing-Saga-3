@@ -35,7 +35,7 @@ FocusTradeTargetAt17:
     asl a
     asl a
     tax
-    lda.l $EF0081,x
+    lda.l romFirms+$1,x
     pha
     ldy.w #$000F
     jsr.w CopyTradePortraitPalette
@@ -470,7 +470,7 @@ DescribeTradeTarget:
     asl a
     tax
     sep #$20
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     sta.w wTradeRivalArea
     rep #$30
     lda.w wTradeFirm

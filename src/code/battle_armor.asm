@@ -5,17 +5,17 @@
 .SECTION "AddBattlePhysicalDefense" FORCE
 AddBattlePhysicalDefense:
     phx
-    lda.l $FE0180,x
+    lda.l romArmor,x
     sta.b battleWorkA
     ldy.w #$0059
     lda (battleActor),y
     clc
     adc.b battleWorkA
     sta (battleActor),y
-    lda.l $FE0181,x
+    lda.l romArmor+$1,x
     and.b #$07
     sta.b battleWorkB
-    lda.l $FE0181,x
+    lda.l romArmor+$1,x
     and.b #$F0
     sta.b battleWorkC
     ldy.w #$005B
@@ -53,17 +53,17 @@ AddBattlePhysicalDefenseEnd:
 .SECTION "AddBattleMagicDefense" FORCE
 AddBattleMagicDefense:
     phx
-    lda.l $FE0182,x
+    lda.l romArmor+$2,x
     sta.b battleWorkA
     ldy.w #$005A
     lda (battleActor),y
     clc
     adc.b battleWorkA
     sta (battleActor),y
-    lda.l $FE0183,x
+    lda.l romArmor+$3,x
     and.b #$07
     sta.b battleWorkB
-    lda.l $FE0183,x
+    lda.l romArmor+$3,x
     and.b #$F0
     sta.b battleWorkC
     ldy.w #$005F
@@ -199,7 +199,7 @@ FixedBattleDefenseEnd:
 .ORG $CB3B
 .SECTION "AddArmorStatBonus" FORCE
 AddArmorStatBonus:
-    lda.l $FE0187,x
+    lda.l romArmor+$7,x
     bit.b #$FE
     beq AddArmorStatBonusAt2E
     pha

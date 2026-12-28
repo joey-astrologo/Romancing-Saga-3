@@ -472,7 +472,7 @@ LocateFormationHelp:
     and.w #$00FF
     asl a
     tax
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     clc
     adc.w #$6200
     sta.b battleNamePtr

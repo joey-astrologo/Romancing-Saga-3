@@ -72,7 +72,7 @@ def extract(image):
         require(k==data["id"],"Wrong art category")
         yield Unit("ArtCategories",i,start,stream.p,data,partial(encode,category),
                    ("LocateWeaponTechniques","GatherKnownArts","FindArtClass"),"5H")
-    # FindArtClass reads a sixteenth group over other data. Own none of its disputed bytes.
+    # FindArtClass skips 38CF. Its extra read spans ArtSearchPrefix and two subsequent tables.
     require(stream.p==stream.end and image[stream.p:stream.p+2]==b"\xfe\xd4","Art category tail")
     yield from rows("WeaponMasks",0x392B,32,1,columns("mask"),"ComputeBattleWeaponMask")
     yield from rows("SparkWeapons",0x394B,1,0x63,gates,"CheckSparkWeapon")

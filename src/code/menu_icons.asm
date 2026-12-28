@@ -215,7 +215,7 @@ DrawEquipmentIconAt3E:
     adc.b $0C
     tax
     sep #$20
-    lda.l $FE0185,x
+    lda.l romArmor+$5,x
     and.b #$7F
     sta.b menuIconID
     lda.b #$08

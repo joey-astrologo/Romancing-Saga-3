@@ -19,15 +19,15 @@ FxSetScrollHdmaAt0C:
     stx.w $0C6C
     stz.w $0C6E
     lda.w wC1Param1
-    sta.l $004341
+    sta.l BBAD4
     lda.b #$42
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     rep #$20
     lda.w #$0C68
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$10
     tsb.w wC1HdmaMask
@@ -102,7 +102,7 @@ FxPrepareScrollStepsLoop11:
     sta.w $A403,y
 FxPrepareScrollStepsAt3F:
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1ScrollStep,y
     sep #$20
     inx

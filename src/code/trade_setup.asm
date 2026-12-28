@@ -154,7 +154,9 @@ ReturnFromTradeServices:
 ReturnFromTradeServicesEnd:
 .ENDS
 
-; Request 1 loads 128 bytes from EF:2FC0. Otherwise run normal setup.
+; Request 1 loads 128 bytes from EF:2FC0. The copy starts at the
+; holdings bits and extends beyond the last named trade field.
+; Other requests take the normal setup path.
 .BANK 4 SLOT 0
 .ORG $BBD9
 .SECTION "InitTradeVenture" FORCE
@@ -166,7 +168,7 @@ InitTradeVenture:
     rep #$30
     lda.w #$007F
     ldx.w #$2FC0
-    ldy.w #$FA49
+    ldy.w #wTradeHoldings
     mvn $EF,$7E
     brl StartTradeCalendar
 InitTradeVentureEnd:
@@ -238,7 +240,7 @@ PrepareTradeVenture:
     asl a
     asl a
     tax
-    lda.l $EF23A4,x
+    lda.l romTradeAreas+$4,x
     jsr.w DrawTradeName10
     lda.w #$0141
     jsr.w DrawTradeCaption

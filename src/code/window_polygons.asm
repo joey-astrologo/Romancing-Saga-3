@@ -312,7 +312,7 @@ MeasureWindowEdgeAt54:
 MeasureWindowEdgeAt5F:
     sta.w $0D6F
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1EdgeStep
     sep #$20
     rts
@@ -605,7 +605,7 @@ DrawGrowingWedge:
     sta.l WRDIVB
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D45
     stz.w wC1EdgeStep
     lda.l RDMPYL
@@ -617,7 +617,7 @@ DrawGrowingWedge:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     clc
     adc.w wC1EdgeStep
     sta.w wC1EdgeStep
@@ -1287,7 +1287,7 @@ CalculateEdgeRatio:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     rts
 CalculateEdgeRatioEnd:
 .ENDS

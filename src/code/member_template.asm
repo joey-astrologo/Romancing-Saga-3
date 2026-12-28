@@ -239,6 +239,8 @@ SkipSelectedStatsEnd:
 .ENDS
 
 ; Read template offsets 14..16 hex. The first is a scaled level.
+; SkipSelectedStats also falls through here. Even a customized leader
+; loses the off-row specialty increment at +30 before the loadout.
 .BANK 63 SLOT 0
 .ORG $6B87
 .SECTION "InitializeMemberTraits" FORCE

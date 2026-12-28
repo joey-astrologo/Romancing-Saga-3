@@ -133,7 +133,7 @@ ClipSceneStartRightAt24:
     nop
     lda [polygonEndY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [polygonStartY],y
     bne ClipSceneStartRightAt66
@@ -207,7 +207,7 @@ ClipSceneStartLeftAt11:
     nop
     lda [polygonEndY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [polygonStartY],y
     bne ClipSceneStartLeftAt50
@@ -279,7 +279,7 @@ ClipSceneEndLeftAt0A:
     nop
     lda [polygonEndY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [polygonStartY],y
     bne ClipSceneEndLeftAt4D
@@ -345,7 +345,7 @@ ClipSceneEndRightAt0A:
     nop
     lda [polygonEndY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [polygonStartY],y
     bne ClipSceneEndRightAt49
@@ -450,7 +450,7 @@ StartSceneLeftEdgeAt36:
     sbc.b polygonY
     sta.b polygonLeftLines
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b polygonLeftStep
     lda.b polygonSwap
     beq StartSceneLeftEdgeAt68
@@ -520,7 +520,7 @@ StartSceneRightEdgeAt36:
     sbc.b polygonY
     sta.b polygonRightLines
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b polygonRightStep
     lda.b polygonSwap
     beq StartSceneRightEdgeAt68
@@ -717,7 +717,7 @@ ReplaceSceneLeftEdgeAt52:
     sbc.b polygonY
     sta.b polygonLeftLines
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b polygonLeftStep
     lda.b polygonSwap
     beq ReplaceSceneLeftEdgeAt84
@@ -819,7 +819,7 @@ ReplaceSceneRightEdgeAt53:
     sbc.b polygonY
     sta.b polygonRightLines
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b polygonRightStep
     lda.b polygonSwap
     beq ReplaceSceneRightEdgeAt85

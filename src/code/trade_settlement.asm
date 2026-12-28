@@ -267,7 +267,7 @@ ApplyAreaLossFlagsLoop36:
     sta.w wTradeAreaLevels,y
     rep #$31
     lda.b settlePool
-    adc.l $004214
+    adc.l RDDIVL
     sta.b settlePool
     sep #$30
     ply
@@ -404,7 +404,7 @@ SumAreaActivityLoop12:
     tax
     sep #$20
     tya
-    cmp.l $EF0082,x
+    cmp.l romFirms+$2,x
     bne SumAreaActivityAt54
     rep #$31
     lda.l RDMPYL

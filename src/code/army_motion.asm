@@ -38,23 +38,23 @@ QueueArmyMotionAt2F:
     bne QueueArmyMotionAt75
     jsr.w WaitArmyMailbox
     lda.b #$19
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.w wArmyMotionCount
     lsr a
     bcs QueueArmyMotionAt58
     lda.b #$19
-    sta.l $001C00
+    sta.l cpuMailbox
 QueueArmyMotionAt58:
     lda.b #$44
-    sta.l $001C01
+    sta.l cpuMailboxArg
     lda.w wArmyMotionSide,y
     bne QueueArmyMotionAt6B
     lda.b #$FA
-    sta.l $001C02
+    sta.l cpuMailboxParam
     bra QueueArmyMotionAt71
 QueueArmyMotionAt6B:
     lda.b #$02
-    sta.l $001C02
+    sta.l cpuMailboxParam
 QueueArmyMotionAt71:
     jsl.l ProcessSoundCommand
 QueueArmyMotionAt75:
@@ -97,12 +97,12 @@ QueueArmyReaction:
     and.b #$DF
     sta.w $000C,x
     lda.b #$41
-    sta.l $001C01
+    sta.l cpuMailboxArg
     lda.w $0003,x
     cmp.b #$FF
     bcs QueueArmyReactionAt4F
     lda.b #$5F
-    sta.l $001C01
+    sta.l cpuMailboxArg
 QueueArmyReactionAt4F:
     plx
     jsr.w ApplyArmyMotion
@@ -112,21 +112,21 @@ QueueArmyReactionAt4F:
     bne QueueArmyReactionAt8A
     jsr.w WaitArmyMailbox
     lda.b #$19
-    sta.l $001C00
-    lda.l $001C01
+    sta.l cpuMailbox
+    lda.l cpuMailboxArg
     cmp.b #$41
     beq QueueArmyReactionAt73
     lda.b #$1A
-    sta.l $001C00
+    sta.l cpuMailbox
 QueueArmyReactionAt73:
     lda.w wArmyMotionSide,y
     bne QueueArmyReactionAt80
     lda.b #$FA
-    sta.l $001C02
+    sta.l cpuMailboxParam
     bra QueueArmyReactionAt86
 QueueArmyReactionAt80:
     lda.b #$02
-    sta.l $001C02
+    sta.l cpuMailboxParam
 QueueArmyReactionAt86:
     jsl.l ProcessSoundCommand
 QueueArmyReactionAt8A:

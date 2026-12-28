@@ -254,7 +254,7 @@ FormatMenuVitals:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     cmp.b #$04
     bcc FormatMenuVitalsAt46
     lda.b #$28
@@ -371,7 +371,7 @@ FormatMenuVitalsAtEA:
     nop
     lda.l RDMPYL
     sta.b menuVitalsUnits
-    lda.l $004214
+    lda.l RDDIVL
     beq FormatMenuVitalsAt126
     rep #$20
     and.w #$00FF

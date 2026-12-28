@@ -311,7 +311,9 @@ SelectEventActorEnd:
 .ENDS
 
 ; 4F33 copy two object coordinates and request BG3 scroll restoration.
-; When the actor was FF, the code stores 0 but still uses FF in A.
+; FF resets the actor to zero but remains in A. With DBR=7E, X=3FC0
+; crosses the bank boundary and loads X/Y from 7F:196A/196C, outside
+; the field actor array. Do not fold this case into the slot-zero path.
 .BANK 0 SLOT 0
 .ORG $20AD
 .SECTION "CaptureEventOrigin" FORCE

@@ -60,9 +60,9 @@ EnterWorldRegionEnd:
 .SECTION "EnterArmyMode" FORCE
 EnterArmyMode:
     lda.b #$70
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b #$02
-    sta.l $001C01
+    sta.l cpuMailboxArg
     jsl.l ProcessSoundCommand
     jsr.w InstallSecondC3VBlank
     bra FinishStrategyMode

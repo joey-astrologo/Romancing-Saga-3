@@ -142,12 +142,12 @@ At0FC5:
     mov DirtyLevels,#$FF
     ret
 Control10:
-    call !Driver0FD8
-    call !Driver1022
-    call !Driver1029
-    call !Driver1030
-    jmp !Driver1037
-Driver0FD8:
+    call !ReleaseBaseVoices
+    call !StopEffectsSixSeven
+    call !StopEffectsFourFive
+    call !StopEffectsTwoThree
+    jmp !StopEffectsZeroOne
+ReleaseBaseVoices:
     mov a,EffectMask
     eor a,#$FF
     tset1 !KeyOffMask
@@ -164,49 +164,49 @@ Driver0FD8:
     mov $BC,a
     mov $BD,a
     ret
-Driver0FFB:
-    bbc RequestArg.4,At1001
-    call !Driver101A
-At1001:
-    bbc RequestArg.0,At1007
-    call !Driver1022
-At1007:
-    bbc RequestArg.1,At100D
-    call !Driver1029
-At100D:
-    bbc RequestArg.2,At1013
-    call !Driver1030
-At1013:
-    bbc RequestArg.3,At1019
-    jmp !Driver1037
-At1019:
+StopSelectedEffects:
+    bbc RequestArg.4,TestEffectsSixSeven
+    call !KeyOffSpecialPair
+TestEffectsSixSeven:
+    bbc RequestArg.0,TestEffectsFourFive
+    call !StopEffectsSixSeven
+TestEffectsFourFive:
+    bbc RequestArg.1,TestEffectsTwoThree
+    call !StopEffectsFourFive
+TestEffectsTwoThree:
+    bbc RequestArg.2,TestEffectsZeroOne
+    call !StopEffectsTwoThree
+TestEffectsZeroOne:
+    bbc RequestArg.3,DoneStoppingEffects
+    jmp !StopEffectsZeroOne
+DoneStoppingEffects:
     ret
-Driver101A:
+KeyOffSpecialPair:
     mov a,#$C0
     and a,SpecialMask
     tset1 !KeyOffMask
     ret
-Driver1022:
+StopEffectsSixSeven:
     mov a,EffectMask
     and a,#$C0
-    bne At103E
+    bne ReleaseEffectMask
     ret
-Driver1029:
+StopEffectsFourFive:
     mov a,EffectMask
     and a,#$30
-    bne At103E
+    bne ReleaseEffectMask
     ret
-Driver1030:
+StopEffectsTwoThree:
     mov a,EffectMask
     and a,#$0C
-    bne At103E
+    bne ReleaseEffectMask
     ret
-Driver1037:
+StopEffectsZeroOne:
     mov a,EffectMask
     and a,#$03
-    bne At103E
+    bne ReleaseEffectMask
     ret
-At103E:
+ReleaseEffectMask:
     tset1 !KeyOffMask
     tclr1 !KeyOnMask
     tclr1 !EffectUpdateMask

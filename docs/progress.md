@@ -4,9 +4,36 @@
 
 A matching build answers one yes/no question. Report **physical representation**, **understanding**, **editability** and **runtime observations** alongside it. Never combine these into a single completion score.
 
+## Phase 6 · Completion review
+
+[Final assessment](phase6.md#6n--final-reconciliation) · [Full evidence](phase6.md) · [Bank and family counts](resource-coverage.md) · [Core CPU coverage](coverage.md) · [How to reproduce](../DEVELOPMENT.md#phase-6-review-tools)
+
+| Measurement | 5N | 6N |
+| --- | ---: | ---: |
+| Physical owners | 10,525 | 10,527 |
+| Reviewed 65816 and SPC700 instruction bytes | 434,412 + 6,912 | 434,412 + 6,912 |
+| Structured bytes with tables and driver data | 3,101,521 | 3,107,405 |
+| Verified copies | 17,675 | 18,763 |
+| Opaque intervals and bytes | 509 / 633,784 | 507 / 626,812 |
+| Proven fill and unassigned bytes | 0 / 0 | 0 / 0 |
+| Resource records / secondary views | 30,409 / 937 | 30,592 / 937 |
+| Named CPU entries | 5,221 | 5,221 |
+| CPU contracts / union bytes | 18 / 458 | 55 / 2,150 |
+| SPC contracts / union bytes in this register | 0 / 0 | 9 / 237 |
+| Used aliases | 3,631 | 3,638 |
+| Top-level glossary keys / indexed keys | 39 / 1,378 | 268 / 1,382 |
+| Fixed resource IDs exercised | 13 | 28 |
+| Relocation specimens | 0 | 1 shared menu boundary |
+| Event edits with gameplay evidence | 1 | 2 |
+| Observed CPU starts / bytes on reference inputs | 104,682 / 228,905 | 106,866 / 233,605 |
+
+**6N checkpoint, 2026-12-28.** The core regression passed 311 ROM-free and 59 private tests, two clean builds and a warm rebuild. All 31,529 units repacked. The extended review passed, including the independent core and the [reference comparison](phase6.md#execution-evidence-by-input). See the [exception register summary](phase6.md#exceptions-and-next-investigations) for continuing work.
+
+The CPU observation comparison adds the extended scenarios. [The core table](coverage.md) still counts the original ten groups, including its original contract subset. Read the [full contract index](routines.md), [memory guide](memory.md) and [schema counts](formats.md) separately. 418 of 571 named resource consumer entries appeared in the core captures. This does not prove that all records feeding any of them were actually read. Cold runs can cover different PCs. Neither instruction hits nor decoded output sizes earn physical byte credit.
+
 ## Phase 5 · Resource reconstruction
 
-The [Phase 5 report](phase5.md) explains the checks behind these measurements. Use [resource coverage](resource-coverage.md) for the 508 families and 64 banks and [native coverage](coverage.md) for the 17 CPU subsystems. `make progress` reports the link. `make accounting` checks the larger evidence set after `make regression`.
+The [Phase 5 report](phase5.md) explains the checks behind these measurements. Use [resource coverage](resource-coverage.md) for the current successor to the 508-family baseline and 64 banks and [native coverage](coverage.md) for the 17 CPU subsystems. `make progress` reports the link. `make accounting` checks the larger evidence set after `make regression`.
 
 | Exclusive producer | 4N bytes | 5N bytes | Change |
 | --- | ---: | ---: | ---: |
@@ -20,9 +47,9 @@ The [Phase 5 report](phase5.md) explains the checks behind these measurements. U
 | Private and unresolved opaque slices | 3,587,199 | 633,784 | −2,953,415 |
 | Total | 4,194,304 | 4,194,304 | 0 |
 
-**Representation.** Typed data including encoded assets now covers 3,101,521 bytes. The physical resource pipeline decodes and exactly re-encodes 30,409 units. Another 937 views reproduce pre-existing assembly tables without expanding that total. Seventeen unindexed candidate decodes remain opaque despite matching their input. See [all 509 dispositions](../analysis/dispositions.json). No credit for the decoded size, shared references, repeated FF or private audio.
+**Representation at 5N.** Typed data including encoded assets covered 3,101,521 bytes. The physical resource pipeline decodes and exactly re-encodes 30,409 units. Another 937 views reproduce pre-existing assembly tables without expanding that total. Seventeen unindexed candidate decodes remain opaque despite matching their input. The [current dispositions](../analysis/dispositions.json) supersede the 509 at 5N. See [the four changes](phase6.md#6c--resources-and-ownership). No credit for the decoded size, shared references, repeated FF or private audio.
 
-**Evidence.** 198,317 reviewed 65816 starts include all 104,682 measured starts. The SPC700 has 3,351 reviewed starts including ten alternate entries. The paired boot test observes 2,063. Of 569 associated CPU reader entries, 416 executed in the integrated scenarios. A reader hit cannot establish that all referring IDs were selected. The 1,378 top-level schema fields are distinct within each family. The separate [glossary](../analysis/structures.json) documents 39 of them in 13 families by name. Runtime edit proofs cover 13 resource IDs and event 846. The [14 cross-resource issues](../analysis/resource-issues.json) complement the 74 native investigations.
+**Evidence at 5N.** 198,317 reviewed 65816 starts include all 104,682 measured starts. The SPC700 has 3,351 reviewed starts including ten alternate entries. The paired boot test observes 2,063. Of 569 associated CPU reader entries, 416 executed in the integrated scenarios. A reader hit cannot establish that all referring IDs were selected. The 1,378 top-level schema fields are distinct within each family. The separate [glossary](../analysis/structures.json) then documented 39 of them in 13 families by name. Runtime edit proofs cover 13 resource IDs and event 846. The [14 cross-resource issues](../analysis/resource-issues.json) complement the 74 native investigations.
 
 **5N checkpoint, 2026-12-28.** Phase 5 complete. Both clean links and the incremental link passed `make regression`, including 260 ROM-free tests, 59 private tests and paired runtime checks. `make repack` independently verified all 31,346 records and views. [Reproduction results](phase5.md#reproducibility-checks) include timings and negative controls.
 
@@ -205,7 +232,8 @@ One primary owner for each physical half-open interval `[start,end)`. Use sorted
 | Native instructions | Verified instruction boundaries, appropriate processor and addressing mode, review of reachability or static evidence, and mnemonic source matching the emitted interval. Separate 65816 and SPC700 totals. |
 | Structured data | Typed records, pointers, header fields or VM instructions regenerated from validated fields. Require independent boundary checks and exact encode/decode tests. Split out any held bytes. |
 | Re-encoded assets | Editable source with a deterministic encoder reproducing the original stored stream. Report compressed ROM bytes once. Track decoded dimensions separately. |
-| Verified copy | Exact replica derived from a verified encoded source with matching physical extent. Exclude from structured and independent asset totals. |\n| Explicit fill | Exactly reproduced run with evidence for its bounds and meaning. An FF scan alone is opaque. Fill never earns code or structured-data credit. |
+| Verified copy | Exact replica derived from a verified encoded source with matching physical extent. Exclude from structured and independent asset totals. |
+| Explicit fill | Exactly reproduced run with evidence for its bounds and meaning. An FF scan alone is opaque. Fill never earns code or structured-data credit. |
 
 Track role independently, for example `65816`, `SPC700`, `event`, `graphics`, `directory`, `unknown`. A confirmed code region may still be opaque. A decoded asset without an exact encoder is still opaque for representation. A disputed CPU/data overlap gets a conflict flag and stays opaque pending review. Count an emitted macro by its audited expansion. Treat copied ROM data executed in WRAM and uploaded SPC code as distinct runtime views of stored bytes.
 

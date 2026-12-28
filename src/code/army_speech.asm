@@ -195,20 +195,20 @@ SetArmyPanelGradientEnd:
 .SECTION "SetArmyPanelWindow" FORCE
 SetArmyPanelWindow:
     lda.b #$41
-    sta.l $004310
+    sta.l DMAP1
     lda.b #$26
-    sta.l $004311
+    sta.l BBAD1
     rep #$20
     lda.w #$0E78
-    sta.l $004312
+    sta.l A1TL1
     lda.w #$0ECD
     sta.w $0E79
     lda.w #$0FAD
     sta.w $0E7C
     sep #$20
     lda.b #$7F
-    sta.l $004314
-    sta.l $004317
+    sta.l A1B1
+    sta.l DASB1
     lda.b #$F0
     sta.w wArmyPanelHdma
     lda.b #$F0

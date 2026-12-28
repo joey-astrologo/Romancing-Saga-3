@@ -14,7 +14,7 @@ DecodePreparedPicture:
     jsr.w ClearEnemyPicture
     ldy.w wC1PortraitDest
     ldx.w wC1PortraitId
-    lda.l $E6E400,x
+    lda.l romEnemyDimensions,x
     cpx.w #$012B
     bne BuildEnemyPictureAt24
     lda.b #$53
@@ -32,7 +32,7 @@ BuildEnemyPictureAt24:
     lda.w wC1PortraitId
     asl a
     tax
-    lda.l $E6E580,x
+    lda.l romEnemyCompositionIndex,x
     tax
     sep #$20
     jsr.w SetPicturePalettes
@@ -49,7 +49,7 @@ BuildEnemyPictureEnd:
 .SECTION "LoadPictureBase" FORCE
 LoadPictureBase:
     phx
-    lda.l $E6D000,x
+    lda.l romEnemyComposition,x
     sta.l WRMPYA
     lda.b #$03
     sta.l WRMPYB
@@ -64,10 +64,10 @@ LoadPictureBase:
     sta.w $1049
     plx
     rep #$20
-    lda.l $E6D001,x
+    lda.l romEnemyComposition+$1,x
     sta.w $0D7E
     sep #$20
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     sta.w $0D6C
     jmp.w ExpandPictureLayer
 LoadPictureBaseEnd:
@@ -78,7 +78,7 @@ LoadPictureBaseEnd:
 .ORG $1E22
 .SECTION "LoadPictureOverlays" FORCE
 LoadPictureOverlays:
-    lda.l $E6D004,x
+    lda.l romEnemyComposition+$4,x
     cmp.b #$00
     bne LoadPictureOverlaysAt09
     rts
@@ -87,7 +87,7 @@ LoadPictureOverlaysAt09:
 LoadPictureOverlaysLoop0A:
     pha
     phx
-    lda.l $E6D006,x
+    lda.l romEnemyComposition+$6,x
     rep #$20
     and.w #$00FF
     asl a
@@ -99,7 +99,7 @@ LoadPictureOverlaysLoop0A:
     sta.w $1049
     plx
     rep #$20
-    lda.l $E6D007,x
+    lda.l romEnemyComposition+$7,x
     sta.w $0D7E
     sep #$20
     stz.w $0D6C
@@ -120,7 +120,7 @@ LoadPictureOverlaysEnd:
 .ORG $1E62
 .SECTION "ClearPictureHoles" FORCE
 ClearPictureHoles:
-    lda.l $E6D005,x
+    lda.l romEnemyComposition+$5,x
     cmp.b #$00
     bne ClearPictureHolesAt09
     rts
@@ -130,7 +130,7 @@ ClearPictureHolesAt09:
     stz.w $0D79
     stz.w $0D7A
     pha
-    lda.l $E6D004,x
+    lda.l romEnemyComposition+$4,x
     sta.l WRMPYA
     lda.b #$03
     sta.l WRMPYB
@@ -145,7 +145,7 @@ ClearPictureHolesAt09:
 ClearPictureHolesLoop31:
     pha
     rep #$20
-    lda.l $E6D006,x
+    lda.l romEnemyComposition+$6,x
     sta.w $0D7E
     sep #$20
     jsr.w BlankPictureTile
@@ -164,17 +164,17 @@ ClearPictureHolesEnd:
 .ORG $1EAA
 .SECTION "SetPicturePalettes" FORCE
 SetPicturePalettes:
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     bit.b #$40
     bne SetPicturePalettesAt09
     rts
 SetPicturePalettesAt09:
     phx
-    lda.l $E6D004,x
+    lda.l romEnemyComposition+$4,x
     sta.l WRMPYA
     lda.b #$03
     sta.l WRMPYB
-    lda.l $E6D005,x
+    lda.l romEnemyComposition+$5,x
     rep #$20
     and.w #$00FF
     asl a
@@ -186,9 +186,9 @@ SetPicturePalettesAt09:
     adc.l RDMPYL
     tax
     sep #$20
-    lda.l $E6D007,x
+    lda.l romEnemyComposition+$7,x
     sta.w wC1OverlayPalette
-    lda.l $E6D006,x
+    lda.l romEnemyComposition+$6,x
     rep #$20
     and.w #$00FF
     asl a
@@ -237,7 +237,7 @@ CopyPictureColorsLoop16:
     dec.w $0D6F
     bne CopyPictureColorsLoop16
     plx
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     bit.b #$40
     bne CopyPictureColorsAt2E
     rts

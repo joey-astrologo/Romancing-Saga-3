@@ -247,13 +247,13 @@ SelectItemHelpAt48:
     and.w #$00FF
     asl a
     tax
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     sta.b $38
     lda.l $FD6002,x
     sec
     sbc.b $38
     sta.b $38
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     clc
     adc.w #$6200
     sta.b menuWorkPtr
@@ -719,7 +719,7 @@ DescribeArmor:
     lda.b #$02
     sta.b menuTextWidth
     ldx.b menuHelpRecord
-    lda.l $FE0180,x
+    lda.l romArmor,x
     and.b #$7F
     sta.b menuTextValue
     stz.b $0F
@@ -735,7 +735,7 @@ DescribeArmor:
     lda.b #$02
     sta.b menuTextWidth
     ldx.b menuHelpRecord
-    lda.l $FE0182,x
+    lda.l romArmor+$2,x
     and.b #$7F
     sta.b menuTextValue
     stz.b $0F
@@ -769,7 +769,7 @@ DescribeArmor:
     sta.b menuTextWidth
     jsr.w QueueMenuText
     ldx.b menuHelpRecord
-    lda.l $FE0188,x
+    lda.l romArmor+$8,x
     and.b #$80
     beq DrawArmorAttributes
     lda.b #$03
@@ -795,7 +795,7 @@ DrawArmorAttributes:
     sta.b $4D
 DrawArmorAttributesLoop12:
     ldx.b menuHelpRecord
-    lda.l $FE0181,x
+    lda.l romArmor+$1,x
     sta.b $38
     and.b #$07
     bne DrawArmorAttributesAt21
@@ -853,7 +853,7 @@ DrawArmorAttributesAt72:
     sta.b $4B
 DrawArmorAttributesLoop86:
     ldx.b menuHelpRecord
-    lda.l $FE0181,x
+    lda.l romArmor+$1,x
     and.b $48
     beq DrawArmorAttributesAtEB
     lda.b #$0D
@@ -939,7 +939,7 @@ DrawArmorFlags:
     sta.b $4B
 DrawArmorFlagsLoop16:
     ldx.b menuHelpRecord
-    lda.l $FE0180,x
+    lda.l romArmor,x
     and.b $48
     beq DrawArmorFlagsAt94
     lda.b #$02

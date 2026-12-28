@@ -67,9 +67,11 @@ def formation(row):
         rank.value("attribute",maximum=3)
 
 
-def scenario(row,shared=False):
-    row.bits(party_scale=1,enemy_scale=1,scale_options=6)
-    row.columns("type_mask strength attack defense speed resolve enemy_threshold party_threshold")
+def scenario(row,shared=False,shared_header=False):
+    flags = row.bits(party_scale=1,enemy_scale=1,scale_options=6)
+    mask = row.value("type_mask")
+    require(not shared_header or flags==mask==0,"Changed shared troop pair")
+    row.columns("strength attack defense speed resolve enemy_threshold party_threshold")
     row.columns("map map_colors sound")
     row.value("terrain",maximum=11)
     row.columns("enemy_limit party_limit enemy_y party_y")
@@ -131,7 +133,7 @@ def directory(image,p,count,base,limit,schema,family,*readers):
     for off,end in zip(unique,unique[1:]+[limit]):
         index = offsets.index(off)
         reader = Reader(image,EF+base+off,EF+base+end)
-        layout = partial(scenario,shared=index==15) if schema==scenario else schema
+        layout = partial(scenario,shared=index==15,shared_header=index==16) if schema==scenario else schema
         fields = decode(layout,reader)
         require(reader.end-reader.p==({15:0,25:1}.get(index,0) if schema==scenario else {6:1,22:12}.get(index,0)),
                 f"Unexplained tail in {family}/{index}")

@@ -31,7 +31,7 @@ InitializeWorkRamEnd:
 .ENDS
 
 ; A8, X16, DBR=7E, D=0000. A nonzero STAT78 bit 4 bypasses the
-; observed path at C0:0048. The PAL destination has no live sample yet.
+; NTSC path at C0:0048. Snes9x PAL reaches the static BG3 notice.
 .DEFINE SetSoundModeCommand $F3
 .ORG $0025
 .SECTION "CheckRegionAndStartSound" FORCE

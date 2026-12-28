@@ -603,11 +603,11 @@ ProcessReservedTacticsLoop07:
     asl a
     sta.b tacticOffset
     tax
-    lda.l $EF1CD7,x
+    lda.l romTradeTactics+$7,x
     and.w #$0006
     cmp.w #$0006
     bne ProcessReservedTacticsAt42
-    lda.l $EF1CD5,x
+    lda.l romTradeTactics+$5,x
     and.w #$00FF
     sta.b $00
     jsr.w AdvanceTradeSeed
@@ -677,7 +677,7 @@ RunReservedSecondTactic:
     lda.w #$03F0
     sta.b tradeTextX
     ldx.b tacticOffset
-    lda.l $EF1CD3,x
+    lda.l romTradeTactics+$3,x
     jsr.w RunTacticEffect
     bpl RunReservedSecondTacticAt18
     lda.w #$0001
@@ -700,7 +700,7 @@ RunReservedFirstTactic:
     lda.w #$0210
     sta.b tradeTextX
     ldx.b tacticOffset
-    lda.l $EF1CD3,x
+    lda.l romTradeTactics+$3,x
     jsr.w RunTacticEffect
     bpl RunReservedFirstTacticAt18
     lda.w #$0001

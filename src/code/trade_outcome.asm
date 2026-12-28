@@ -162,7 +162,7 @@ PlayTradeResult:
     lda.b #$06
     jsr.w ShowTradeNotice
     rep #$30
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeWriteBits
     sep #$30
     ldy.b #$00
@@ -378,7 +378,7 @@ RefreshAfterBidEnd:
 .ORG $762B
 .SECTION "AcquireTargetFirm" FORCE
 AcquireTargetFirm:
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeWriteBits
     lda.w wTradeFirm
     and.w #$00FF
@@ -491,10 +491,10 @@ ScanTradeUnlocks:
     asl a
     asl a
     tax
-    lda.l $EF1CD0,x
+    lda.l romTradeTactics,x
     jsr.w EvaluateTradeCondition
     beq NextTradeUnlock
-    lda.w #$FA9D
+    lda.w #wTradeTactics
     sta.b tradeReadBits
     sta.b tradeWriteBits
     ply

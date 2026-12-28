@@ -30,10 +30,10 @@ WriteThirdGraphics:
     clc
     adc.b dpGraphicSource
     tax
-    lda.l $F9AD00,x
+    lda.l romGraphicSources,x
     sta.b dpGraphicSource
     sep #$20
-    lda.l $F9AD02,x
+    lda.l romGraphicSources+$2,x
     sta.b dpGraphicBank
     lda.b #$00
     pha
@@ -105,10 +105,10 @@ QueueThirdGraphics:
     clc
     adc.b dpGraphicSource
     tax
-    lda.l $F9AD00,x
+    lda.l romGraphicSources,x
     sta.b dpGraphicSource
     sep #$20
-    lda.l $F9AD02,x
+    lda.l romGraphicSources+$2,x
     sta.b dpGraphicBank
     ldx.w #$0000
     ldy.w #$0000
@@ -324,12 +324,12 @@ LoadFieldGraphicPageAt08:
     clc
     adc.b dpGraphicSource
     tax
-    lda.l $F9AD00,x
+    lda.l romGraphicSources,x
     sta.b dpGraphicSource
     lda.b dpGraphicBase
     sta.b dpGraphicDest
     sep #$20
-    lda.l $F9AD02,x
+    lda.l romGraphicSources+$2,x
     sta.b dpGraphicBank
     lda.b #$00
     pha
@@ -505,12 +505,12 @@ StageFieldGraphicPage:
     clc
     adc.b dpGraphicSource
     tax
-    lda.l $F9AD00,x
+    lda.l romGraphicSources,x
     sta.b dpGraphicSource
     lda.b dpGraphicBase
     sta.b dpGraphicDest
     sep #$20
-    lda.l $F9AD02,x
+    lda.l romGraphicSources+$2,x
     sta.b dpGraphicBank
     ldy.w #$0000
     lda.b #$02

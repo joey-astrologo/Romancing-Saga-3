@@ -554,7 +554,9 @@ UpdateFieldObjectsEnd:
 
 ; A16 holds command in the low byte and parameter in the high byte.
 ; Y=FFFF means no actor. Otherwise metadata is (Y >> 6) & FF plus tag.
-; Preserve X, return A16. There is no general capacity check here.
+; Preserve X, return A16. Eight words fit before metadata, but only seven
+; leave room for the FF terminator. An eighth append overwrites actor zero
+; in the metadata array. Removal shifts words including that byte pair.
 .BANK 0 SLOT 0
 .ORG $AF91
 .SECTION "EnqueueFieldAction" FORCE

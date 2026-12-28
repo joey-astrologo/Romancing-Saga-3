@@ -332,21 +332,21 @@ CommitBattleChannelsLoop0E:
     bcc CommitBattleChannelsAt44
     ldy.w #$0000
     lda (feChannelPtr),y
-    sta.l $004300,x
+    sta.l DMAP0,x
     ldy.w #$0001
     lda (feChannelPtr),y
-    sta.l $004301,x
+    sta.l BBAD0,x
     rep #$20
     ldy.w #$0002
     lda (feChannelPtr),y
-    sta.l $004302,x
+    sta.l A1TL0,x
     sep #$20
     ldy.w #$0004
     lda (feChannelPtr),y
-    sta.l $004304,x
+    sta.l A1B0,x
     ldy.w #$0005
     lda (feChannelPtr),y
-    sta.l $004307,x
+    sta.l DASB0,x
 CommitBattleChannelsAt44:
     rep #$20
     lda.b feChannelPtr

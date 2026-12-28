@@ -248,6 +248,8 @@ ResetBattleState:
     sta.b battleFormation
     lda.b #$1A
     sta.w wFeLayerThreeMap
+    ; Each play-clock tick advances the initial table index by 16.
+    ; Matching map and roster alone cannot reproduce a forest battle.
     lda.w wPlayFrames
     rep #$20
     and.w #$00FF
@@ -619,7 +621,7 @@ CountBattlePlacementAt2A:
     asl a
     asl a
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleSubject
     sep #$20
     lda.b battleWorkA

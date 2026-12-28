@@ -4,6 +4,7 @@ import json
 from . import routes, items
 from .cartridge import require, sha
 from .route_coverage import Coverage
+from . import menu_phase as room
 
 CASES = {"navigation": 8535, "inventory": 9540, **dict.fromkeys(("sale", "poor", "limit", "full"), 9960)}
 PLAYER = ("navigation", "inventory")
@@ -31,12 +32,16 @@ def inventory(case, frame):
     return cash, bytes(pairs)
 
 
-def validate(case, events, pics, pins):
+def validate(case, events, pics, pins, *, cycle=None):
     require(events[0] == (7800, "room", 7, 0, 0x25F, 0x128, 0x70, 100), "Wrong seed")
     require(set(pins) == set(pics), "Missing or unexpected frame")
     hashes = {k: sha(v) for k, v in pics.items()}
     for k, v in hashes.items():
-        require(v in pins[k], f"Unexpected {case} {k} image {v}")
+        if k == "field" and cycle is not None:
+            observations, references = cycle
+            phase = room.verify(observations, pics[k], CASES[case], references)
+        else:
+            require(v in pins[k], f"Unexpected {case} {k} image {v}")
         require(len(pics[k]) == (256*239 if k == "field" else 512*478)*3, "Wrong display mode")
     sites = [r[2] for r in events if r[1] == "site" and r[2] != 0xC5D768]
     middle = {
@@ -70,7 +75,8 @@ def validate(case, events, pics, pins):
             require(pics["buy"] == pics["offer"] == pics["paid"] and buttons[8340][4] == 9,
                     "Invalid purchase advanced")
         require(buttons[9420][4] == 2 and buttons[9420][-2] == 1, "Sale confirmation")
-    return dict(visible=hashes, wallet=events[-1][7], screens=[f"{p:06X}" for p in sites])
+    return dict(visible=hashes, wallet=events[-1][7], screens=[f"{p:06X}" for p in sites],
+                light=phase if cycle is not None else None)
 
 
 def sale_credit(cash, reserve, price):
@@ -110,7 +116,9 @@ def check(root, output, image, spans):
             trace = routes.replay(root, output, rom, side, "menus", case,
                                   fixture=case not in PLAYER, seed=state)
             rows, pics = routes.read(trace, case, last, hires=True)
-            result = validate(case, rows, pics, pins[case])
+            lights = [r for r in rows if r[1]=="light"]
+            rows = [r for r in rows if r[1]!="light"]
+            result = validate(case, rows, pics, pins[case], cycle=(lights,pins))
             rows_cpu = {r[2]: (r[3], r[4] & 0x30, r[5], r[6]) for r in rows if r[1] == "cpu"}
             require(rows_cpu and all(pc >> 16 == 0xC5 for pc in rows_cpu), "Bad menu bank")
             signature = (rows_cpu, [r for r in rows if r[1] != "cpu"])

@@ -114,7 +114,7 @@ AdjustFieldPose:
     beq AdjustFieldPoseAt2F
     rep #$20
     lda.w wObjectGraphics,x
-    cmp.l $E10000
+    cmp.l romFieldLayouts
     bne AdjustFieldPoseAt2F
     sep #$20
     lda.w wObjectKind,x

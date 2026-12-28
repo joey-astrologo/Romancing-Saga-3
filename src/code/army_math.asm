@@ -433,7 +433,7 @@ DivideArmyByte:
     nop
     nop
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.b armyQuotient
     lda.l RDMPYL
     sta.b armyRemainder

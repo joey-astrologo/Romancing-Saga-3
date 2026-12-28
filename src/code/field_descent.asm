@@ -951,7 +951,7 @@ ProjectZoomAngle:
     tax
     sep #$20
     sta.b dpZoomQuadrant
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20
@@ -965,7 +965,7 @@ ProjectZoomAngle:
     and.w #$00FF
     tax
     sep #$20
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20
@@ -987,7 +987,7 @@ ProjectZoomFourth:
     tax
     sep #$20
     sta.b dpZoomQuadrant
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20
@@ -1001,7 +1001,7 @@ ProjectZoomFourth:
     and.w #$00FF
     tax
     sep #$20
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20
@@ -1025,7 +1025,7 @@ ProjectZoomThird:
     tax
     sep #$20
     sta.b dpZoomQuadrant
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20
@@ -1041,7 +1041,7 @@ ProjectZoomThird:
     and.w #$00FF
     tax
     sep #$20
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20
@@ -1065,7 +1065,7 @@ ProjectZoomSecond:
     tax
     sep #$20
     sta.b dpZoomQuadrant
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20
@@ -1081,7 +1081,7 @@ ProjectZoomSecond:
     and.w #$00FF
     tax
     sep #$20
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.b dpZoomSample
     jsr.w MultiplyZoomSample
     rep #$20

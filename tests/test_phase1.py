@@ -51,7 +51,7 @@ class Ownership(unittest.TestCase):
         driver = [s for s in spans if s.kind in ("spc","spc_table")]
         self.assertEqual(sum(s.size for s in driver), 6912+630)
         copies = [s for s in spans if s.kind=="replica"]
-        self.assertEqual(sum(s.size for s in copies),17675)
+        self.assertEqual(sum(s.size for s in copies),17675+1088)
         self.assertEqual(binary_source(spans,"resources.asm").count(".INCBIN"), len(assets+driver+copies))
         self.assertGreaterEqual(sum(s.size for s in assets), 190374)
         self.assertEqual(sum(s.size for s in spans if s.kind == "cpu"),

@@ -24,7 +24,7 @@ BuildTradePortrait:
     asl a
     asl a
     tax
-    lda.l $F9A000,x
+    lda.l romFieldActors,x
     and.w #$00FF
     cmp.w #$0001
     bcc LoadPortraitTileSource
@@ -40,11 +40,11 @@ MiddlePortraitLayout:
     adc.w #$02A0
     sta.b portraitLayout
 LoadPortraitTileSource:
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.w #$FFE0
     sta.b portraitBase
     sep #$20
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.b #$1F
     clc
     adc.b #$DA
@@ -52,7 +52,7 @@ LoadPortraitTileSource:
     rep #$20
     lda.w #$7E54                ; MVN to bank 7E at 7E:0A0A.
     sta.b portraitMove
-    lda.l $F9A001,x
+    lda.l romFieldActors+$1,x
     and.w #$001F
     clc
     adc.w #$6BDA                ; Insert the source bank followed by RTL.
@@ -149,7 +149,7 @@ CopyTradePortraitPalette:
     asl a
     asl a
     tax
-    lda.l $F9A003,x
+    lda.l romFieldActors+$3,x
     and.w #$00FF
     asl a
     asl a

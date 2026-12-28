@@ -1,6 +1,11 @@
 .INCLUDE "rominfo.asm"
 .INCLUDE "hardware.asm"
 .INCLUDE "wram.asm"
+.INCLUDE "rom_tables.asm"
+
+; The FA cursor is an absolute offset in this bank, including for
+; operands. A command that yields can keep it across several frames.
+.DEFINE CaptionBank $FA0000
 .INCLUDE "code/entry.asm"
 .INCLUDE "data/header.asm"
 .INCLUDE "data/vectors.asm"

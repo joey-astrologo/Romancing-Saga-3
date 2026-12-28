@@ -1,3 +1,7 @@
+.DEFINE BagStackSlots $20
+.DEFINE BagStackLimit $63
+.DEFINE BagEmptyID $FF
+
 ; Input ID at 06. Prefer an existing nonempty stack. Return A=1 for
 ; 99, A=2 for no space, A=0 for a successful increment or FF.
 .BANK 5 SLOT 0
@@ -8,10 +12,10 @@ AddOneBagItem:
     phx
     sep #$20
     lda.b menuResult
-    cmp.b #$FF
+    cmp.b #BagEmptyID
     beq BagItemAdded
     ldx.w #$0000
-    lda.b #$20
+    lda.b #BagStackSlots
     sta.b shopStep
 AddFindLive:
     lda.w wBagItem,x
@@ -25,7 +29,7 @@ AddNextLive:
     dec.b shopStep
     bne AddFindLive
     ldx.w #$0000
-    lda.b #$20
+    lda.b #BagStackSlots
     sta.b shopStep
 AddFindEmpty:
     lda.w wBagCount,x
@@ -40,7 +44,7 @@ AddStackFound:
     lda.b menuResult
     sta.w wBagItem,x
     lda.w wBagCount,x
-    cmp.b #$63
+    cmp.b #BagStackLimit
     bcs BagStackAtCap
     inc.w wBagCount,x
 BagItemAdded:
@@ -65,7 +69,7 @@ RemoveOneBagItem:
     phx
     sep #$20
     lda.b menuResult
-    cmp.b #$FF
+    cmp.b #BagEmptyID
     beq BagRemovalDone
     ldx.w #$0000
 RemoveFindLive:
@@ -78,7 +82,7 @@ RemoveFindLive:
     beq RemoveFindLive
     dec.w wBagPreviousCount,x
     bne BagRemovalDone
-    lda.b #$FF
+    lda.b #BagEmptyID
     sta.w wBagPreviousID,x
 BagRemovalDone:
     plx
@@ -1299,7 +1303,9 @@ DrawOfferRowsEnd:
 .ENDS
 
 ; Search up to 48 records by product ID. Return index at 38 and
-; ingredient ID in A. A miss reads the byte at offset C2.
+; ingredient ID in A. A miss returns index 48 and the first encounter
+; unlock candidate at FE:9E90. In filtered lists, 25 non-FF stock slots
+; therefore share F4E2 bit 7 instead of individual recipe bits.
 .BANK 5 SLOT 0
 .ORG $AEB3
 .SECTION "FindShopRecipe" FORCE

@@ -5,7 +5,7 @@
 SetCaptionCounter:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionCounter,y
     sep #$20
     rts
@@ -44,7 +44,7 @@ LoopCaptionCounter:
     sta.w wCaptionCounter,y
     beq LoopCaptionCounterAt20
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -60,7 +60,7 @@ LoopCaptionCounterEnd:
 .SECTION "RaiseCaption" FORCE
 RaiseCaption:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     stz.b armyParam
     rep #$20
@@ -80,7 +80,7 @@ RaiseCaptionEnd:
 .SECTION "LowerCaption" FORCE
 LowerCaption:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     stz.b armyParam
     rep #$20
@@ -100,7 +100,7 @@ LowerCaptionEnd:
 .SECTION "MoveCaptionLeft" FORCE
 MoveCaptionLeft:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     stz.b armyParam
     rep #$20
@@ -120,7 +120,7 @@ MoveCaptionLeftEnd:
 .SECTION "MoveCaptionRight" FORCE
 MoveCaptionRight:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     stz.b armyParam
     rep #$20
@@ -179,7 +179,7 @@ PlaceCaptionSpriteEnd:
 SetCaptionLoop:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionLoop,y
     sep #$20
     rts
@@ -200,7 +200,7 @@ RepeatCaptionLoop:
     sta.w wCaptionLoop,y
     beq RepeatCaptionLoopAt1E
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -218,7 +218,7 @@ RepeatCaptionLoopEnd:
 AimPartyCaption:
     ldx.b captionCursor
     stz.b armyTemp
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     bit.b #$20
     beq AimPartyCaptionAt12
     lda.w wArmyPartyGroups
@@ -329,7 +329,7 @@ AimPartyCaptionEnd:
 AimEnemyCaption:
     ldx.b captionCursor
     stz.b armyTemp
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     bit.b #$20
     beq AimEnemyCaptionAt12
     lda.w wArmyPartyGroups
@@ -648,7 +648,7 @@ StepEnemyCaptionXEnd:
 ActivateAbsoluteCaption:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
     sep #$20
     lda.w wCaptionFlags,y
@@ -669,7 +669,7 @@ ActivateAbsoluteCaptionEnd:
 StopAbsoluteCaption:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
     sep #$20
     lda.w wCaptionFlags,y
@@ -701,7 +701,7 @@ BranchToCaptionTarget:
     stz.b armyParam
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -730,7 +730,7 @@ AwaitEnemyCaptionsEnd:
 .SECTION "AnchorPartyCaption" FORCE
 AnchorPartyCaption:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     bit.b #$80
     bne UsePartyMidpoint
     bit.b #$10
@@ -799,7 +799,7 @@ AnchorPartyCaptionEnd:
 .SECTION "AnchorEnemyCaption" FORCE
 AnchorEnemyCaption:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     bit.b #$80
     bne UseEnemyMidpoint
     bit.b #$10

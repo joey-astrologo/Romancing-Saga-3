@@ -24,26 +24,70 @@
     "pattern": "AI selection mode, including specialized handlers after the probability modes.",
     "weapon_a": "First equipped weapon, also an indirect reward source.",
     "weapon_b": "Second equipped weapon, also an indirect reward source.",
-    "drop": "Reward row selector."
+    "drop": "Reward row selector.",
+    "rank": "Three high bits sharing the AI pattern byte.",
+    "strength": "First base combat attribute following the HP word.",
+    "dexterity": "Second base combat attribute used by the enemy initializer.",
+    "speed": "Base speed before battle effects.",
+    "endurance": "Fourth attribute in the seven-byte base stat sequence.",
+    "intelligence": "Base intelligence before battle effects.",
+    "will": "Sixth base attribute in the enemy profile.",
+    "charm": "Final base attribute before the level bytes.",
+    "weapon_level": "Initial enemy weapon proficiency.",
+    "spell_level": "Initial enemy magic proficiency.",
+    "growth_level": "Level used in post-battle growth calculations.",
+    "spark_level": "Enemy contribution to new technique learning.",
+    "guard": "Equipped guard selector for the battle record.",
+    "armor_a": "First armor selector for enemy equipment.",
+    "armor_b": "Second armor selector for enemy equipment.",
+    "reward_flags": "Two high bits of the reward selector, separate from its six-bit ID."
   },
   "Armor": {
     "physical": "Physical defense base and channel adjustments.",
     "magic": "Magical defense base and channel adjustments.",
     "resistance": "Resistance bits combined across equipped pieces.",
-    "equip_mask": "Eligibility bits used during equipment checks."
+    "equip_mask": "Eligibility bits used during equipment checks.",
+    "double": "Low bit at +7 makes each selected stat gain two instead of one.",
+    "strength": "High bit at +7 selects the strength adjustment at actor offset 1E.",
+    "dexterity": "Stat bonus selection for actor offset 1F.",
+    "speed": "Stat bonus selection for actor offset 20.",
+    "endurance": "Stat bonus selection for actor offset 21.",
+    "intelligence": "Stat bonus selection for actor offset 22.",
+    "will": "Stat bonus selection for actor offset 23.",
+    "charm": "Stat bonus selection for actor offset 24.",
+    "weight": "Six-bit armor weight below the two high flags."
   },
   "MemberTemplates": {
     "hp": "Starting hit points before progress adjustment.",
     "scale_hp": "Enable an increase of fifteen HP per eight progress units.",
     "strength": "Starting strength before star and specialty changes.",
     "weapons": "Initial weapon slot contents.",
-    "armor": "Initial armor slot contents."
+    "armor": "Initial armor slot contents.",
+    "sprite": "Sprite type copied to the second byte of the live member.",
+    "title": "Title selector copied to the third member byte.",
+    "flags": "Initial member flags, including eligibility for the starting school test.",
+    "lp": "Initial current and maximum life points. Template also supplies the maximum during preview.",
+    "dexterity": "Base dexterity at live offset 1F before trait adjustment.",
+    "speed": "Base speed at live offset 20 before trait adjustment.",
+    "endurance": "Base endurance at live offset 21.",
+    "intelligence": "Base intelligence at live offset 22.",
+    "will": "Base will at live offset 23.",
+    "charm": "Base charm at live offset 24.",
+    "skills": "Five weapon levels followed by two school choices and the extra level at offset 30.",
+    "growth_order": "Selects one of eight field permutations for growth awards.",
+    "techniques": "First four technique slots. The initializer fills the next four with FF.",
+    "spells": "First four spell slots, followed by four empty slots in the live record.",
+    "formation": "Initial formation selector copied to live offset 50.",
+    "star": "Default star selection from zero through four.",
+    "aptitude_row": "Live F052 for the leader, also tested by the starting magic reader.",
+    "specialty": "Initial specialty row from zero through eight."
   },
   "Firms": {
-    "area": "Location selector for local firm lists.",
+    "area": "Local firm area index from zero through 26.",
     "rule": "Index into the trade condition directory.",
     "rating_delta": "Adjustment to the company rating.",
-    "portrait": "Display portrait selector."
+    "portrait": "Display portrait selector.",
+    "reserved": "Leading zero in each eight-byte firm row. Keep fixed."
   },
   "Troops": {
     "attack": "Offensive troop parameter.",
@@ -63,5 +107,266 @@
     "width": "Columns per grid, from one to 32.",
     "height": "Rows per grid, from one to 32.",
     "lines": "Rows of six-bit tile indices with horizontal and vertical flip flags."
+  },
+  "HeroRoster": {
+    "member": "Selected member ID written at F000, then multiplied by 48 for the FE template. The grid slot is a different index.",
+    "sprite": "Sprite type written at F001 on selection.",
+    "label": "Hero-specific label used while drawing the star menu.",
+    "title": "Index multiplied by ten to locate a text record at FD:1C80."
+  },
+  "HeroSchools": {
+    "specialty": "Must equal the chosen specialty at F309.",
+    "star": "Historical name. The code compares F052, the template aptitude row, rather than the chosen star at F308.",
+    "mask": "At least one bit must intersect member flags for this rule to fire.",
+    "school": "Low nibble indexes the level to increment. Success sets both JP bytes to five."
+  },
+  "HeroSpecialties": {
+    "skill": "Low nibble added to F025 to select the byte to increment. Choice eight indexes F030 outside the five weapon levels.",
+    "weapon": "Starting item written to the second weapon slot at F048."
+  },
+  "StarNames": {
+    "name": "Index into FD:6000 offsets. The rendering base added to each offset is 6200."
+  },
+  "SpecialtyNames": {
+    "name": "Record index multiplied by ten before adding FD:27C0."
+  },
+  "GrowthOrders": {
+    "priority": "Permutation of sixteen candidate offsets. Every field occurs once."
+  },
+  "GrowthThresholds": {
+    "threshold": "Boundary used by the battle score to growth chance reader."
+  },
+  "SchoolOffers": {
+    "action": "Spell ID 171 through 211, or FF paired with FFFF price.",
+    "price": "Little-endian price word. FFFF is reserved for an absent offer."
+  },
+  "ShopStock": {
+    "offers": "Ten item slots in display order. Once empty all later slots must also be empty."
+  },
+  "ShopPrices": {
+    "price": "Unsigned shop price word selected by twice the item ID. ReadShopPrice copies the full word into menuResult."
+  },
+  "FieldItemEffects": {
+    "mode": "Low two bits selecting how the menu applies the effect.",
+    "wp": "Request a weapon-point effect.",
+    "jp": "Request a magic-point effect.",
+    "lp": "Request a life-point effect.",
+    "consume": "Consumption control for the bag item.",
+    "enabled": "High bit marking an enabled field effect.",
+    "amount": "Seven-bit quantity before the full-recovery override.",
+    "full": "High bit selecting full recovery."
+  },
+  "Weapons": {
+    "group": "Five upper bits of byte zero. Used as the weapon animation lookup group.",
+    "power": "Seven-bit power used when computing the strike.",
+    "technique_a": "First technique selector in the weapon row.",
+    "technique_b": "Second technique selector in the weapon row."
+  },
+  "Guards": {
+    "group": "Five upper bits of the first byte, including the classes tested for guard behavior.",
+    "rate": "Seven-bit guard value below the display mode bit.",
+    "channels": "Bit mask selecting the guard damage channels."
+  },
+  "EnemyScripts": {
+    "chance": "Low three bits selecting a combination probability rule.",
+    "round_one": "First-round eligibility bit in the script header.",
+    "round_two": "Second-round eligibility bit in the script header.",
+    "round_three": "Third-round eligibility bit in the script header.",
+    "options": "Four alternative two-byte combination records."
+  },
+  "EncounterIndex": {
+    "targets": "Ordered FE-bank record destinations for 256 encounter IDs."
+  },
+  "Encounters": {
+    "mode": "Selects the reader and therefore both layout and length. Retain on in-place edits.",
+    "messages": "Message selector zero through seven, or FF for none.",
+    "backdrop": "Background selector from the common header.",
+    "lead_group": "Low nibble of the rank-dependent group choice.",
+    "companion_group": "High nibble selecting the companion group.",
+    "rank_delta": "Seven-bit magnitude for the rank adjustment.",
+    "negative": "Sign bit belonging to rank_delta.",
+    "count": "Number of explicit roster entries, one to five, or up to six in mode 13.",
+    "roster": "Explicit tagged enemy entries. Some modes follow with coordinate pairs.",
+    "layout": "Placement selector zero through fifteen for modes using a layout.",
+    "script": "AI script index below eight or FF for none.",
+    "initial": "Five initial tagged slots for mode 14. Empty slots use the full word FFFF.",
+    "reserve": "Five replacement slots. F2 lacks this local array and reads into F3 and F4.",
+    "refill_limit": "Counter bound for the mode 14 refill path.",
+    "refill_chance": "Wave refill probability parameter. F2 gets zero from the following allocation.",
+    "pattern_count": "Counts both five-enemy patterns and their script choices.",
+    "waves": "Array of five-slot formations, one per pattern.",
+    "choices": "One script selector per wave pattern."
+  },
+  "PlayerAttacks": {
+    "accuracy": "Initial accuracy byte for this action record.",
+    "power": "Base power before the selected calculation and scaling.",
+    "scale": "Low nibble of the scale and attempt byte.",
+    "attempts": "High nibble providing the attempt parameter.",
+    "parameter": "Context-dependent selector. With extra set, indexes one of 48 extra records or is FF.",
+    "damage_channels": "Bit mask describing the action damage channels.",
+    "armor_bypass": "Bit 6 of the immunity byte, tested separately from the six immunity bits.",
+    "early": "Early execution flag in the priority byte.",
+    "late": "Late execution flag in the priority byte.",
+    "extra": "Bit 7 of the priority byte enables the extra selector interpretation.",
+    "effect": "Presentation effect selector.",
+    "environment_a": "Three-bit selector with accepted values zero through three.",
+    "environment_b": "Second environment selector, accepted values zero through four.",
+    "cost": "Low five bits of the point-cost byte.",
+    "jp": "Select magic points instead of weapon points in the cost byte.",
+    "all_points": "Cost flag for consuming the full pool."
+  },
+  "EnemyAttacks": {
+    "accuracy": "Initial accuracy byte for this action record.",
+    "power": "Base power before the selected calculation and scaling.",
+    "scale": "Low nibble of the scale and attempt byte.",
+    "attempts": "High nibble providing the attempt parameter.",
+    "parameter": "Context-dependent selector. With extra set, indexes one of 48 extra records or is FF.",
+    "damage_channels": "Bit mask describing the action damage channels.",
+    "armor_bypass": "Bit 6 of the immunity byte, tested separately from the six immunity bits.",
+    "early": "Early execution flag in the priority byte.",
+    "late": "Late execution flag in the priority byte.",
+    "extra": "Bit 7 of the priority byte enables the extra selector interpretation.",
+    "effect": "Presentation effect selector.",
+    "environment_a": "Three-bit selector with accepted values zero through three.",
+    "environment_b": "Second environment selector, accepted values zero through four.",
+    "cost": "Low five bits of the point-cost byte.",
+    "jp": "Select magic points instead of weapon points in the cost byte.",
+    "all_points": "Cost flag for consuming the full pool.",
+    "evasion": "Enemy-only evasion parameter at byte offset 14.",
+    "reserved": "Final byte of the longer enemy format, validated as zero."
+  },
+  "SharedAttacks": {
+    "accuracy": "Initial accuracy byte for this action record.",
+    "power": "Base power before the selected calculation and scaling.",
+    "scale": "Low nibble of the scale and attempt byte.",
+    "attempts": "High nibble providing the attempt parameter.",
+    "parameter": "Context-dependent selector. With extra set, indexes one of 48 extra records or is FF.",
+    "damage_channels": "Bit mask describing the action damage channels.",
+    "armor_bypass": "Bit 6 of the immunity byte, tested separately from the six immunity bits.",
+    "early": "Early execution flag in the priority byte.",
+    "late": "Late execution flag in the priority byte.",
+    "extra": "Bit 7 of the priority byte enables the extra selector interpretation.",
+    "effect": "Presentation effect selector.",
+    "environment_a": "Three-bit selector with accepted values zero through three.",
+    "environment_b": "Second environment selector, accepted values zero through four.",
+    "cost": "Low five bits of the point-cost byte.",
+    "jp": "Select magic points instead of weapon points in the cost byte.",
+    "all_points": "Cost flag for consuming the full pool."
+  },
+  "Maps": {
+    "ids": "One or more logical map IDs referencing this single physical record. Repacking preserves their order.",
+    "map": "Variable descriptor followed by its local exit records. Presence flags select additional fields.",
+    "prefix_bytes": "Byte distance to the first continuation. Moving this boundary is forbidden on the fixed-size path.",
+    "exits": "Local five-byte exit descriptors. Some original action arguments read into the next allocation."
+  },
+  "MapLayers": {
+    "width": "Decoded width in cells. Stored in units of 32 in the upper nibble, from one to seven.",
+    "height": "Decoded height in cells, in units of 32 in the lower nibble.",
+    "fill": "Initial tile and attribute word before executing the drawing operations.",
+    "commands": "Variable drawing program. The stored end offset includes the five-byte header."
+  },
+  "ArtSearchPrefix": {
+    "comparisons": "Fixed comparison count of 212. The last 122 comparisons cross into subsequent allocations.",
+    "local_tests": "Ninety local comparison bytes after the count. FE:38CF precedes this record."
+  },
+  "AtlasObjectTiles": {
+    "pixels": "Eight by eight four-bit sample indices. Each tile is stored in 32 planar bytes."
+  },
+  "StaffClearSource": {
+    "fill": "Zero byte repeated by fixed-source DMA, not spare storage."
+  },
+  "NewTrade": {
+    "holdings": "First 32 bytes of TradeSave at 7E:FA49. The initializer copies 128 bytes including data past this 99-byte view.",
+    "rating": "Initial player company rating at FA69.",
+    "levels": "Thirteen pairs expanded into a cleared 32-byte working array by C4:110B.",
+    "relations": "Twenty rival relation bytes at FA77. One-based indexing uses FA76 as origin.",
+    "cash": "Unsigned starting balance in three little-endian words with carry propagation.",
+    "multiplier": "Initial base valuation multiplier at FA91.",
+    "selection": "Initial firm selection at FA93.",
+    "title": "Title selector in the trade save block.",
+    "home": "Home area selector at FA95.",
+    "partner": "Partner selector at FA96.",
+    "groups": "Six bytes of saved group flags for the 48 groups.",
+    "tactics": "Eight bytes of saved flags for the 64 tactics.",
+    "saved_rating": "Retained rating at FAA9, also written by RateTradeHoldings.",
+    "old_rank": "Previous ranking word at FAAA."
+  },
+  "VentureTrade": {
+    "holdings": "First 32 bytes of TradeSave at 7E:FA49. The initializer copies 128 bytes including data past this 99-byte view.",
+    "rating": "Initial player company rating at FA69.",
+    "levels": "Thirteen pairs expanded into a cleared 32-byte working array by C4:110B.",
+    "relations": "Twenty rival relation bytes at FA77. One-based indexing uses FA76 as origin.",
+    "cash": "Unsigned starting balance in three little-endian words with carry propagation.",
+    "multiplier": "Initial base valuation multiplier at FA91.",
+    "selection": "Initial firm selection at FA93.",
+    "title": "Title selector in the trade save block.",
+    "home": "Home area selector at FA95.",
+    "partner": "Partner selector at FA96.",
+    "groups": "Six bytes of saved group flags for the 48 groups.",
+    "tactics": "Eight bytes of saved flags for the 64 tactics.",
+    "saved_rating": "Retained rating at FAA9, also written by RateTradeHoldings.",
+    "old_rank": "Previous ranking word at FAAA."
+  },
+  "Markets": {
+    "first": "First firm ID in this market's contiguous listing.",
+    "count": "Positive length including the first firm. Exclusive end cannot exceed 255.",
+    "partner_list": "Selects one of the 26 partner lists."
+  },
+  "FirmWeights": {
+    "memberships": "Three candidate group links per firm.",
+    "blocked_set": "Row in BlockedTactics selected at negotiation setup."
+  },
+  "TradeTactics": {
+    "handler": "Index below 24 for execution dispatch."
+  },
+  "FirmOutputs": {
+    "products": "Four product and quantity pairs per firm, also indexed by Suppliers."
+  },
+  "ArmyPresets": {
+    "orders": "Ordered list of eight battle orders.",
+    "formation": "Index into the 32-entry SquadsOffsets directory.",
+    "script": "In-bank pointer to the strategy interpreter program in EF."
+  },
+  "HeroTactics": {
+    "orders": "Ordered list of eight battle orders.",
+    "known": "Sixteen bytes of saved order flags, high bit first.",
+    "tail": "Four zero words in the 34-byte initial hero block."
+  },
+  "Commanders": {
+    "preset": "Default army preset below 70.",
+    "alternate": "Alternative preset with FF denoting no alternative."
+  },
+  "Squads": {
+    "leader_squad": "Zero-based leader squad below squad_count in the low nibble.",
+    "placement": "High nibble selecting a placement mode below three.",
+    "group_count": "Number of disjoint group masks, from one to three.",
+    "groups": "Masks partitioning exactly the declared squads.",
+    "squad_count": "One to sixteen. Controls endpoint pair, share and rank lengths.",
+    "squads": "Start and end positions packed into two bytes per squad.",
+    "weights": "One share per squad. The total must fit in a nonzero byte.",
+    "ranks": "Attribute list after all the weights."
+  },
+  "ArmyScenarios": {
+    "party": "Variable party roster preceding the enemy leader. Its length controls the enemy offset.",
+    "enemy": "Variable opposition roster. Scenario 15 decimal consumes its fifth pair from the next header.",
+    "terrain": "Index below twelve into the effect grids.",
+    "script": "Bank EF strategy script address, also a root for program extraction.",
+    "party_palette": "Party palette selector in the range zero to fifteen.",
+    "enemy_palette": "Opposing army palette selector in the range zero to fifteen."
+  },
+  "StaffActions": {
+    "command": "First packet byte at 0F00. Values 2, 4 and 5 occur. Command 5 fills slot controls with 2.",
+    "actors": "Five bytes copied to 0F01 through 0F05.",
+    "count": "Active prefix length from one to five, copied to 0F06.",
+    "argument": "Byte at offset seven copied separately to 0F1B.",
+    "packet_0f0c": "Five bytes copied after the slot controls to 0F0C through 0F10.",
+    "all_targets": "Final binary flag copied to wStaffAllTargets."
+  },
+  "StaffDemos": {
+    "party": "Five source actors placed in six-byte work records beginning at 0F42.",
+    "enemies": "Five enemy words. At least the first is active."
+  },
+  "StaffCards": {
+    "strings": "Ordered line identifiers followed by an encoded FF terminator."
   }
 }

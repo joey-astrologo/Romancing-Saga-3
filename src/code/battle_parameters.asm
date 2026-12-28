@@ -116,6 +116,8 @@ ReadEncounterDuelParameterEnd:
 .ORG $0AFE
 .SECTION "ReadEncounterWaveFields" FORCE
 ReadEncounterWaveFields:
+    ; Attract battle F2 borrows all of F3 and bytes 0..3 of F4 here.
+    ; ModeTail points at F4+4, where SelectWaveScript sees count zero.
     rep #$20
     ldy.w #$000B
     ldx.w #$0000

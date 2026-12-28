@@ -61,7 +61,7 @@ At0587:
 At058A:
     mov a,!$0151+x
     beq At0594
-    call !Driver198F
+    call !ApplyVoiceLevelCurve
     mov a,#$00
 At0594:
     mov !$F4C0+x,a
@@ -69,7 +69,7 @@ At0594:
     mov !$F420+x,a
     mov a,!$0170+x
     beq At05A7
-    call !Driver1A0D
+    call !ResetVoiceModulationFlags
     mov a,#$00
 At05A7:
     mov !$F460+x,a
@@ -107,7 +107,7 @@ At05E7:
 At05EA:
     or DirtyLevels,VoiceBit
     or $D2,VoiceBit
-    call !Driver1B82
+    call !WriteVoiceSampleNumber
 At05F3:
     call !ScanVoiceStream
     mov y,a

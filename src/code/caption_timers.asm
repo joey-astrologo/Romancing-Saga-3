@@ -140,7 +140,7 @@ TickCaptionTimerAAt11:
     bne TickCaptionTimerB
     rep #$20
     ldx.w wCaptionDigitsA
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta.w $3E5B
     lda.w #$C780
     sta.w $3E59
@@ -204,7 +204,7 @@ TickCaptionTimerB:
     bne EndCaptionTick
     rep #$20
     ldx.w wCaptionDigitsB
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta.w $3E5F
     lda.w #$C770
     sta.w $3E5D

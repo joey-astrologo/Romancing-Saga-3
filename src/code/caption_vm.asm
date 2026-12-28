@@ -23,10 +23,10 @@ LoadPrimaryCaptionAt11:
     lda.l $EFDF00,x
     tax
     sep #$20
-    lda.l $D9B301,x
+    lda.l romCaptionGroups+$1,x
     sta.w wCaptionSound
     stz.w $8220
-    lda.l $D9B300,x
+    lda.l romCaptionGroups,x
     sta.b armyTemp
     beq LoadPrimaryCaptionAt67
     inx
@@ -36,7 +36,7 @@ LoadPrimaryCaptionAt11:
     sty.b $BC
     sty.b $BE
 LoadPrimaryGroup:
-    lda.l $D9B300,x
+    lda.l romCaptionGroups,x
     sta.b armyCounter
     clc
     adc.b captionActors
@@ -80,14 +80,14 @@ LoadSecondaryCaption:
     sep #$20
     stz.b captionSecondary
     stz.b $C3
-    lda.l $D9B300,x
+    lda.l romCaptionGroups,x
     sta.b armyTemp
     beq LoadSecondaryCaptionAt4A
     inx
     inx
     ldy.w #$12FC
 LoadSecondaryGroup:
-    lda.l $D9B300,x
+    lda.l romCaptionGroups,x
     sta.b armyCounter
     clc
     adc.b captionSecondary
@@ -122,7 +122,7 @@ LoadSecondaryCaptionEnd:
 .SECTION "InitializeCaptionActor" FORCE
 InitializeCaptionActor:
     rep #$20
-    lda.l $D9B301,x
+    lda.l romCaptionGroups+$1,x
     sta.w wCaptionScript,y
     lda.l $D9B303,x
     sta.w wCaptionParameters,y
@@ -350,7 +350,7 @@ CheckCaptionActor:
 FetchCaptionCommand:
     lda.b #$00
     xba
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     rep #$20
     asl a
     asl a
@@ -459,7 +459,7 @@ CheckSecondaryActor:
 FetchSecondaryCommand:
     lda.b #$00
     xba
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     rep #$20
     asl a
     asl a
@@ -540,7 +540,7 @@ ActivateCaptionActor:
     sty.b armyTemp
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.b armyTemp
     tay
@@ -564,7 +564,7 @@ DeactivateCaptionActor:
     sty.b armyTemp
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.b armyTemp
     tay

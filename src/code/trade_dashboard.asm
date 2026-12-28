@@ -6,41 +6,43 @@ InitTradeDashboard:
     jsr.w ResetTradeDisplay
     jsr.w HideTradeSprites
     rep #$20
-    lda.w #$2100
+    ; D selects the hardware page. DBR still sees the trade state in
+    ; WRAM. The direct stores below deliberately bypass that bank.
+    lda.w #INIDISP
     tcd
     ldx.b #$63
-    stx.b $01
+    stx.b OBSEL-INIDISP
     ldx.b #$25
-    stx.b $05
+    stx.b BGMODE-INIDISP
     ldx.b #$3A
-    stx.b $07
+    stx.b BG1SC-INIDISP
     ldx.b #$34
-    stx.b $08
+    stx.b BG2SC-INIDISP
     ldx.b #$02
-    stx.b $0B
+    stx.b BG12NBA-INIDISP
     ldx.b #$13
-    stx.b $2C
-    stx.b $2D
-    lda.w #$4300
+    stx.b TM-INIDISP
+    stx.b TS-INIDISP
+    lda.w #DMAP0
     tcd
     ldx.b #$01
-    stx.b $00
+    stx.b DMAP0-DMAP0
     ldx.b #$2C
-    stx.b $01
+    stx.b BBAD0-DMAP0
     lda.w #$A1C0
-    sta.b $02
+    sta.b A1TL0-DMAP0
     ldx.b #$7E
-    stx.b $04
+    stx.b A1B0-DMAP0
     ldx.b #$42
-    stx.b $20
+    stx.b DMAP2-DMAP0
     ldx.b #$10
-    stx.b $21
+    stx.b BBAD2-DMAP0
     lda.w #$C7FB
-    sta.b $22
+    sta.b A1TL2-DMAP0
     ldx.b #$C4
-    stx.b $24
+    stx.b A1B2-DMAP0
     ldx.b #$7E
-    stx.b $27
+    stx.b DASB2-DMAP0
     lda.w #$0A00
     tcd
     ldx.b #$01

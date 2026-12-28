@@ -37,7 +37,7 @@ FilterBattleCandidate:
     cpx.w #$FFFF
     beq FilterBattleCandidateAt27
 FilterBattleCandidateLoop1A:
-    lda.l $FE37FF,x
+    lda.l romArtCategories,x
     cmp.b battleWorkA
     beq FilterBattleCandidateAt4B
     inx
@@ -48,7 +48,7 @@ FilterBattleCandidateAt27:
     cpx.w #$FFFF
     beq FilterBattleCandidateAt3B
 FilterBattleCandidateLoop2E:
-    lda.l $FE37FF,x
+    lda.l romArtCategories,x
     cmp.b battleWorkA
     beq FilterBattleCandidateAt4B
     inx

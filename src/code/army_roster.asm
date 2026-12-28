@@ -353,11 +353,11 @@ BuildPartyArmyGroups:
     tax
     lda.l $EFC792,x
     tax
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.w $6F27
-    lda.l $EF9194,x
+    lda.l romSquads+$2,x
     sta.w $6F29
-    lda.l $EF9196,x
+    lda.l romSquads+$4,x
     sta.w $6F2B
     sep #$20
     lda.l $EF9198,x
@@ -376,7 +376,7 @@ BuildPartyArmyGroupsLoop44:
     rep #$20
     stz.b $30
     stz.b $32
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.b $34
 BuildPartyArmyGroupsLoop51:
     lsr.b $34
@@ -407,7 +407,7 @@ BuildPartyArmyGroupsAt61:
     sty.w $6CF3
     sty.w $6CF5
     sty.w $6CF7
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.w wArmyPartySquadCount
     sta.b $2E
     inx
@@ -419,7 +419,7 @@ BuildPartyArmyGroupsEnd:
 .ORG $7834
 .SECTION "SetPartySquadEndpoints" FORCE
 SetPartySquadEndpoints:
-    lda.l $EF9192,x
+    lda.l romSquads,x
     and.b #$F0
     lsr a
     lsr a
@@ -429,13 +429,13 @@ SetPartySquadEndpoints:
     asl a
     asl a
     sta.w wArmyPartyStartX,y
-    lda.l $EF9192,x
+    lda.l romSquads,x
     and.b #$0F
     asl a
     asl a
     asl a
     sta.w wArmyPartyStartY,y
-    lda.l $EF9193,x
+    lda.l romSquads+$1,x
     and.b #$F0
     lsr a
     lsr a
@@ -445,7 +445,7 @@ SetPartySquadEndpoints:
     asl a
     asl a
     sta.w wArmyPartyEndX,y
-    lda.l $EF9193,x
+    lda.l romSquads+$1,x
     and.b #$0F
     asl a
     asl a
@@ -483,7 +483,7 @@ DividePartySquads:
     stz.b $30
     stz.b $31
 DividePartySquadsLoop0A:
-    lda.l $EF9192,x
+    lda.l romSquads,x
     clc
     adc.b $30
     sta.b $30
@@ -510,7 +510,7 @@ DividePartySquadsLoop0A:
     sty.b $34
     plx
 DividePartySquadsLoop40:
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.b armyFactor
     cmp.b $34
     bcc DividePartySquadsAt4E
@@ -601,7 +601,7 @@ AssignPartySquadsLoop30:
 AssignPartySquadsAt48:
     lda.b #$00
     xba
-    lda.l $EF9192,x
+    lda.l romSquads,x
     asl a
     tax
     jsr (ArmyPartyRanks,x)

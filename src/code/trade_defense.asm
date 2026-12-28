@@ -427,7 +427,7 @@ PrepareChallengeBidEnd:
 .ORG $AB8E
 .SECTION "StartTradeDefense" FORCE
 StartTradeDefense:
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeWriteBits
     lda.w wTradeFirm
     and.w #$00FF

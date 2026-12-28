@@ -85,6 +85,23 @@ run(last,function(f)
     if f%15<4 then return keys[f-f%15] end
 end,function(f)
     if points[f] then snapshot("button") end
+    -- The small animated light in the room changes both pattern and palette.
+    -- Sample both sides of VBlank without changing the input or end frame.
+    if f>=last-37 and f<last then
+        local function color(i)
+            local mem=emu.memType.snesCgRam
+            return emu.read(i*2,mem)+256*emu.read(i*2+1,mem)
+        end
+        local raw=emu.getScreenBuffer()
+        assert(#raw==256*239)
+        local tile={}
+        for y=91,97 do
+            for x=85,90 do
+                tile[#tile+1]=string.format("%06X",raw[y*256+x+1]&0xFFFFFF)
+            end
+        end
+        record("light",color(40),color(41),color(45),table.concat(tile))
+    end
     if shots[f] then menuScreen(shots[f]) end
 end,function()
     assert(restored and entered)

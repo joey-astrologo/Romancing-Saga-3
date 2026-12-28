@@ -417,7 +417,9 @@ ShowTechniquePage:
 ShowTechniquePageEnd:
 .ENDS
 
-; Group 15 reads FE:38CF as ID FE, count D4 and crosses the weapon tables.
+; The loop skips FE:38CF, loads D4 at 38D0, then tests up to 90 local
+; bytes followed by 122 bytes in the weapon tables. FF is a matchable
+; ID here. On a miss the last comparison is FE:39A4.
 ; Search sixteen FE groups. Use the two classification
 ; maps for type and icon. Read the five-bit cost from a
 ; fourteen-byte record, returning FF if bit six is set.

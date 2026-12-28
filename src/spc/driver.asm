@@ -20,6 +20,11 @@
 .DEFINE EffectMask $86
 .DEFINE SpecialMask $87
 .DEFINE MixerFlags $88
+; Echo timing in timer-1 units. During delay changes 82 still holds the
+; DSP EDL nibble in force before the write. 83 accumulates elapsed ticks.
+.DEFINE RequestedDelay $81
+.DEFINE PreviousDelay $82
+.DEFINE EchoElapsed $83
 .DEFINE DriverFlags $89
 .DEFINE RequestId $8E
 .DEFINE RequestArg $8F

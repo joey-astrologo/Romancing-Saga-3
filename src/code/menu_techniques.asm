@@ -855,13 +855,13 @@ DrawArtHelp:
     and.w #$00FF
     asl a
     tax
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     sta.b $38
     lda.l $FD6002,x
     sec
     sbc.b $38
     sta.b $38
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     clc
     adc.w #$6200
     sta.b menuWorkPtr

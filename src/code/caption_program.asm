@@ -5,10 +5,10 @@
 SelectOrbitMode:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
     sep #$20
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.w $BF65,y
     rts
 SelectOrbitModeEnd:
@@ -24,7 +24,7 @@ JumpCaption:
     stz.b armyParam
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -41,25 +41,25 @@ JumpCaptionEnd:
 .SECTION "BeginActorOrbit" FORCE
 BeginActorOrbit:
     ldx.b captionCursor
-    lda.l $FA0009,x
+    lda.l CaptionBank+9,x
     sta.w wCaptionProjection,y
     lda.b #$00
     sta.w $8240,y
     sta.w $8243,y
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionActorAngle,y
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.w wCaptionActorRadius,y
     lda.w wCaptionX,y
     sta.w wCaptionCenterX,y
     lda.w wCaptionY,y
     sta.w wCaptionCenterY,y
-    lda.l $FA0005,x
+    lda.l CaptionBank+5,x
     beq BeginActorOrbitAt36
     sta.w wCaptionCenterX,y
 BeginActorOrbitAt36:
-    lda.l $FA0007,x
+    lda.l CaptionBank+7,x
     beq BeginActorOrbitAt3F
     sta.w wCaptionCenterY,y
 BeginActorOrbitAt3F:
@@ -99,7 +99,7 @@ BeginReverseOrbitEnd:
 .SECTION "SetActorProjection" FORCE
 SetActorProjection:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionProjection,y
     rts
 SetActorProjectionEnd:
@@ -112,7 +112,7 @@ SetActorProjectionEnd:
 AdvanceActorAngle:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
 AddActorAngle:
     clc
     adc.w wCaptionActorAngle,y
@@ -142,7 +142,7 @@ RetreatActorAngle:
     rep #$20
     lda.w #$0000
     sec
-    sbc.l $FA0001,x
+    sbc.l CaptionBank+1,x
     bra AddActorAngle
 RetreatActorAngleEnd:
 .ENDS
@@ -154,7 +154,7 @@ RetreatActorAngleEnd:
 ChangeActorRadius:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.w wCaptionActorRadius,y
     sta.w wCaptionActorRadius,y
@@ -170,7 +170,7 @@ ChangeActorRadiusEnd:
 ShiftActorCenterX:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
 AddActorCenterX:
     clc
     adc.w wCaptionCenterX,y
@@ -189,7 +189,7 @@ ReverseActorCenterX:
     rep #$20
     lda.w #$0000
     sec
-    sbc.l $FA0001,x
+    sbc.l CaptionBank+1,x
     bra AddActorCenterX
 ReverseActorCenterXEnd:
 .ENDS
@@ -201,7 +201,7 @@ ReverseActorCenterXEnd:
 ShiftActorCenterY:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.w wCaptionCenterY,y
     sta.w wCaptionCenterY,y
@@ -246,7 +246,7 @@ ProjectActorOrbitEnd:
 SetCaptionRepeat:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionRepeat,y
     sep #$20
     rts
@@ -267,7 +267,7 @@ RepeatCaptionBlock:
     sta.w wCaptionRepeat,y
     beq RepeatCaptionBlockAt1E
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -291,7 +291,7 @@ CallCaptionProgram:
     adc.b captionCursor
     sta.w wCaptionReturn,y
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -327,9 +327,9 @@ SetCaptionPort:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $0005,y
     rts
 SetCaptionPortEnd:
@@ -343,11 +343,11 @@ SetCaptionScrollX:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     tay
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $0008,y
     sep #$20
     rts
@@ -362,11 +362,11 @@ SetCaptionScrollY:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     tay
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $0010,y
     sep #$20
     rts
@@ -382,12 +382,12 @@ ScrollCaptionX:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyCounter
     rep #$20
     asl a
     tay
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
 AddCaptionScrollX:
     sta.b armyTemp
     clc
@@ -428,14 +428,14 @@ ReverseCaptionScrollX:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyCounter
     rep #$20
     asl a
     tay
     lda.w #$0000
     sec
-    sbc.l $FA0002,x
+    sbc.l CaptionBank+2,x
     bra AddCaptionScrollX
 ReverseCaptionScrollXEnd:
 .ENDS
@@ -448,12 +448,12 @@ ScrollCaptionY:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyCounter
     rep #$20
     asl a
     tay
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.b armyTemp
     clc
     adc.w $0010,y
@@ -578,7 +578,7 @@ StampCaptionMap:
     sta.b captionSourceBank
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     asl a
@@ -586,13 +586,13 @@ StampCaptionMap:
     lda.l CaptionMapTargets,x
     sta.b captionSource
     ldx.w wCaptionParameters,y
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     clc
     adc.b captionSource
     sta.b captionSource
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b armyTemp
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     sta.b armyCounter
     sta.b $34
     inx
@@ -616,11 +616,11 @@ NextCaptionMapRow:
     ldx.b $36
     ldy.w #$0000
 StampCaptionTile:
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta [captionSource],y
     inx
     iny
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta [captionSource],y
     inx
     iny
@@ -669,7 +669,7 @@ MirrorCaptionMap:
     sta.b captionSourceBank
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     asl a
@@ -677,14 +677,14 @@ MirrorCaptionMap:
     lda.l CaptionMapTargets,x
     sta.b captionSource
     ldx.w wCaptionParameters,y
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     clc
     adc.b captionSource
     sta.b captionSource
     sta.b captionSecondPtr
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b armyTemp
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     sta.b armyCounter
     sta.b $34
     inx
@@ -708,11 +708,11 @@ NextMirroredMapRow:
     ldx.b $36
     ldy.w #$0000
 StampMirroredTile:
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta [captionSource],y
     inx
     iny
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     ora.b #$40
     sta [captionSource],y
     inx
@@ -767,7 +767,7 @@ ClearCaptionMap:
     sta.b captionSourceBank
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     asl a
@@ -793,7 +793,7 @@ QueueCaptionMap:
     sta.b captionSourceBank
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
 TransferCaptionMap:
     rep #$20
     asl a
@@ -829,7 +829,7 @@ QueueAlternateCaptionMap:
     sta.b captionSourceBank
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     asl a
@@ -862,7 +862,7 @@ CopyCaptionColors:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     asl a
@@ -873,7 +873,7 @@ CopyCaptionColors:
     sep #$20
     lda.b #$00
     xba
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
 LoadCaptionColorRow:
     rep #$20
     asl a
@@ -906,7 +906,7 @@ CopyCaptionColorsEnd:
 .SECTION "SetCaptionModeShadow" FORCE
 SetCaptionModeShadow:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0003
     rts
 SetCaptionModeShadowEnd:
@@ -918,12 +918,12 @@ SetCaptionModeShadowEnd:
 .SECTION "RotateCaptionColorsLeft" FORCE
 RotateCaptionColorsLeft:
     ldx.b captionCursor
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     dec a
     sta.b armyTemp
     stz.b armyParam
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     lda.w wCaptionBaseColors,x
     sta.b armyCounter
@@ -976,7 +976,7 @@ SelectEnemyObjectBaseEnd:
 .SECTION "SetCaptionObjectShadow" FORCE
 SetCaptionObjectShadow:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0004
     rts
 SetCaptionObjectShadowEnd:
@@ -989,7 +989,7 @@ SetCaptionObjectShadowEnd:
 SetCaptionLocalA:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionLeft,y
     sep #$20
     rts
@@ -1003,7 +1003,7 @@ SetCaptionLocalAEnd:
 SetCaptionLocalB:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionDown,y
     sep #$20
     rts
@@ -1017,7 +1017,7 @@ SetCaptionLocalBEnd:
 SetCaptionPattern:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionPattern,y
     sep #$20
     rts

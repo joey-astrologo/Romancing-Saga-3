@@ -195,14 +195,14 @@ StampColumn:
     lda.b dpMaskShift
     sta.b dpMaskBitsLeft
     bne ShiftStamp
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     xba
     lda.b #$00
     xba
     inx
     bra MergeStamp
 ShiftStamp:
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     xba
     lda.b #$00
     xba
@@ -276,13 +276,13 @@ ReadProposedShape:
     clc
     adc.w wShapeDirectory,y
     tax
-    lda.l $E10000,x
+    lda.l romFieldLayouts,x
     tax
-    lda.l $E10000,x
+    lda.l romFieldLayouts,x
     clc
     adc.b dpProposedX
     sta.b dpMaskX
-    lda.l $E10002,x
+    lda.l romFieldLayouts+$2,x
     clc
     adc.b dpProposedY
     sta.b dpMaskY
@@ -298,10 +298,10 @@ TestProposedFootprintEnd:
 ProbeFootprintCells:
     sep #$20
     jsr.w LocateFootprint
-    lda.l $E10004,x
+    lda.l romFieldLayouts+$4,x
     sta.b dpMaskColumns
     sta.b dpNewColumns
-    lda.l $E10005,x
+    lda.l romFieldLayouts+$5,x
     sta.b dpMaskRowsLeft
     sta.b dpNewRows
     stx.b dpNewShape
@@ -314,14 +314,14 @@ ProbeMaskColumn:
     lda.b dpMaskShift
     sta.b dpMaskBitsLeft
     bne ShiftProbeByte
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     xba
     lda.b #$00
     xba
     inx
     bra TestMaskIntersection
 ShiftProbeByte:
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     xba
     lda.b #$00
     xba
@@ -414,14 +414,14 @@ EraseColumn:
     lda.b dpMaskShift
     sta.b dpMaskBitsLeft
     bne ShiftEraseByte
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     xba
     lda.b #$00
     xba
     inx
     bra ClearShapeBits
 ShiftEraseByte:
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     xba
     lda.b #$00
     xba
@@ -549,13 +549,13 @@ LocateContactActor:
     clc
     adc.w wShapeDirectory,y
     tax
-    lda.l $E10000,x
+    lda.l romFieldLayouts,x
     tax
-    lda.l $E10000,x
+    lda.l romFieldLayouts,x
     clc
     adc.w wObjectX,y
     sta.b dpMaskX
-    lda.l $E10002,x
+    lda.l romFieldLayouts+$2,x
     clc
     adc.w wObjectY,y
     sta.b dpMaskY
@@ -572,9 +572,9 @@ LocateContactActor:
     lda.w wShapePlaneIndex,y
     tay
     sep #$20
-    lda.l $E10004,x
+    lda.l romFieldLayouts+$4,x
     sta.b dpMaskColumns
-    lda.l $E10005,x
+    lda.l romFieldLayouts+$5,x
     sta.b dpMaskRowsLeft
 CompareContactRow:
     phy
@@ -599,7 +599,7 @@ CompareContactBits:
     lda.b dpMaskShift
     sta.b dpMaskBitsLeft
     bne ShiftContactByte
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     xba
     lda.b #$00
     xba
@@ -608,7 +608,7 @@ CompareContactBits:
 ShiftContactByte:
     lda.b #$00
     xba
-    lda.l $E10006,x
+    lda.l romFieldLayouts+$6,x
     inx
 ShiftContactBit:
     rep #$20

@@ -108,7 +108,7 @@ BuildGlyphPlanes:
     ldx.b dpGlyphOffset
     ldy.w #$0000
 ReadFontRow:
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     xba
     lda.l $EC0008,x
     rep #$20

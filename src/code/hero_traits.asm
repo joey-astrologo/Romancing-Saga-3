@@ -1,5 +1,10 @@
+.DEFINE HeroStarCount $05
+.DEFINE HeroSpecialtyCount $09
+.DEFINE HeroPreviewMask $1F
+
 ; Rebuild the right panel and five selectable rows.
-; Use the chosen group and the hero-specific label.
+; Reserve the same nine lines as the specialty list. After five star
+; labels, use tile zero to blank the surplus lines without losing Y.
 .BANK 5 SLOT 0
 .ORG $9070
 .SECTION "DrawHeroStarMenu" FORCE
@@ -77,10 +82,10 @@ DrawHeroStarMenu:
     ldy.w #$00B6
     sty.b menuTextValue
     lda.w wHeroGroup
-    beq DrawHeroStarMenuAtAC
+    beq QueueHeroGroupLabel
     ldy.w #$00BA
     sty.b menuTextValue
-DrawHeroStarMenuAtAC:
+QueueHeroGroupLabel:
     jsr.w QueueMenuText
     lda.b #$12
     sta.b menuTextColumn
@@ -176,24 +181,24 @@ DrawHeroStarMenuAtAC:
     sty.b menuTileCursor
     lda.b #$07
     sta.b $69
-    lda.b #$09
+    lda.b #HeroSpecialtyCount
     sta.b $68
-    lda.b #$05
+    lda.b #HeroStarCount
     sta.b $6A
-DrawHeroStarMenuLoop191:
+DrawStarPanelRow:
     lda.b $69
     sta.b menuTextLine
     lda.b #$07
     sta.b menuTextWidth
     ldy.b menuTextValue
     lda.b $6A
-    beq DrawHeroStarMenuAt1A3
+    beq BlankUnusedStarLine
     dec.b $6A
-    bra DrawHeroStarMenuAt1A7
-DrawHeroStarMenuAt1A3:
+    bra QueueStarPanelLine
+BlankUnusedStarLine:
     stz.b menuTextValue
     stz.b $0F
-DrawHeroStarMenuAt1A7:
+QueueStarPanelLine:
     phy
     jsr.w QueueMenuText
     ply
@@ -209,18 +214,19 @@ DrawHeroStarMenuAt1A7:
     adc.b #$02
     sta.b $69
     dec.b $68
-    bne DrawHeroStarMenuLoop191
+    bne DrawStarPanelRow
     jsr.w WaitMenuVBlank
 DrawHeroStarMenuEnd:
 .ENDS
 
-; Five strings via FD:6000, split across two transfers.
+; Five strings via FD:6000. Stage three at 01C0 bytes each, wait for
+; the first 0540-byte DMA, then reuse the buffer for the final two.
 .BANK 5 SLOT 0
 .ORG $9238
 .SECTION "LoadStarNames" FORCE
 LoadStarNames:
     ldx.w #$0000
-    lda.b #$05
+    lda.b #HeroStarCount
     sta.b $68
     rep #$20
     lda.w #$2730
@@ -229,14 +235,14 @@ LoadStarNames:
     sta.w wHeroTransferLength
     stz.b menuTextBase
     sep #$20
-LoadStarNamesLoop19:
-    lda.l $FE963B,x
+RenderNextStarName:
+    lda.l romStarNames,x
     phx
     rep #$20
     and.w #$00FF
     asl a
     tax
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     clc
     adc.w #$6200
     sta.b menuWorkPtr
@@ -254,7 +260,7 @@ LoadStarNamesLoop19:
     sep #$20
     lda.b $68
     cmp.b #$03
-    bne LoadStarNamesAt63
+    bne AdvanceStarName
     jsr.w WaitMenuVBlank
     rep #$20
     lda.w #$29D0
@@ -263,11 +269,11 @@ LoadStarNamesLoop19:
     sta.w wHeroTransferLength
     stz.b menuTextBase
     sep #$20
-LoadStarNamesAt63:
+AdvanceStarName:
     plx
     inx
     dec.b $68
-    bne LoadStarNamesLoop19
+    bne RenderNextStarName
 LoadStarNamesEnd:
 .ENDS
 
@@ -278,7 +284,7 @@ LoadStarNamesEnd:
 .SECTION "PollStarChoice" FORCE
 PollStarChoice:
     jsr.w HeroTemplateIndex
-    lda.l $FE0628,x
+    lda.l MemberTemplates+$28,x
     sta.w wHeroStarRow
     ldy.w #$0000
     sty.b menuTileCursor
@@ -289,7 +295,7 @@ PollStarChoice:
     lda.b #$13
     sta.b heroLayerMain
     sta.b heroLayerSub
-    stz.w wHeroWeaponRow
+    stz.w wHeroStarPreviewTick
 TickHeroStar:
     jsr.w WaitMenuVBlank
     ldy.w #$3810
@@ -299,38 +305,38 @@ TickHeroStar:
     jsr.w ReadMenuVertical
     lda.b menuTextColumn
     cmp.b #$01
-    bne PollStarChoiceAt53
+    bne CheckNextStar
     lda.b #$00
     jsr.w HighlightHeroStar
     dec.w wHeroStarRow
     lda.w wHeroStarRow
     cmp.b #$FF
-    bne PollStarChoiceAt4C
-    lda.b #$04
+    bne HighlightPreviousStar
+    lda.b #HeroStarCount-1
     sta.w wHeroStarRow
-PollStarChoiceAt4C:
+HighlightPreviousStar:
     lda.b #$01
     jsr.w HighlightHeroStar
-    bra PollStarChoiceAt70
-PollStarChoiceAt53:
+    bra AnimateStarPortrait
+CheckNextStar:
     cmp.b #$02
-    bne PollStarChoiceAt70
+    bne AnimateStarPortrait
     lda.b #$00
     jsr.w HighlightHeroStar
     inc.w wHeroStarRow
     lda.w wHeroStarRow
-    cmp.b #$05
-    bne PollStarChoiceAt6B
+    cmp.b #HeroStarCount
+    bne HighlightNextStar
     lda.b #$00
     sta.w wHeroStarRow
-PollStarChoiceAt6B:
+HighlightNextStar:
     lda.b #$01
     jsr.w HighlightHeroStar
-PollStarChoiceAt70:
-    lda.w wHeroWeaponRow
+AnimateStarPortrait:
+    lda.w wHeroStarPreviewTick
     inc a
-    and.b #$1F
-    sta.w wHeroWeaponRow
+    and.b #HeroPreviewMask
+    sta.w wHeroStarPreviewTick
     lsr a
     lsr a
     lsr a
@@ -355,7 +361,7 @@ PollStarChoiceAt70:
     jsr.w ReadMenuButtons
     lda.b menuTextColumn
     cmp.b #$02
-    bne PollStarChoiceAtBF
+    bne CheckStarAcceptance
     lda.b #$05
     sta.b menuTextColumn
     jsr.w RequestMenuSound
@@ -363,7 +369,7 @@ PollStarChoiceAt70:
     sta.b heroResume
     jsr.w WaitMenuVBlank
     brl OpenHeroKeyboard
-PollStarChoiceAtBF:
+CheckStarAcceptance:
     cmp.b #$01
     beq DrawHeroWeaponMenu
     brl TickHeroStar
@@ -412,9 +418,9 @@ RefreshHeroWeapon:
     sty.b menuTileCursor
     lda.b #$07
     sta.b $69
-    lda.b #$05
+    lda.b #HeroStarCount
     sta.b $68
-DrawHeroWeaponMenuLoop5C:
+EraseStarLabel:
     lda.b $69
     sta.b menuTextLine
     lda.b #$08
@@ -427,7 +433,7 @@ DrawHeroWeaponMenuLoop5C:
     adc.b #$02
     sta.b $69
     dec.b $68
-    bne DrawHeroWeaponMenuLoop5C
+    bne EraseStarLabel
     jsr.w WaitMenuVBlank
     lda.b #$12
     sta.b menuTextColumn
@@ -464,11 +470,11 @@ DrawHeroWeaponMenuLoop5C:
     lda.w wHeroStarRow
     and.w #$00FF
     tax
-    lda.l $FE963B,x
+    lda.l romStarNames,x
     and.w #$00FF
     asl a
     tax
-    lda.l $FD6000,x
+    lda.l romDescriptionsIndex,x
     clc
     adc.w #$6200
     sta.b menuWorkPtr
@@ -490,7 +496,7 @@ DrawHeroWeaponMenuEnd:
 .ORG $945C
 .SECTION "LoadWeaponNames" FORCE
 LoadWeaponNames:
-    lda.b #$09
+    lda.b #HeroSpecialtyCount
     sta.b $68
     rep #$20
     lda.w #$2730
@@ -499,8 +505,8 @@ LoadWeaponNames:
     sta.w wHeroTransferLength
     stz.b menuTextBase
     sep #$20
-LoadWeaponNamesLoop16:
-    lda.l $FE9640,x
+RenderSpecialtyName:
+    lda.l romSpecialtyNames,x
     phx
     rep #$20
     and.w #$00FF
@@ -527,7 +533,7 @@ LoadWeaponNamesLoop16:
     plx
     inx
     dec.b $68
-    bne LoadWeaponNamesLoop16
+    bne RenderSpecialtyName
     jsr.w WaitMenuVBlank
     lda.b #$05
     sta.b menuTextColumn
@@ -539,9 +545,9 @@ LoadWeaponNamesLoop16:
     sty.b menuTileCursor
     lda.b #$07
     sta.b $69
-    lda.b #$09
+    lda.b #HeroSpecialtyCount
     sta.b $68
-LoadWeaponNamesLoop6A:
+QueueSpecialtyRow:
     lda.b $69
     sta.b menuTextLine
     lda.b #$04
@@ -552,10 +558,10 @@ LoadWeaponNamesLoop6A:
     adc.b #$02
     sta.b $69
     dec.b $68
-    bne LoadWeaponNamesLoop6A
+    bne QueueSpecialtyRow
     jsr.w WaitMenuVBlank
     jsr.w HeroTemplateIndex
-    lda.l $FE062A,x
+    lda.l MemberTemplates+$2A,x
     sta.w wHeroWeaponRow
     ldy.w #$0000
     sty.b menuTileCursor
@@ -583,36 +589,36 @@ PollWeaponChoice:
     jsr.w ReadMenuVertical
     lda.b menuTextColumn
     cmp.b #$01
-    bne PollWeaponChoiceAt32
+    bne CheckNextSpecialty
     lda.b #$00
     jsr.w HighlightHeroWeapon
     dec.w wHeroWeaponRow
     lda.w wHeroWeaponRow
     cmp.b #$FF
-    bne PollWeaponChoiceAt2B
-    lda.b #$08
+    bne HighlightPreviousSpecialty
+    lda.b #HeroSpecialtyCount-1
     sta.w wHeroWeaponRow
-PollWeaponChoiceAt2B:
+HighlightPreviousSpecialty:
     lda.b #$01
     jsr.w HighlightHeroWeapon
-    bra PollWeaponChoiceAt4D
-PollWeaponChoiceAt32:
+    bra AnimateSpecialtyPortrait
+CheckNextSpecialty:
     cmp.b #$02
-    bne PollWeaponChoiceAt4D
+    bne AnimateSpecialtyPortrait
     lda.b #$00
     jsr.w HighlightHeroWeapon
     inc.w wHeroWeaponRow
     lda.w wHeroWeaponRow
-    cmp.b #$09
-    bne PollWeaponChoiceAt48
+    cmp.b #HeroSpecialtyCount
+    bne HighlightNextSpecialty
     stz.w wHeroWeaponRow
-PollWeaponChoiceAt48:
+HighlightNextSpecialty:
     lda.b #$01
     jsr.w HighlightHeroWeapon
-PollWeaponChoiceAt4D:
+AnimateSpecialtyPortrait:
     lda.w wHeroPreviewTick
     inc a
-    and.b #$1F
+    and.b #HeroPreviewMask
     sta.w wHeroPreviewTick
     lsr a
     lsr a
@@ -638,13 +644,13 @@ PollWeaponChoiceAt4D:
     jsr.w ReadMenuButtons
     lda.b menuTextColumn
     cmp.b #$02
-    bne PollWeaponChoiceAt98
+    bne CheckSpecialtyAcceptance
     lda.b #$05
     sta.b menuTextColumn
     jsr.w RequestMenuSound
     jsr.w WaitMenuVBlank
     brl DrawHeroStarMenu
-PollWeaponChoiceAt98:
+CheckSpecialtyAcceptance:
     cmp.b #$01
     beq PreviewHero
     brl PollWeaponChoice
@@ -747,7 +753,10 @@ CopyPreviewLoadoutEnd:
 
 ; Replace the second item. Increment the indexed byte.
 ; Specialty 8 selects +11 (F030), outside the five levels.
-; WP is the sum of five levels plus twice the largest.
+; WP is the sum of five levels plus twice the largest. F030 also
+; survives the later six-byte school clear and contributes no WP.
+; Up from row zero selects 8. On Julian's route this byte stays 1
+; until InitializeMemberTraits replaces it with the template level.
 .BANK 5 SLOT 0
 .ORG $9645
 .SECTION "ApplyHeroSpecialty" FORCE
@@ -779,9 +788,9 @@ SumHeroLevels:
     sta.b $45
     lda.b $38
     cmp.b $44
-    bcc ApplyHeroSpecialtyAt3E
+    bcc AdvancePreviewLevel
     sta.b $44
-ApplyHeroSpecialtyAt3E:
+AdvancePreviewLevel:
     dec.b $40
     bne SumHeroLevels
     lda.b $44
@@ -809,13 +818,13 @@ SetHeroStartingMagic:
 CheckHeroSchool:
     lda.l HeroSchools,x
     cmp.w wSecondTrait
-    bne SetHeroStartingMagicAt45
+    bne AdvanceSchoolRule
     lda.l HeroSchools+1,x
     cmp.w wHeroSchoolTest
-    bne SetHeroStartingMagicAt45
+    bne AdvanceSchoolRule
     lda.l HeroSchools+2,x
     and.w wMemberFlags
-    beq SetHeroStartingMagicAt45
+    beq AdvanceSchoolRule
     lda.l HeroSchools+3,x
     phx
     rep #$20
@@ -826,7 +835,7 @@ CheckHeroSchool:
     ldx.w #$0505
     stx.w wMemberJP
     plx
-SetHeroStartingMagicAt45:
+AdvanceSchoolRule:
     inx
     inx
     inx
@@ -956,7 +965,7 @@ ConfirmHeroSetup:
     sta.b menuTextLine
     jsr.w PollHeroConfirmation
     cmp.b #$02
-    bne ConfirmHeroSetupAt70
+    bne CheckHeroDecision
     lda.b #$05
     sta.b menuTextColumn
     jsr.w RequestMenuSound
@@ -970,11 +979,11 @@ ConfirmHeroSetup:
     sta.b $8E
     jsr.w WaitMenuVBlank
     brl RefreshHeroWeapon
-ConfirmHeroSetupAt70:
+CheckHeroDecision:
     cmp.b #$01
     bne ConfirmHeroSetup
     lda.b heroConfirmation
-    beq ConfirmHeroSetupAt8D
+    beq AcceptHeroSetup
     lda.b #$05
     sta.b menuTextColumn
     jsr.w RequestMenuSound
@@ -984,7 +993,7 @@ ConfirmHeroSetupAt70:
     jsr.w WaitMenuVBlank
     stz.b heroResume
     brl RefreshHeroGrid
-ConfirmHeroSetupAt8D:
+AcceptHeroSetup:
     lda.b #$06
     sta.b menuTextColumn
     jsr.w RequestMenuSound
@@ -1044,14 +1053,14 @@ HighlightHeroWeapon:
     lda.b #$04
     sta.b menuTextWidth
     lda.b $40
-    bne HighlightHeroWeaponAt3D
+    bne EmphasizeSpecialty
     ldy.w #$0000
     sty.b menuTileCursor
     jsr.w QueueMenuText
-    bra HighlightHeroWeaponAt40
-HighlightHeroWeaponAt3D:
+    bra FinishSpecialtyHighlight
+EmphasizeSpecialty:
     jsr.w QueueMenuHighlight
-HighlightHeroWeaponAt40:
+FinishSpecialtyHighlight:
     plp
     rts
 HighlightHeroWeaponEnd:
@@ -1092,14 +1101,14 @@ HighlightHeroStar:
     lda.b #$02
     sta.b menuTextWidth
     lda.b $40
-    bne HighlightHeroStarAt43
+    bne EmphasizeStar
     ldy.w #$0000
     sty.b menuTileCursor
     jsr.w QueueMenuText
-    bra HighlightHeroStarAt46
-HighlightHeroStarAt43:
+    bra FinishStarHighlight
+EmphasizeStar:
     jsr.w QueueMenuHighlight
-HighlightHeroStarAt46:
+FinishStarHighlight:
     plp
     rts
 HighlightHeroStarEnd:
@@ -1132,16 +1141,16 @@ PollHeroConfirmation:
     sbc.b #$FC
     sta.w $2001
     lda.b heroConfirmation
-    bne PollHeroConfirmationAt2A
+    bne PointAtRightOption
     jsr.w QueueMenuHighlight
-    bra PollHeroConfirmationAt36
-PollHeroConfirmationAt2A:
+    bra DrawRightOption
+PointAtRightOption:
     lda.w $2000
     clc
     adc.b #$20
     sta.w $2000
     jsr.w QueueMenuText
-PollHeroConfirmationAt36:
+DrawRightOption:
     lda.b menuTextColumn
     clc
     adc.b #$04
@@ -1149,20 +1158,20 @@ PollHeroConfirmationAt36:
     lda.b #$03
     sta.b menuTextWidth
     lda.b heroConfirmation
-    beq PollHeroConfirmationAt4A
+    beq DimRightOption
     jsr.w QueueMenuHighlight
-    bra PollHeroConfirmationAt4D
-PollHeroConfirmationAt4A:
+    bra PollDecisionDirection
+DimRightOption:
     jsr.w QueueMenuText
-PollHeroConfirmationAt4D:
+PollDecisionDirection:
     jsr.w ReadMenuHorizontal
     lda.b menuTextColumn
-    beq PollHeroConfirmationAt5B
+    beq ReadDecisionButtons
     lda.b heroConfirmation
     inc a
     and.b #$01
     sta.b heroConfirmation
-PollHeroConfirmationAt5B:
+ReadDecisionButtons:
     jsr.w ReadMenuButtons
     lda.b menuTextColumn
     plp

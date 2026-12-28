@@ -1,3 +1,20 @@
+; Counts held by the scheduler are byte offsets. Reaction slots occupy
+; the first ten entries, leaving at most fifty appended tracks.
+.DEFINE TrackStride $001F
+.DEFINE ReactionBytes $0136
+.DEFINE TrackCapacityBytes $0744
+.DEFINE TrackActive $80
+.DEFINE TrackUsesEA $10
+.DEFINE CommandPartyOnly $01
+.DEFINE CommandEnemyOnly $02
+.DEFINE CommandWaitForTransfer $40
+.DEFINE CommandYield $80
+.DEFINE PacketAction $02
+.DEFINE PacketMagic $03
+.DEFINE PacketFive $05
+.DEFINE TrackBankE9 $E90000
+.DEFINE TrackBankEA $EA0000
+
 ; Choose one of three E6 directories by packet type. For each five-byte E9
 ; entry use byte 4 to select an actor and equipment. Skip actor FF.
 .BANK 1 SLOT 0
@@ -13,38 +30,38 @@ QueueActionTracks:
     tax
     sep #$20
     lda.w wBattleMessage
-    cmp.b #$02
-    beq QueueActionTracksAt22
-    cmp.b #$03
-    beq QueueActionTracksAt2D
-    cmp.b #$05
-    beq QueueActionTracksAt38
+    cmp.b #PacketAction
+    beq FindActionTracks
+    cmp.b #PacketMagic
+    beq FindMagicTracks
+    cmp.b #PacketFive
+    beq FindPacketFiveTracks
     rts
-QueueActionTracksAt22:
+FindActionTracks:
     rep #$20
-    lda.l $E6C635,x
+    lda.l romActionTracks,x
     tax
     sep #$20
-    bra QueueActionTracksAt41
-QueueActionTracksAt2D:
+    bra ReadActionTrackCount
+FindMagicTracks:
     rep #$20
-    lda.l $E6C835,x
+    lda.l romMagicTracks,x
     tax
     sep #$20
-    bra QueueActionTracksAt41
-QueueActionTracksAt38:
+    bra ReadActionTrackCount
+FindPacketFiveTracks:
     rep #$20
-    lda.l $E6CA35,x
+    lda.l romPacketFive,x
     tax
     sep #$20
-QueueActionTracksAt41:
-    lda.l $E90000,x
+ReadActionTrackCount:
+    lda.l TrackBankE9,x
     sta.w $0D7B
     ldy.w wC1TrackBytes
     inx
-QueueActionTracksLoop4C:
+BindActionParticipant:
     phx
-    lda.l $E90004,x
+    lda.l TrackBankE9+$4,x
     rep #$20
     and.w #$00FF
     tax
@@ -54,7 +71,7 @@ QueueActionTracksLoop4C:
     lda.w wBattlePacketActor,x
     plx
     cmp.b #$FF
-    beq QueueActionTracksAtC2
+    beq AdvanceActionDescriptor
     sta.w wC1TrackActor,y
     lda.w wC1ResultTarget
     sta.w wC1TrackTarget,y
@@ -62,9 +79,9 @@ QueueActionTracksLoop4C:
     jsr.w SelectWeaponAnimation
     sta.w wC1TrackWeapon,y
     rep #$20
-    lda.l $E90000,x
+    lda.l TrackBankE9,x
     sta.w wC1TrackPc,y
-    lda.l $E90002,x
+    lda.l TrackBankE9+$2,x
     sta.w wC1TrackControl,y
     lda.w #$0000
     sta.w wC1TrackX,y
@@ -75,7 +92,7 @@ QueueActionTracksLoop4C:
     sep #$20
     lda.w wC1Results
     cmp.b #$00
-    beq QueueActionTracksAtB8
+    beq CommitActionTrack
     phx
     lda.w wC1ResultTarget
     sta.w $0D65
@@ -84,21 +101,21 @@ QueueActionTracksLoop4C:
     lda.w $0D66
     sta.w wC1TrackFlip,y
     plx
-QueueActionTracksAtB8:
+CommitActionTrack:
     rep #$20
     tya
     clc
-    adc.w #$001F
+    adc.w #TrackStride
     tay
     sep #$20
-QueueActionTracksAtC2:
+AdvanceActionDescriptor:
     inx
     inx
     inx
     inx
     inx
     dec.w $0D7B
-    bne QueueActionTracksLoop4C
+    bne BindActionParticipant
     sty.w wC1TrackBytes
     rts
 QueueActionTracksEnd:
@@ -116,16 +133,16 @@ QueueCombinationTracks:
     and.w #$00FF
     asl a
     tax
-    lda.l $E6CA5D,x
+    lda.l romCombinedTracks,x
     tax
     sep #$20
-    lda.l $EA0000,x
+    lda.l TrackBankEA,x
     sta.w $0D7B
     ldy.w wC1TrackBytes
     inx
-QueueCombinationTracksLoop22:
+BindCombinationParticipant:
     phx
-    lda.l $EA0004,x
+    lda.l TrackBankEA+$4,x
     rep #$20
     and.w #$00FF
     tax
@@ -135,7 +152,7 @@ QueueCombinationTracksLoop22:
     lda.w wBattlePacketActor,x
     plx
     cmp.b #$FF
-    beq QueueCombinationTracksAt98
+    beq AdvanceCombinationDescriptor
     sta.w wC1TrackActor,y
     lda.w wC1ResultTarget
     sta.w wC1TrackTarget,y
@@ -143,9 +160,9 @@ QueueCombinationTracksLoop22:
     jsr.w SelectWeaponAnimation
     sta.w wC1TrackWeapon,y
     rep #$20
-    lda.l $EA0000,x
+    lda.l TrackBankEA,x
     sta.w wC1TrackPc,y
-    lda.l $EA0002,x
+    lda.l TrackBankEA+$2,x
     sta.w wC1TrackControl,y
     lda.w #$0000
     sta.w wC1TrackX,y
@@ -156,7 +173,7 @@ QueueCombinationTracksLoop22:
     sep #$20
     lda.w wC1Results
     cmp.b #$00
-    beq QueueCombinationTracksAt8E
+    beq CommitCombinationTrack
     phx
     lda.w wC1ResultTarget
     sta.w $0D65
@@ -165,21 +182,21 @@ QueueCombinationTracksLoop22:
     lda.w $0D66
     sta.w wC1TrackFlip,y
     plx
-QueueCombinationTracksAt8E:
+CommitCombinationTrack:
     rep #$20
     tya
     clc
-    adc.w #$001F
+    adc.w #TrackStride
     tay
     sep #$20
-QueueCombinationTracksAt98:
+AdvanceCombinationDescriptor:
     inx
     inx
     inx
     inx
     inx
     dec.w $0D7B
-    bne QueueCombinationTracksLoop22
+    bne BindCombinationParticipant
     sty.w wC1TrackBytes
     rts
 QueueCombinationTracksEnd:
@@ -195,28 +212,28 @@ ReserveReactionTracks:
     lda.l $E6CAD9
     tax
     ldy.w #$0000
-ReserveReactionTracksLoop0A:
-    lda.l $EA0001,x
+SeedReactionSlot:
+    lda.l TrackBankEA+$1,x
     sta.w wC1TrackPc,y
-    lda.l $EA0003,x
+    lda.l TrackBankEA+$3,x
     sta.w wC1TrackControl,y
     tya
     clc
-    adc.w #$001F
+    adc.w #TrackStride
     tay
-    cpy.w #$0136
-    bne ReserveReactionTracksLoop0A
-    lda.w #$0136
+    cpy.w #ReactionBytes
+    bne SeedReactionSlot
+    lda.w #ReactionBytes
     sta.w wC1TrackBytes
     sep #$20
     lda.w wC1Results
     cmp.b #$00
-    bne ReserveReactionTracksAt33
+    bne OverlayReactionResults
     rts
-ReserveReactionTracksAt33:
+OverlayReactionResults:
     sta.w $0D6F
     ldy.w #$0000
-ReserveReactionTracksLoop39:
+ApplyNextReaction:
     jsr.w SelectReactionTrack
     rep #$20
     tya
@@ -225,9 +242,9 @@ ReserveReactionTracksLoop39:
     tay
     sep #$20
     dec.w $0D6F
-    bne ReserveReactionTracksLoop39
+    bne ApplyNextReaction
     rep #$20
-    lda.w #$0136
+    lda.w #ReactionBytes
     sta.w wC1TrackBytes
     sep #$20
     rts
@@ -241,24 +258,24 @@ ReserveReactionTracksEnd:
 SelectReactionTrack:
     lda.w wC1ResultTarget,y
     bit.b #$80
-    bne SelectReactionTrackAt6F
+    bne ChooseEnemyReaction
     jsr.w LocatePartyImage
     ldx.w $0D64
     lda.w wC1ResultSpecial,y
     bit.b #$80
-    beq SelectReactionTrackAt15
+    beq CheckReactionLowMask
     rts
-SelectReactionTrackAt15:
+CheckReactionLowMask:
     lda.w wC1ResultStatus,y
     bit.b #$21
-    beq SelectReactionTrackAt1D
+    beq CheckReactionHighMask
     rts
-SelectReactionTrackAt1D:
+CheckReactionHighMask:
     lda.w wC1ResultStatusHi,y
     bit.b #$03
-    beq SelectReactionTrackAt25
+    beq ChoosePartyReaction
     rts
-SelectReactionTrackAt25:
+ChoosePartyReaction:
     lda.w $1140,x
     ldx.w #$0000
     bit.b #$40
@@ -290,7 +307,7 @@ SelectReactionTrackAt25:
     bne PlaceReactionTrack
     ldx.w #$000E
     bra PlaceReactionTrack
-SelectReactionTrackAt6F:
+ChooseEnemyReaction:
     lda.w wC1ResultStatusHi,y
     ldx.w #$0006
     bit.b #$10
@@ -427,7 +444,7 @@ QueuePartyEntryAt08:
     ldx.w #$0002
 QueuePartyEntryAt29:
     rep #$20
-    lda.l $E6CA9D,x
+    lda.l romSceneTracks,x
     sta.w wC1Param1
     stz.w $0D64
     stz.w $0D66
@@ -470,7 +487,7 @@ QueueShortPartyEntryAt08:
     ldx.w #$0008
 QueueShortPartyEntryAt19:
     rep #$20
-    lda.l $E6CA9D,x
+    lda.l romSceneTracks,x
     sta.w wC1Param1
     stz.w $0D64
     stz.w $0D66
@@ -512,7 +529,7 @@ QueueShortPartyEntryLoop2D:
     ldx.w #$000A
 QueueShortPartyEntryAt6D:
     rep #$20
-    lda.l $E6CA9D,x
+    lda.l romSceneTracks,x
     sta.w wC1Param1
     sep #$20
     plx
@@ -560,9 +577,9 @@ QueueEnemyEntryLoop23:
     lda.w wBattleEnemyList,x
     asl a
     tax
-    lda.l $E6E580,x
+    lda.l romEnemyCompositionIndex,x
     tax
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     and.w #$003F
     asl a
     tax
@@ -616,9 +633,9 @@ QueueEnemyArrivalLoop17:
     lda.w wBattleEnemyList,x
     asl a
     tax
-    lda.l $E6E580,x
+    lda.l romEnemyCompositionIndex,x
     tax
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     and.w #$003F
     asl a
     tax
@@ -837,7 +854,7 @@ SchedulePartyMove:
     rep #$20
     lda.w wC1PartyPacketStatus,x
     sta.w wC1PartyStatus,y
-    lda.l $E6CA9D
+    lda.l romSceneTracks
     sta.w wC1Param1
     sep #$20
     lda.w $0D64
@@ -1240,14 +1257,14 @@ AppendE9Tracks:
     phy
     ldx.w wC1Param1
     ldy.w wC1TrackBytes
-    lda.l $E90000,x
+    lda.l TrackBankE9,x
     sta.w $0D7B
     inx
-AppendE9TracksLoop10:
+CopyE9TrackHeader:
     rep #$20
-    lda.l $E90000,x
+    lda.l TrackBankE9,x
     sta.w wC1TrackPc,y
-    lda.l $E90002,x
+    lda.l TrackBankE9+$2,x
     sta.w wC1TrackControl,y
     lda.w $0D68
     sta.w wC1TrackX,y
@@ -1269,11 +1286,11 @@ AppendE9TracksLoop10:
     rep #$20
     tya
     clc
-    adc.w #$001F
+    adc.w #TrackStride
     tay
     sep #$20
     dec.w $0D7B
-    bne AppendE9TracksLoop10
+    bne CopyE9TrackHeader
     sty.w wC1TrackBytes
     ply
     plx
@@ -1304,14 +1321,14 @@ AppendEaTracks:
     phy
     ldx.w wC1Param1
     ldy.w wC1TrackBytes
-    lda.l $EA0000,x
+    lda.l TrackBankEA,x
     sta.w $0D7B
     inx
-AppendEaTracksLoop10:
+CopyEaTrackHeader:
     rep #$20
-    lda.l $EA0000,x
+    lda.l TrackBankEA,x
     sta.w wC1TrackPc,y
-    lda.l $EA0002,x
+    lda.l TrackBankEA+$2,x
     sta.w wC1TrackControl,y
     lda.w $0D68
     sta.w wC1TrackX,y
@@ -1333,11 +1350,11 @@ AppendEaTracksLoop10:
     rep #$20
     tya
     clc
-    adc.w #$001F
+    adc.w #TrackStride
     tay
     sep #$20
     dec.w $0D7B
-    bne AppendEaTracksLoop10
+    bne CopyEaTrackHeader
     sty.w wC1TrackBytes
     ply
     plx
@@ -1389,11 +1406,11 @@ PackTrackResultEnd:
 ClearBattleTracks:
     lda.b #$00
     ldx.w #$0000
-ClearBattleTracksLoop05:
+ClearTrackStorage:
     sta.w wC1TrackPc,x
     inx
-    cpx.w #$0744
-    bne ClearBattleTracksLoop05
+    cpx.w #TrackCapacityBytes
+    bne ClearTrackStorage
     rep #$20
     stz.w wC1TrackBytes
     sep #$20
@@ -1410,15 +1427,15 @@ RunBattleTracks:
     jsr.w WaitPresentationFrame
     ldy.w wC1TrackBytes
     cpy.w #$0000
-    bne RunBattleTracksAt0C
+    bne RunTrackFrame
     rts
-RunBattleTracksAt0C:
+RunTrackFrame:
     jsr.w StepBattleTracks
     jsr.w ShowEffectFrame
     jsr.w CountActiveTracks
     lda.w $0D64
     cmp.b #$00
-    bne RunBattleTracksAt0C
+    bne RunTrackFrame
     rep #$20
     stz.w wC1TrackBytes
     sep #$20
@@ -1426,6 +1443,9 @@ RunBattleTracksAt0C:
 RunBattleTracksEnd:
 .ENDS
 
+; Only call with at least one slot. A handler can override length, for
+; example to retry at the same PC. A side-filtered opcode still consumes
+; its descriptor length. Bit 7 has different meanings in the two records.
 ; Advance by the post-handler length. Descriptor bit 7 ends this slot's
 ; turn for the frame. Otherwise immediately recheck its active bit.
 .BANK 1 SLOT 0
@@ -1433,10 +1453,10 @@ RunBattleTracksEnd:
 .SECTION "StepBattleTracks" FORCE
 StepBattleTracks:
     ldy.w #$0000
-StepBattleTracksLoop03:
+CheckTrackActive:
     lda.w wC1TrackControl,y
-    bit.b #$80
-    beq StepBattleTracksAt25
+    bit.b #TrackActive
+    beq AccumulateTrackState
     jsr.w DispatchBattleCommand
     lda.w wC1CommandLength
     rep #$20
@@ -1446,20 +1466,20 @@ StepBattleTracksLoop03:
     sta.w wC1TrackPc,y
     sep #$20
     lda.w wC1CommandFlags
-    bit.b #$80
-    beq StepBattleTracksLoop03
-StepBattleTracksAt25:
+    bit.b #CommandYield
+    beq CheckTrackActive
+AccumulateTrackState:
     lda.w wC1TrackControl,y
     ora.w wC1EndedTracks
     sta.w wC1EndedTracks
     rep #$20
     tya
     clc
-    adc.w #$001F
+    adc.w #TrackStride
     tay
     sep #$20
     cpy.w wC1TrackBytes
-    bne StepBattleTracksLoop03
+    bne CheckTrackActive
     rts
 StepBattleTracksEnd:
 .ENDS
@@ -1473,23 +1493,23 @@ StepBattleTracksEnd:
 DispatchBattleCommand:
     ldx.w wC1TrackPc,y
     lda.w wC1TrackControl,y
-    bit.b #$10
-    beq DispatchBattleCommandAt20
+    bit.b #TrackUsesEA
+    beq FetchE9Command
     rep #$20
-    lda.l $EA0001,x
+    lda.l TrackBankEA+$1,x
     sta.w wC1Param1
-    lda.l $EA0003,x
+    lda.l TrackBankEA+$3,x
     sta.w wC1Param3
-    lda.l $EA0000,x
-    bra DispatchBattleCommandAt34
-DispatchBattleCommandAt20:
+    lda.l TrackBankEA,x
+    bra LookupPresentationCommand
+FetchE9Command:
     rep #$20
-    lda.l $E90001,x
+    lda.l TrackBankE9+$1,x
     sta.w wC1Param1
-    lda.l $E90003,x
+    lda.l TrackBankE9+$3,x
     sta.w wC1Param3
-    lda.l $E90000,x
-DispatchBattleCommandAt34:
+    lda.l TrackBankE9,x
+LookupPresentationCommand:
     and.w #$00FF
     asl a
     asl a
@@ -1499,31 +1519,31 @@ DispatchBattleCommandAt34:
     lda.l PresentationCommands+$2,x
     sta.w wC1CommandFlags
     sep #$20
-    bit.b #$01
-    beq DispatchBattleCommandAt56
+    bit.b #CommandPartyOnly
+    beq CheckEnemyOnlyCommand
     lda.w wC1TrackActor,y
     bit.b #$80
-    beq DispatchBattleCommandAt56
+    beq CheckEnemyOnlyCommand
     rts
-DispatchBattleCommandAt56:
+CheckEnemyOnlyCommand:
     lda.w wC1CommandFlags
-    bit.b #$02
-    beq DispatchBattleCommandAt65
+    bit.b #CommandEnemyOnly
+    beq CheckCommandTransfer
     lda.w wC1TrackActor,y
     bit.b #$80
-    bne DispatchBattleCommandAt65
+    bne CheckCommandTransfer
     rts
-DispatchBattleCommandAt65:
+CheckCommandTransfer:
     lda.w wC1CommandFlags
-    bit.b #$40
-    beq DispatchBattleCommandAt78
+    bit.b #CommandWaitForTransfer
+    beq EnterPresentationHandler
     lda.w wC1Transfer
     and.b #$80
-    beq DispatchBattleCommandAt78
+    beq EnterPresentationHandler
     phy
     jsr.w WaitPresentationFrame
     ply
-DispatchBattleCommandAt78:
+EnterPresentationHandler:
     jmp (wC1Handler)
 DispatchBattleCommandEnd:
 .ENDS
@@ -1535,20 +1555,20 @@ DispatchBattleCommandEnd:
 CountActiveTracks:
     stz.w $0D64
     ldy.w #$0000
-CountActiveTracksLoop06:
+AccumulateActiveBit:
     lda.w wC1TrackControl,y
-    and.b #$80
+    and.b #TrackActive
     asl a
     adc.w $0D64
     sta.w $0D64
     rep #$20
     tya
     clc
-    adc.w #$001F
+    adc.w #TrackStride
     tay
     sep #$20
     cpy.w wC1TrackBytes
-    bne CountActiveTracksLoop06
+    bne AccumulateActiveBit
     rts
 CountActiveTracksEnd:
 .ENDS

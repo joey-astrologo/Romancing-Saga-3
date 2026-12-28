@@ -134,7 +134,7 @@ ReadArmorLock:
     tax
     sep #$20
     stz.b $46
-    lda.l $FE0185,x
+    lda.l romArmor+$5,x
     plx
     and.b #$80
     beq TestGearLock
@@ -958,7 +958,7 @@ CheckArmorSwap:
     adc.b $39
     tax
     sep #$20
-    lda.l $FE0185,x
+    lda.l romArmor+$5,x
     and.b #$7F
     sta.b $39
     lda.b gearArmorClass
@@ -988,7 +988,7 @@ CheckFirstArmorDestination:
     adc.b menuScratch
     tax
     sep #$20
-    lda.l $FE0185,x
+    lda.l romArmor+$5,x
     and.b #$7F
     sta.b menuScratch
     lda.w wGearArmorClass

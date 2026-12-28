@@ -6,10 +6,10 @@
 .SECTION "StartCaptionArc" FORCE
 StartCaptionArc:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
     pha
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w wCaptionActorRadius,y
     lda.b #$00
     sta.w $823F,y
@@ -211,13 +211,13 @@ AlignCaptionLayer:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     pha
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.b armyTemp
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b armyCounter
     plx
     lda.w #$0000
@@ -249,13 +249,13 @@ AlignReverseLayer:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     rep #$20
     asl a
     pha
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.b armyTemp
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b armyCounter
     plx
     lda.w #$0000
@@ -347,19 +347,19 @@ BuildCaptionLines:
     ldx.b captionCursor
     lda.b #$00
     xba
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b armyTemp
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.b armyCounter
     stz.b $2F
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.b $30
-    lda.l $FA0008,x
+    lda.l CaptionBank+8,x
     sta.b $32
     rep #$20
-    lda.l $FA0004,x
+    lda.l CaptionBank+4,x
     sta.b $34
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     sta.b $36
     sep #$20
     ldy.w #$0000
@@ -383,7 +383,7 @@ BuildCaptionLine:
     sta.w $335F,y
     lda.b $32
     sta.b armyMultiplier
-    lda.l $FA0000,x
+    lda.l CaptionBank,x
     sta.b $71
     sta.w $30BE,y
     stz.b $70
@@ -392,7 +392,7 @@ BuildCaptionLine:
     lda.b $74
     sta.w wCaptionRates,y
     sep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b $71
     sta.w $30BF,y
     stz.b $70
@@ -446,17 +446,17 @@ BuildCaptionLinesLoopBD:
 BuildCaptionLinesAtD1:
     ldx.b armyCounter
     lda.b #$42
-    sta.l $004300,x
+    sta.l DMAP0,x
     lda.b $30
-    sta.l $004301,x
+    sta.l BBAD0,x
     lda.b #$7F
-    sta.l $004304,x
-    sta.l $004307,x
+    sta.l A1B0,x
+    sta.l DASB0,x
     rep #$20
     lda.w #$0E78
     clc
     adc.b $34
-    sta.l $004302,x
+    sta.l A1TL0,x
     ldx.b $34
     lda.w #$0ECD
     clc
@@ -485,9 +485,9 @@ TickCaptionLines:
     ldx.b captionCursor
     stz.b captionSource
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     tax
     lda.l $7F0000,x
     sta.b armyTemp
@@ -533,9 +533,9 @@ TickAlternateLines:
     ldx.b captionCursor
     stz.b captionSource
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     tax
     lda.l $7F0000,x
     sta.b armyTemp
@@ -623,7 +623,7 @@ RestoreCaptionCenterYEnd:
 .SECTION "SetCaptionViewFlags" FORCE
 SetCaptionViewFlags:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tsb.b $A8
     rts
 SetCaptionViewFlagsEnd:
@@ -635,7 +635,7 @@ SetCaptionViewFlagsEnd:
 .SECTION "ClearCaptionViewFlags" FORCE
 ClearCaptionViewFlags:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     trb.b $A8
     rts
 ClearCaptionViewFlagsEnd:
@@ -680,9 +680,9 @@ CenterOnArmyPointEnd:
 SetCaptionTransform:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     pha
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     pla
     sta.w $002A,x
@@ -698,9 +698,9 @@ SetCaptionTransformEnd:
 AddCaptionTransform:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     pha
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     pla
     clc
@@ -940,7 +940,7 @@ SetCaptionXFlip:
     ldx.b captionCursor
     lda.w $8231,y
     and.b #$BF
-    ora.l $FA0001,x
+    ora.l CaptionBank+1,x
     sta.w $8231,y
     rts
 SetCaptionXFlipEnd:
@@ -954,7 +954,7 @@ CloneCaptionPosition:
     sty.b armyTemp
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.b armyTemp
     tax
@@ -978,7 +978,7 @@ CloneCaptionPositionEnd:
 BeginCaptionGraphics:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionNextGraphic
     sep #$20
     rts
@@ -1015,7 +1015,7 @@ BranchAlternateCaption:
     stz.b armyParam
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor

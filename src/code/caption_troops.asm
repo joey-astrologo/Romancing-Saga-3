@@ -159,7 +159,7 @@ HalveEnemyTroopValueEnd:
 .SECTION "SetPartyTroopFlags" FORCE
 SetPartyTroopFlags:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     ldx.w wCaptionTroop,y
     ora.w $6F32,x
     sta.w $6F32,x
@@ -173,7 +173,7 @@ SetPartyTroopFlagsEnd:
 .SECTION "SetEnemyTroopFlags" FORCE
 SetEnemyTroopFlags:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     ldx.w wCaptionTroop,y
     ora.w $75C2,x
     sta.w $75C2,x
@@ -187,7 +187,7 @@ SetEnemyTroopFlagsEnd:
 .SECTION "MaskPartyTroopFlags" FORCE
 MaskPartyTroopFlags:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     ldx.w wCaptionTroop,y
     and.w $6F32,x
     sta.w $6F32,x
@@ -201,7 +201,7 @@ MaskPartyTroopFlagsEnd:
 .SECTION "MaskEnemyTroopFlags" FORCE
 MaskEnemyTroopFlags:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     ldx.w wCaptionTroop,y
     and.w $75C2,x
     sta.w $75C2,x
@@ -215,7 +215,7 @@ MaskEnemyTroopFlagsEnd:
 .SECTION "SendCaptionEffect" FORCE
 SendCaptionEffect:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     jsr.w PlaySecondaryCaption
     rts
 SendCaptionEffectEnd:
@@ -227,7 +227,7 @@ SendCaptionEffectEnd:
 .SECTION "SendArmyEffect" FORCE
 SendArmyEffect:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     jsr.w RequestArmySet
     rts
 SendArmyEffectEnd:
@@ -241,7 +241,7 @@ CloneCaptionCenter:
     sty.b armyTemp
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     clc
     adc.b armyTemp
     tax
@@ -265,9 +265,9 @@ CloneCaptionCenterEnd:
 AssignCaptionCenter:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionCenterX,y
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.w wCaptionCenterY,y
     sep #$20
     rts
@@ -323,7 +323,7 @@ BranchCaptionCondition:
     stz.b armyParam
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor
@@ -340,25 +340,25 @@ BranchCaptionConditionEnd:
 .SECTION "TryCaptionSound" FORCE
 TryCaptionSound:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w wCaptionSound
-    sta.l $001C01
+    sta.l cpuMailboxArg
     lda.l APUIO2
     bit.b #$C0
     bne TryCaptionSoundAt3D
     jsr.w WaitArmyMailbox
     lda.b #$18
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b #$FF
     sta.b $63
     jsr.w RollArmyScale
     lda.b $63
-    sta.l $001C02
+    sta.l cpuMailboxParam
     lda.b #$80
     bit.b $AD
     beq TryCaptionSoundAt39
     lda.b #$00
-    sta.l $001C00
+    sta.l cpuMailbox
     bra TryCaptionSoundAt3D
 TryCaptionSoundAt39:
     jsl.l ProcessSoundCommand
@@ -417,7 +417,7 @@ ApplySecondCaptionOverlayEnd:
 ScrollCaptionOrbit:
     stz.b $80
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.b $90
     stz.b $91
     rep #$20
@@ -590,7 +590,7 @@ CallCaptionAlternate:
     adc.b captionCursor
     sta.w wCaptionRepeat,y
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sec
     sbc.b armyTemp
     sta.b captionCursor

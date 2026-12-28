@@ -149,3 +149,26 @@
 .DEFINE A1B7  $4374
 .DEFINE DASL7 $4375
 .DEFINE RDMPYL $4216
+
+; Bank-zero results and WRAM port address bytes. RDDIVL can be read
+; as a word. RDMPYH alone selects the high product or remainder byte.
+.DEFINE MPYL   $2134
+.DEFINE WMADDL $2181
+.DEFINE WMADDH $2183
+.DEFINE RDDIVL $4214
+.DEFINE RDMPYH $4217
+
+; Channels 1 and 4 also support indirect HDMA. DASB supplies the bank
+; of the indirect data, separate from the table bank in A1B.
+.DEFINE DMAP1 $4310
+.DEFINE BBAD1 $4311
+.DEFINE A1TL1 $4312
+.DEFINE A1B1  $4314
+.DEFINE DASL1 $4315
+.DEFINE DASB1 $4317
+.DEFINE DMAP4 $4340
+.DEFINE BBAD4 $4341
+.DEFINE A1TL4 $4342
+.DEFINE A1B4  $4344
+.DEFINE DASB4 $4347
+.DEFINE DASB7 $4377

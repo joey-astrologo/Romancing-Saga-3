@@ -84,7 +84,7 @@ DivideNonzeroByte:
     nop
     nop
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.b battleDivisor
     lda.l RDMPYL
     sta.b battleQuotient

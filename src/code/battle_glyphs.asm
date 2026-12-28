@@ -336,7 +336,7 @@ ChooseBattleOutlineEnd:
 .SECTION "ExpandBattleOutline" FORCE
 ExpandBattleOutline:
     ldx.b feGlyphOffset
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     sta.w wFeInk
     sta.w wFeInkSpill
     pha
@@ -346,11 +346,11 @@ ExpandBattleOutline:
     asl a
     ora.w wFeOutline
     sta.w wFeOutline
-    lda.l $EC0001,x
+    lda.l romJapaneseFont+$1,x
     ora.w wFeOutline
     sta.w wFeOutline
     sta.w wFeOutlineSpill
-    lda.l $EC0001,x
+    lda.l romJapaneseFont+$1,x
     sta.w $0A79
     sta.w $0A7A
     pha
@@ -361,11 +361,11 @@ ExpandBattleOutline:
     ora.w $0A89
     ora.w wFeInk
     sta.w $0A89
-    lda.l $EC0002,x
+    lda.l romJapaneseFont+$2,x
     ora.w $0A89
     sta.w $0A89
     sta.w $0A8A
-    lda.l $EC0002,x
+    lda.l romJapaneseFont+$2,x
     sta.w $0A7B
     sta.w $0A7C
     pha
@@ -376,11 +376,11 @@ ExpandBattleOutline:
     ora.w $0A8B
     ora.w $0A79
     sta.w $0A8B
-    lda.l $EC0003,x
+    lda.l romJapaneseFont+$3,x
     ora.w $0A8B
     sta.w $0A8B
     sta.w $0A8C
-    lda.l $EC0003,x
+    lda.l romJapaneseFont+$3,x
     sta.w $0A7D
     sta.w $0A7E
     pha
@@ -391,11 +391,11 @@ ExpandBattleOutline:
     ora.w $0A8D
     ora.w $0A7B
     sta.w $0A8D
-    lda.l $EC0004,x
+    lda.l romJapaneseFont+$4,x
     ora.w $0A8D
     sta.w $0A8D
     sta.w $0A8E
-    lda.l $EC0004,x
+    lda.l romJapaneseFont+$4,x
     sta.w $0A7F
     sta.w $0A80
     pha
@@ -406,11 +406,11 @@ ExpandBattleOutline:
     ora.w $0A8F
     ora.w $0A7D
     sta.w $0A8F
-    lda.l $EC0005,x
+    lda.l romJapaneseFont+$5,x
     ora.w $0A8F
     sta.w $0A8F
     sta.w $0A90
-    lda.l $EC0005,x
+    lda.l romJapaneseFont+$5,x
     sta.w $0A81
     sta.w $0A82
     pha
@@ -421,11 +421,11 @@ ExpandBattleOutline:
     ora.w $0A91
     ora.w $0A7F
     sta.w $0A91
-    lda.l $EC0006,x
+    lda.l romJapaneseFont+$6,x
     ora.w $0A91
     sta.w $0A91
     sta.w $0A92
-    lda.l $EC0006,x
+    lda.l romJapaneseFont+$6,x
     sta.w $0A83
     sta.w $0A84
     pha
@@ -436,11 +436,11 @@ ExpandBattleOutline:
     ora.w $0A93
     ora.w $0A81
     sta.w $0A93
-    lda.l $EC0007,x
+    lda.l romJapaneseFont+$7,x
     ora.w $0A93
     sta.w $0A93
     sta.w $0A94
-    lda.l $EC0007,x
+    lda.l romJapaneseFont+$7,x
     sta.w $0A85
     sta.w $0A86
     pha
@@ -464,7 +464,7 @@ ExpandBattleOutline:
     adc.w #$0007
     tax
     sep #$20
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     pha
     lsr a
     ora.w wFeOutline
@@ -484,7 +484,7 @@ ExpandBattleOutlineAt15C:
     adc.w #$0080
     tax
     sep #$20
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     pha
     lsr a
     ora.w $0A95
@@ -515,7 +515,7 @@ AddRightGlyphSeam:
     adc.w #$0008
     tax
     sep #$20
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     lsr a
     lsr a
     lsr a
@@ -526,7 +526,7 @@ AddRightGlyphSeam:
     ora.w wFeOutline
     sta.w wFeOutline
     sta.w wFeOutlineSpill
-    lda.l $EC0001,x
+    lda.l romJapaneseFont+$1,x
     lsr a
     lsr a
     lsr a
@@ -537,7 +537,7 @@ AddRightGlyphSeam:
     ora.w $0A89
     sta.w $0A89
     sta.w $0A8A
-    lda.l $EC0002,x
+    lda.l romJapaneseFont+$2,x
     lsr a
     lsr a
     lsr a
@@ -548,7 +548,7 @@ AddRightGlyphSeam:
     ora.w $0A8B
     sta.w $0A8B
     sta.w $0A8C
-    lda.l $EC0003,x
+    lda.l romJapaneseFont+$3,x
     lsr a
     lsr a
     lsr a
@@ -559,7 +559,7 @@ AddRightGlyphSeam:
     ora.w $0A8D
     sta.w $0A8D
     sta.w $0A8E
-    lda.l $EC0004,x
+    lda.l romJapaneseFont+$4,x
     lsr a
     lsr a
     lsr a
@@ -570,7 +570,7 @@ AddRightGlyphSeam:
     ora.w $0A8F
     sta.w $0A8F
     sta.w $0A90
-    lda.l $EC0005,x
+    lda.l romJapaneseFont+$5,x
     lsr a
     lsr a
     lsr a
@@ -581,7 +581,7 @@ AddRightGlyphSeam:
     ora.w $0A91
     sta.w $0A91
     sta.w $0A92
-    lda.l $EC0006,x
+    lda.l romJapaneseFont+$6,x
     lsr a
     lsr a
     lsr a
@@ -592,7 +592,7 @@ AddRightGlyphSeam:
     ora.w $0A93
     sta.w $0A93
     sta.w $0A94
-    lda.l $EC0007,x
+    lda.l romJapaneseFont+$7,x
     lsr a
     lsr a
     lsr a
@@ -620,7 +620,7 @@ AddLeftGlyphSeam:
     sbc.w #$0008
     tax
     sep #$20
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     asl a
     asl a
     asl a
@@ -631,7 +631,7 @@ AddLeftGlyphSeam:
     ora.w wFeOutline
     sta.w wFeOutline
     sta.w wFeOutlineSpill
-    lda.l $EC0001,x
+    lda.l romJapaneseFont+$1,x
     asl a
     asl a
     asl a
@@ -642,7 +642,7 @@ AddLeftGlyphSeam:
     ora.w $0A89
     sta.w $0A89
     sta.w $0A8A
-    lda.l $EC0002,x
+    lda.l romJapaneseFont+$2,x
     asl a
     asl a
     asl a
@@ -653,7 +653,7 @@ AddLeftGlyphSeam:
     ora.w $0A8B
     sta.w $0A8B
     sta.w $0A8C
-    lda.l $EC0003,x
+    lda.l romJapaneseFont+$3,x
     asl a
     asl a
     asl a
@@ -664,7 +664,7 @@ AddLeftGlyphSeam:
     ora.w $0A8D
     sta.w $0A8D
     sta.w $0A8E
-    lda.l $EC0004,x
+    lda.l romJapaneseFont+$4,x
     asl a
     asl a
     asl a
@@ -675,7 +675,7 @@ AddLeftGlyphSeam:
     ora.w $0A8F
     sta.w $0A8F
     sta.w $0A90
-    lda.l $EC0005,x
+    lda.l romJapaneseFont+$5,x
     asl a
     asl a
     asl a
@@ -686,7 +686,7 @@ AddLeftGlyphSeam:
     ora.w $0A91
     sta.w $0A91
     sta.w $0A92
-    lda.l $EC0006,x
+    lda.l romJapaneseFont+$6,x
     asl a
     asl a
     asl a
@@ -697,7 +697,7 @@ AddLeftGlyphSeam:
     ora.w $0A93
     sta.w $0A93
     sta.w $0A94
-    lda.l $EC0007,x
+    lda.l romJapaneseFont+$7,x
     asl a
     asl a
     asl a
@@ -728,28 +728,28 @@ ApplyBattleOutlineEnd:
 .SECTION "PreparePlainGlyph" FORCE
 PreparePlainGlyph:
     ldx.b feGlyphOffset
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     sta.w wFeInk
     sta.w wFeInkSpill
-    lda.l $EC0001,x
+    lda.l romJapaneseFont+$1,x
     sta.w $0A79
     sta.w $0A7A
-    lda.l $EC0002,x
+    lda.l romJapaneseFont+$2,x
     sta.w $0A7B
     sta.w $0A7C
-    lda.l $EC0003,x
+    lda.l romJapaneseFont+$3,x
     sta.w $0A7D
     sta.w $0A7E
-    lda.l $EC0004,x
+    lda.l romJapaneseFont+$4,x
     sta.w $0A7F
     sta.w $0A80
-    lda.l $EC0005,x
+    lda.l romJapaneseFont+$5,x
     sta.w $0A81
     sta.w $0A82
-    lda.l $EC0006,x
+    lda.l romJapaneseFont+$6,x
     sta.w $0A83
     sta.w $0A84
-    lda.l $EC0007,x
+    lda.l romJapaneseFont+$7,x
     sta.w $0A85
     sta.w $0A86
     jsr.w MergePlainBattleInk

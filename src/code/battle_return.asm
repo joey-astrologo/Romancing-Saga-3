@@ -24,7 +24,7 @@ RestoreBattleMembersLoop0B:
     asl a
     asl a
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleTarget
     sep #$20
     jsl.l CopyBattleActor

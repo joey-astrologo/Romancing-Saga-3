@@ -112,11 +112,11 @@ BuildEnemyArmyGroups:
     tax
     lda.l $EFC792,x
     tax
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.w $7C7C
-    lda.l $EF9194,x
+    lda.l romSquads+$2,x
     sta.w $7C7E
-    lda.l $EF9196,x
+    lda.l romSquads+$4,x
     sta.w $7C80
     sep #$20
     lda.l $EF9198,x
@@ -135,7 +135,7 @@ BuildEnemyArmyGroupsLoop44:
     rep #$20
     stz.b $30
     stz.b $32
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.b $34
 BuildEnemyArmyGroupsLoop51:
     lsr.b $34
@@ -166,7 +166,7 @@ BuildEnemyArmyGroupsAt61:
     sty.w $7C52
     sty.w $7C54
     sty.w $7C56
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.w wArmyEnemySquadCount
     sta.b $2E
     inx
@@ -178,7 +178,7 @@ BuildEnemyArmyGroupsEnd:
 .ORG $7C12
 .SECTION "SetEnemySquadEndpoints" FORCE
 SetEnemySquadEndpoints:
-    lda.l $EF9192,x
+    lda.l romSquads,x
     and.b #$F0
     lsr a
     lsr a
@@ -188,13 +188,13 @@ SetEnemySquadEndpoints:
     asl a
     asl a
     sta.w wArmyEnemyStartX,y
-    lda.l $EF9192,x
+    lda.l romSquads,x
     and.b #$0F
     asl a
     asl a
     asl a
     sta.w wArmyEnemyStartY,y
-    lda.l $EF9193,x
+    lda.l romSquads+$1,x
     and.b #$F0
     lsr a
     lsr a
@@ -204,7 +204,7 @@ SetEnemySquadEndpoints:
     asl a
     asl a
     sta.w wArmyEnemyEndX,y
-    lda.l $EF9193,x
+    lda.l romSquads+$1,x
     and.b #$0F
     asl a
     asl a
@@ -242,7 +242,7 @@ DivideEnemySquads:
     stz.b $30
     stz.b $31
 DivideEnemySquadsLoop0A:
-    lda.l $EF9192,x
+    lda.l romSquads,x
     clc
     adc.b $30
     sta.b $30
@@ -269,7 +269,7 @@ DivideEnemySquadsLoop0A:
     sty.b $34
     plx
 DivideEnemySquadsLoop40:
-    lda.l $EF9192,x
+    lda.l romSquads,x
     sta.b armyFactor
     cmp.b $34
     bcc DivideEnemySquadsAt4E
@@ -360,7 +360,7 @@ AssignEnemySquadsLoop30:
 AssignEnemySquadsAt48:
     lda.b #$00
     xba
-    lda.l $EF9192,x
+    lda.l romSquads,x
     asl a
     tax
     jsr (ArmyEnemyRanks,x)

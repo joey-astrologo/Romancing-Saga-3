@@ -37,7 +37,7 @@ PreparePartnerAction:
     lda.w wBattlePacketEquipment,x
     and.b #$7F
     tax
-    lda.l $D7E5B2,x
+    lda.l romSpellOrders,x
     bra PreparePartnerActionAt51
 PreparePartnerActionAt1B:
     lda.b battleWeapon,x
@@ -66,7 +66,7 @@ PreparePartnerActionAt3D:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE379F,x
+    lda.l romWeaponActions,x
 PreparePartnerActionAt51:
     sta.b battleActionID
     ldx.b battleCommand

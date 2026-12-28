@@ -218,7 +218,7 @@ MixTradeFactors:
     tay
     sep #$20
 MixTradeFactorsLoop23:
-    lda.l $EF23A0,x
+    lda.l romTradeAreas,x
     sta.l WRMPYB
     inx
     iny
@@ -226,7 +226,7 @@ MixTradeFactorsLoop23:
     nop
     lda.l RDMPYL
     asl a
-    lda.l $004217
+    lda.l RDMPYH
     rol a
     adc.w wTradeClusterFactors,y
     sta.w wTradeClusterFactors,y
@@ -295,7 +295,7 @@ MixTradeRatingsEnd:
 .SECTION "BeginTradeGroupWeights" FORCE
 BeginTradeGroupWeights:
     rep #$31
-    lda.w #$FA97
+    lda.w #wTradeGroups
     sta.b tradeReadBits
     lda.w #$0000
 BeginTradeGroupWeightsLoop0A:
@@ -309,9 +309,9 @@ BeginTradeGroupWeightsLoop0A:
     pha
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b $8C
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     sta.b $8E
     tax
     sep #$20
@@ -470,7 +470,7 @@ RunTradeProductsLoop2D:
     asl a
     asl a
     tax
-    lda.l $EF0082,x
+    lda.l romFirms+$2,x
     and.w #$00FF
     sta.b productArea
     lda.w #$0000

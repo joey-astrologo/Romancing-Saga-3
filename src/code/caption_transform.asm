@@ -9,24 +9,24 @@ BeginCaptionOrbit:
     stx.b $2E
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0006,x
+    lda.l CaptionBank+6,x
     clc
     adc.b $2C
     sta.w wCaptionOriginX,y
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.w wCaptionAngle,y
-    lda.l $FA0008,x
+    lda.l CaptionBank+8,x
     clc
     adc.b $2E
     sta.w wCaptionOriginY,y
     sep #$20
-    lda.l $FA0005,x
+    lda.l CaptionBank+5,x
     sta.w wCaptionRadius,y
     lda.b #$00
     sta.w $BF5C,y
-    lda.l $FA000A,x
+    lda.l CaptionBank+10,x
     sta.w $BF65,y
     rts
 BeginCaptionOrbitEnd:
@@ -39,9 +39,9 @@ BeginCaptionOrbitEnd:
 MoveCaptionOrbit:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     clc
     adc.w wCaptionAngle,y
     cmp.w #$0200
@@ -56,15 +56,15 @@ MoveCaptionOrbitAt21:
     sbc.w #$0200
 MoveCaptionOrbitAt25:
     sta.w wCaptionAngle,y
-    lda.l $FA0005,x
+    lda.l CaptionBank+5,x
     clc
     adc.w wCaptionRadius,y
     sta.w wCaptionRadius,y
-    lda.l $FA0007,x
+    lda.l CaptionBank+7,x
     clc
     adc.w wCaptionOriginX,y
     sta.w wCaptionOriginX,y
-    lda.l $FA0009,x
+    lda.l CaptionBank+9,x
     clc
     adc.w wCaptionOriginY,y
     sta.w wCaptionOriginY,y
@@ -80,11 +80,11 @@ MoveCaptionOrbitEnd:
 ReverseCaptionOrbit:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tay
     lda.w #$0000
     sec
-    sbc.l $FA0003,x
+    sbc.l CaptionBank+3,x
     clc
     adc.w wCaptionAngle,y
     cmp.w #$0200
@@ -99,19 +99,19 @@ ReverseCaptionOrbitAt25:
     sbc.w #$0200
 ReverseCaptionOrbitAt29:
     sta.w wCaptionAngle,y
-    lda.l $FA0005,x
+    lda.l CaptionBank+5,x
     clc
     adc.w wCaptionRadius,y
     sta.w wCaptionRadius,y
     lda.w #$0000
     sec
-    sbc.l $FA0007,x
+    sbc.l CaptionBank+7,x
     clc
     adc.w wCaptionOriginX,y
     sta.w wCaptionOriginX,y
     lda.w #$0000
     sec
-    sbc.l $FA0009,x
+    sbc.l CaptionBank+9,x
     clc
     adc.w wCaptionOriginY,y
     sta.w wCaptionOriginY,y
@@ -126,11 +126,11 @@ ReverseCaptionOrbitEnd:
 .SECTION "SetCaptionColors" FORCE
 SetCaptionColors:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0019
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $001A
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     sta.w $001B
     rts
 SetCaptionColorsEnd:
@@ -142,9 +142,9 @@ SetCaptionColorsEnd:
 .SECTION "SetCaptionPair20" FORCE
 SetCaptionPair20:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0020
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $0021
     rts
 SetCaptionPair20End:
@@ -156,9 +156,9 @@ SetCaptionPair20End:
 .SECTION "SetCaptionPair22" FORCE
 SetCaptionPair22:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0022
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $0023
     rts
 SetCaptionPair22End:
@@ -170,9 +170,9 @@ SetCaptionPair22End:
 .SECTION "SetCaptionPair24" FORCE
 SetCaptionPair24:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0024
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $0025
     rts
 SetCaptionPair24End:
@@ -184,9 +184,9 @@ SetCaptionPair24End:
 .SECTION "SetCaptionPair26" FORCE
 SetCaptionPair26:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0026
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     sta.w $0027
     rts
 SetCaptionPair26End:
@@ -198,7 +198,7 @@ SetCaptionPair26End:
 .SECTION "SetCaptionByte28" FORCE
 SetCaptionByte28:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     sta.w $0028
     rts
 SetCaptionByte28End:
@@ -211,9 +211,9 @@ SetCaptionByte28End:
 SetCaptionPaletteWord:
     ldx.b captionCursor
     rep #$20
-    lda.l $FA0003,x
+    lda.l CaptionBank+3,x
     pha
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     pla
     sta.w $39FD,x
@@ -232,15 +232,15 @@ SetCaptionPaletteWordEnd:
 PrepareCaptionHdma:
     ldx.b captionCursor
     lda.b #$41
-    sta.l $004310
+    sta.l DMAP1
     sta.l DMAP2
-    lda.l $FA0001,x
-    sta.l $004311
-    lda.l $FA0002,x
+    lda.l CaptionBank+1,x
+    sta.l BBAD1
+    lda.l CaptionBank+2,x
     sta.l BBAD2
     rep #$20
     lda.w #$0E78
-    sta.l $004312
+    sta.l A1TL1
     lda.w #$0ECD
     sta.w $0E79
     lda.w #$0FAD
@@ -256,8 +256,8 @@ PrepareCaptionHdma:
     sta.w $001E
     sep #$20
     lda.b #$7F
-    sta.l $004314
-    sta.l $004317
+    sta.l A1B1
+    sta.l DASB1
     sta.l A1B2
     sta.l DASB2
     lda.b #$F0
@@ -338,9 +338,9 @@ StartCaptionEffectFEnd:
 .SECTION "EnableCaptionLayers" FORCE
 EnableCaptionLayers:
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tsb.w $0042
-    lda.l $FA0002,x
+    lda.l CaptionBank+2,x
     tsb.b $AA
     rts
 EnableCaptionLayersEnd:

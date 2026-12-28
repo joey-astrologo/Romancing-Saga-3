@@ -1,0 +1,446 @@
+{
+  "boot-region": {
+    "at": "C00045",
+    "state": "resolved",
+    "finding": "Snes9x forced PAL produces the predicted VRAM words, tiles and entire BG3 notice twice per image. NTSC advances past the gate.",
+    "next": ""
+  },
+  "boot-alternate": {
+    "at": "C00097",
+    "state": "resolved",
+    "finding": "The no-input legend loop reaches 0092 then 0097 with S=1F7F. Restart enters 00C4 at 1F77 and TXS restores 1F7F before 00CC in both traces.",
+    "next": ""
+  },
+  "vram-alternate": {
+    "at": "C003FF",
+    "state": "bounded",
+    "finding": "Three explicit JSRs enter the queue builders. Buffer clear limit 0800 and 8-byte descriptor spacing agree with the reader. No 03FF sample in the CPU index.",
+    "next": "Capture dp82, cursor and descriptors at 03AF, 0497 or 058E on a screen change."
+  },
+  "apu-dispatch": {
+    "at": "C6003A",
+    "state": "bounded",
+    "finding": "0008 and 000C have neither an indexed caller nor sampled entry. The apparent D5:9291 long jump to 0008 is inside FieldPages/0002. Keep the stubs static.",
+    "next": "Watch CPU sound commands for a tail entry with an existing upload stack."
+  },
+  "vm-dispatch": {
+    "at": "C01BDA",
+    "state": "bounded",
+    "finding": "The 5J canonical event graph has contextual edges in addition to linear walks. The original VM inventory represents 43/48 primary and 66/94 extended words. Table coverage cannot establish execution of omitted IDs.",
+    "next": "Compare any newly discovered WRAM bytecode to both dispatch ranges before extending the language."
+  },
+  "menu-overlap": {
+    "at": "C01BC6",
+    "state": "bounded",
+    "finding": "The two forced choices land on operand bytes. The contextual event archive preserves those alternatives. No production of a seventh visible choice has been established.",
+    "next": "Record the menu row count and last selection from a controller entry to A77 or A8F."
+  },
+  "glyph-bounds": {
+    "at": "FC1509",
+    "state": "bounded",
+    "finding": "All fixed FD slots including names consume whole glyphs at full byte width. This does not bound the live input buffer or guarantee that the 32-slot search terminates.",
+    "next": "Trace allocation with 31 occupied slots followed by a name ending in a pair. Guard the all-busy case with a cycle limit."
+  },
+  "window-islands": {
+    "at": "C00C2E",
+    "state": "open",
+    "finding": "Comparison at 0C2E and jump stub 0FCF still lack site samples or explicit incoming transfers. The stub is the only indexed edge to 1147. No matching immediate return word found.",
+    "next": "Watch the saved actor slot and entry S on alternate placements."
+  },
+  "irq-112": {
+    "at": "C0CF72",
+    "state": "bounded",
+    "finding": "The 17/54 slot at B153 leads to CF6B. A1 is written before VTIME and REP 04 precedes replacement of the IRQ pointer, so enable alone does not prove the first handler.",
+    "next": "Sample V/H and 1303 at first IRQ after a natural 17/54."
+  },
+  "alternate-frames": {
+    "at": "FEA032",
+    "state": "bounded",
+    "finding": "The IRQ vector has five candidate targets including two shared with NMI. The three dedicated entries remain outside the sampled CPU set. Interrupted FE resumes land on reviewed instructions.",
+    "next": "Separate first IRQ from pending NMI and inspect enable writes in trade, field and battle."
+  },
+  "slot-patterns": {
+    "at": "D2806C",
+    "state": "resolved",
+    "finding": "The four graphics matches and three FE action records have independently encoded owners and named readers. None is a corroborated interrupt pointer writer.",
+    "next": ""
+  },
+  "skipped-transfer": {
+    "at": "EAB42F",
+    "state": "open",
+    "finding": "B42D branches over the extra upload. The skipped EA entry has no indexed caller, observed entry or immediate stacked return.",
+    "next": "Watch alternate scene transfer producers for a destination at B42F and compare the descriptor bytes."
+  },
+  "c4-task-table": {
+    "at": "C440AC",
+    "state": "bounded",
+    "finding": "C4:40A9 has 11 measured slots. DimTradePanel has dispatch words at 7AE9 and 68DC. The 12th task is a return and interrupt bookkeeping can still affect time.",
+    "next": "Exercise both panel selectors and log task bit 11 and the clock together."
+  },
+  "extended-actions": {
+    "at": "C0B1C2",
+    "state": "bounded",
+    "finding": "The dispatch binding covers all 132 words. The 3B entry removes its packet then unconditionally loops through RunFieldFrame and MOSAIC. There is no local return. A global restart could replace S.",
+    "next": "Follow action producers outside scripts and trap stack replacement during a mosaic loop."
+  },
+  "queue-capacity": {
+    "at": "C0AF91",
+    "state": "bounded",
+    "finding": "Paired 8-packet probes show the end marker replaces the oldest actor. Shifting copies that whole marker word and leaves metadata in place. Julian VM peak cursor was four bytes.",
+    "next": "Find the peak across other producers and bound simultaneous commands before editing a queue."
+  },
+  "event-islands": {
+    "at": "C02507",
+    "state": "open",
+    "finding": "2507 is an unentered seven-byte gap. At 25BA the back edge from 25BD is internal. The matching push audit found no external return into either start.",
+    "next": "Watch computed cursor exits and the second mailbox wait under unusual sound loads."
+  },
+  "event-origin": {
+    "at": "C020B9",
+    "state": "resolved",
+    "finding": "Paired calls distinguish same-bank wrap and slot zero. Actor FF becomes zero, facing stays FF, X=3FC0 and absolute indexed reads select 7F196A/C. With cursor zero and end zero the return P is 25.",
+    "next": ""
+  },
+  "event-depth": {
+    "at": "C03245",
+    "state": "bounded",
+    "finding": "The paired Julian VM traces reach depth two. Five-byte saved cursors at D51D leave sixteen slots before D56D, but saving a range does not save its text bytes.",
+    "next": "Log live depth and buffer replacement on nested substitutions in longer events."
+  },
+  "menu-remainder": {
+    "at": "C5DFF7",
+    "state": "bounded",
+    "finding": "The C5 ledger now has eight opaque intervals. Three short exits still have no entry evidence. The warehouse fixture establishes a staged page, without proving a full-page refusal.",
+    "next": "Record a filled warehouse, held confirmation and rejection with bag and cursor checks."
+  },
+  "recipe-miss": {
+    "at": "C5AEB3",
+    "state": "bounded",
+    "finding": "40 paired filtered-stock probes confirm 25 nonempty positions across shops 24..27 use bit 7 at F4E2 on misses. A missing product reads FE9E90, first encounter candidate, as material.",
+    "next": "Identify normally reachable shop IDs and compare purchase and cancellation for a missing recipe."
+  },
+  "bag-removal": {
+    "at": "C560B1",
+    "state": "bounded",
+    "finding": "Three direct calls at 5BCE, AAE2 and AD2E. Both mismatched ID and zero count loop without a bound. Probes of successful sales do not prove every caller supplies a live pair.",
+    "next": "Trace reservation release on cancellation at each caller and require a live pair before testing removal."
+  },
+  "menu-text-bound": {
+    "at": "C5DE2D",
+    "state": "bounded",
+    "finding": "Byte-walking all 2,240 FD fixed strings through the canonical alphabet gives no truncated pair, including all 256 eight-byte names. Some fields end exactly in a pair.",
+    "next": "Check caller-specified shorter widths independently of storage size."
+  },
+  "vm-wait-848": {
+    "at": "FC1838",
+    "state": "bounded",
+    "finding": "Fresh controllers reproduce different pre-battle clocks and different opening restart frames despite identical inputs and matching stack state. The 848 dispatch remains phase-sensitive.",
+    "next": "Align the packet by transfer completion and NMI instead of extrapolating a fixed resumption frame."
+  },
+  "field-remainder": {
+    "at": "C08994",
+    "state": "bounded",
+    "finding": "Both queue producers have source. Phase 5 resolves the map, terrain and task consumers. Reviewed task 3B is inert in the task stream and distinct from field action 17/3B. In isolated actor snapshot packing this task instead inherits coordinates. A slot-zero test copies the two canaries at FAED..FAEE, outside FB00..FDFF. Link FE marks the packed slot inactive but leaves its other 23 bytes written.",
+    "next": "Check split-layer margins and zero ring rows on targeted transitions."
+  },
+  "field-bypass": {
+    "at": "C07EC3",
+    "state": "bounded",
+    "finding": "The forced bit prevents the 7EC3 fallthrough in identified producers. No sample or matching stacked immediate into the two short exits.",
+    "next": "Trace other key producers for bit 4 clear at 7EB9."
+  },
+  "actor-entries": {
+    "at": "C05402",
+    "state": "open",
+    "finding": "No direct edge or indexed entry sample at 5402, 5E0E, 60B2, 6117 or 6BFE. The task directory has 640 IDs, separate from opcode selector bounds.",
+    "next": "Trace the dispatch bytes of task switches and look for writes beyond the decoded selector set."
+  },
+  "map-tail": {
+    "at": "F8B67C",
+    "state": "resolved",
+    "finding": "Maps/B622 and B687 each own two final five-byte records starting at relative offset 90. FF bytes B686 and B6EB remain separate. E105 is the first actor task address, bounding the last map.",
+    "next": ""
+  },
+  "map-markers": {
+    "at": "C03C77",
+    "state": "bounded",
+    "finding": "896 slots resolve into 662 unique physical prefixes. Decreasing offsets are compatible with aliasing. The next word is descriptor storage. A ten-bit destination mask admits more than 896 values.",
+    "next": "Reject unbound IDs in edits and trace BA on rare map transitions."
+  },
+  "reserve-variants": {
+    "at": "C0D583",
+    "state": "bounded",
+    "finding": "D5B7, D60C, DA04 and DA6E use the same normalizer. It rewrites active 21..28 to 12 without touching capacity. The 48 FE templates retain distinct IDs.",
+    "next": "Check full and partial reserve refusal through a load and subsequent party entry."
+  },
+  "reserve-stats": {
+    "at": "C5E9FB",
+    "state": "bounded",
+    "finding": "The active 80-byte record and packed 30-byte record are different projections. Restoration includes a separate template pass at EE4B. Action retirement alone cannot certify later stats.",
+    "next": "Compare before and after EE4B against battle entry for a restored member."
+  },
+  "reserve-bound": {
+    "at": "C5EC34",
+    "state": "bounded",
+    "finding": "F561 plus 25 strides of 30 reaches FA11. The scan peeks a further stride at FA41. Compaction copies the last contiguous 30 bytes and writes FF at its origin.",
+    "next": "Test the reserved records independently before allowing arbitrary slot changes."
+  },
+  "gear-lock": {
+    "at": "C55872",
+    "state": "bounded",
+    "finding": "The C55872 path has trace evidence. FE gear has overlapping field and battle views, and flags in the first byte select different groups. A shared table alone cannot explain both scans.",
+    "next": "Compare same-slot and mixed fixed gear in the lock and bag paths."
+  },
+  "character-remainder": {
+    "at": "C56AA6",
+    "state": "bounded",
+    "finding": "The specialty probe now establishes an additional writer to F030 before technique data at F037. The school clear ends before F030. Keep the active and reserve layouts distinct.",
+    "next": "Exercise a gap during reorder and compare member packing before and after battle."
+  },
+  "nonhp-growth": {
+    "at": "C2DD35",
+    "state": "bounded",
+    "finding": "Paired forest fight with only the final action category and draw index staged adds a school level at 42 or max JP at 29 on member 4. The JP path reaches DD35. The transfer back to field matches every award.",
+    "next": "Capture a naturally selected JP award and trace the least-HP fallback and flag 20 suppression."
+  },
+  "combat-remainder": {
+    "at": "C252BC",
+    "state": "bounded",
+    "finding": "All indexed dispatch slots resolve. Phase 5 adds action and combination readers and confirms list appends. This does not make all side-specific method selectors reachable.",
+    "next": "Log actual side flags and matrix dispatch for unused commands."
+  },
+  "target-loop": {
+    "at": "C2BC96",
+    "state": "open",
+    "finding": "BC96 is an unsampled selection loop. The absolute operand at BBBE is distinct from DP+0C. No direct absolute store with operand 000C was found in C2.",
+    "next": "Watch bank-qualified writes before the selection, including indexed and block copies."
+  },
+  "special-combat": {
+    "at": "C29E91",
+    "state": "bounded",
+    "finding": "Action schemas distinguish basic, shared and magical sources and the current fixture validates chosen effects. The sampled post-modifier equality still does not cover all later guards.",
+    "next": "Trace counter and resurrection resolution with multiple targets and conditional statuses."
+  },
+  "save-residue": {
+    "at": "C5EE80",
+    "state": "bounded",
+    "finding": "The final five positions are FF in all one-, two- and six-person first saves on Mesen and Snes9x. Setting only 7E:4E83..87 to 34..38 at ECF6 carries the markers into slot +AA5..AA9 and the checksum. Unpacking ignores them. No indexed entry into 837F.",
+    "next": "Check non-menu scratch users before a later save, after unusual battles or a special event. First-save FF does not establish deliberate initialization."
+  },
+  "save-load-flags": {
+    "at": "C5EE1A",
+    "state": "resolved",
+    "finding": "The only indexed call to EEB4 is EE1A, whose only call at ECE1 follows the zero test of saveOperation. PHP/PLP returns Z set. The BNE cannot reject a bad sum on this path. Selection validation is essential. Mask 03 permits an invalid fourth index. After a post-validation tail bit flip, EE1D receives A=1 with Z set and falls through EE1F. The earlier menu check rejects the same damage before selection.",
+    "next": ""
+  },
+  "strategy-map": {
+    "at": "C0BA19",
+    "state": "bounded",
+    "finding": "BA19 has no indexed predecessor. The 30 EF scenario headers and command graph establish the distinct army cases. The assisted page change and training cases do not give BA19 a caller.",
+    "next": "Check training-to-result routing and the leader record at exit."
+  },
+  "rival-movement": {
+    "at": "C4C5BE",
+    "state": "bounded",
+    "finding": "Unforced gauge on an assisted trade start. Holdings 86 and 105 disappear before 89 is acquired. Competitor count 94 to 95, rank 40 to 41 and next target 86 agree on both images through period 2.",
+    "next": "Trace another rival period, map the lost bits to the individual terms and collect unsampled clauses."
+  },
+  "tournament-finals": {
+    "at": "C5C0D2",
+    "state": "bounded",
+    "finding": "Both draw pools and four-round winner propagation are typed. The C5 final reader has samples. The shortcut to the last round bypasses normal qualification.",
+    "next": "Trace qualifying roster IDs and actual champion dialogue without an HP fixture."
+  },
+  "caption-opcodes": {
+    "at": "C3C350",
+    "state": "bounded",
+    "finding": "The FA instruction walk uses 169 command indices in the 217-row table. The 78 observed IDs are a different measure. The scatter coordinates are data. BBE9 lacks a direct entry.",
+    "next": "Trace both column choices on distinct army scenarios and capture BBE9 separately."
+  },
+  "c3-islands": {
+    "at": "C3092A",
+    "state": "open",
+    "finding": "No PER, PEI or PEA on reviewed starts. No matching immediate return was found into the short C3 gaps or 1D18 and 56FE. Text control overflow still aliases code.",
+    "next": "Check stream-produced IDs above 46 and computed transitions before promoting gaps."
+  },
+  "scene-branch": {
+    "at": "EAB20E",
+    "state": "open",
+    "finding": "B20E, B22D and B24A have neither direct callers nor a matching immediate synthetic return. Typed EA resources give no independent entry proof for this copy.",
+    "next": "Look for a saved-state transition to the decoder or mailbox adapter."
+  },
+  "story-animations": {
+    "at": "FCB01A",
+    "state": "bounded",
+    "finding": "Preserve the 21 baseline mismatches. Three-member AE4 reaches five panels then all credits. From a shared NMI, the paired AE4 CPU and DMA probes, VRAM, CGRAM and sprite bytes agree. Some screen buffer publications still differ, including movie 9500 in the two-member case.",
+    "next": "Compare the preceding scanline register history with buffer publication order and the frame selected for presentation."
+  },
+  "specialty-eight": {
+    "at": "C59645",
+    "state": "resolved",
+    "finding": "Up from zero reaches 08 through the controller menu. C5:9664 increments F030 outside the WP sum. It survives the clear and is still 1 at C0:0156. FF:6B8D then replaces it from the scaled template, zero for Julian. The standard route has only the latter write.",
+    "next": ""
+  },
+  "c0-diagnostics": {
+    "at": "C0A8AF",
+    "state": "open",
+    "finding": "No matching immediate return into the short A8F9 region or isolated diagnostic starts. The second controller branch is different from proof that the inset runs.",
+    "next": "Exercise the second pad during field service and follow the display enable byte."
+  },
+  "c0-gradient": {
+    "at": "C03C32",
+    "state": "open",
+    "finding": "The eleven bytes at 3C32 remain outside the gradient and map reader. No direct or immediate stacked transfer enters them. The two all-FF runs lack a consuming lookup.",
+    "next": "Watch indexed accesses crossing the last gradient entry."
+  },
+  "ff-marker": {
+    "at": "FF2C3C",
+    "state": "open",
+    "finding": "No sampled entry to FF2C3C. Its first A16 store covers two descriptor fields. Subsequent A8 writes cannot justify narrowing it.",
+    "next": "Capture all six descriptor pairs and consuming transfer when the alternate marker is selected."
+  },
+  "ff-title": {
+    "at": "FF650B",
+    "state": "bounded",
+    "finding": "The row starts with a tile word at 650B and is represented by its table, without an indexed execution entry. The skipped raster meter remains separate.",
+    "next": "Test callers of the optional row queue and the diagnostic branch."
+  },
+  "ff-jobs": {
+    "at": "FF9D2D",
+    "state": "bounded",
+    "finding": "The return scan independently verifies 9D1B to 9D30 and A315 to A31D. Null vectors remain distinct from script instructions and setup work.",
+    "next": "Trace jobs 34 and 28 to cursor termination and compaction."
+  },
+  "ff-orphans": {
+    "at": "FF9267",
+    "state": "open",
+    "finding": "9267 and A5FD are short unentered fragments. Immediate load and matching push did not yield these returns. The four coherent alternatives remain separate.",
+    "next": "Trace an actual stack return or copied entry before assigning the fragments."
+  },
+  "ff-fade": {
+    "at": "FFB614",
+    "state": "bounded",
+    "finding": "The backup size equals 224 records at five bytes each, 80 bytes short of 240. That is also the overlapping shift distance. Keep the last sixteen records outside backup credit.",
+    "next": "Trace both passes through the last 16 and compare the packed pulse."
+  },
+  "ff-scene": {
+    "at": "FF7C8A",
+    "state": "bounded",
+    "finding": "The action and encounter consumers use distinct Mode 7 setups. No entry at 7C8A in the primary CPU index. A matrix table does not prove a particular enable bit.",
+    "next": "Capture M7SEL and both scale and center registers on actor zooms."
+  },
+  "ff-layout": {
+    "at": "FF0746",
+    "state": "bounded",
+    "finding": "The indexed block reader at 0746 has samples. Parallel movement arrays and table overlap are separate questions from this reader's four valid indices.",
+    "next": "Verify alternative arcs and the last movement offset at 91DE."
+  },
+  "atlas-exit": {
+    "at": "C50CA2",
+    "state": "bounded",
+    "finding": "0CA2 is observed. Timed and manual exits have different action values. The staged cancellation lacks an ordinary caller's prior map state.",
+    "next": "Exercise acceptance followed by cancellation from a regular field entrance."
+  },
+  "atlas-static": {
+    "at": "C52817",
+    "state": "open",
+    "finding": "No matching immediate return into 140D, 2817 or 837F. Direct edges reach 2819 after the width prefix. The F69C math copy still addresses a code range.",
+    "next": "Check indexed returns, bank selection and access width before assigning the fragments."
+  },
+  "spell-price": {
+    "at": "C555DD",
+    "state": "resolved",
+    "finding": "AB and FF return wide. Missing ID 01 returns narrow. All 48 stock rows were checked, 32 distinct non-FF IDs. Five paired service 06 cases verify AB costs 300, conflict confirmation replaces the school and spells, rejection retains both and a full book or 299 cash leaves JP, spells, schools and funds unchanged on exit.",
+    "next": ""
+  },
+  "atlas-short": {
+    "at": "F901F8",
+    "state": "bounded",
+    "finding": "01F8 belongs to AtlasShort. The following eight bytes remain separate. The hit-test sentinel cannot bound a direct placement index.",
+    "next": "Trace page-zero ID 15 at all placement calls."
+  },
+  "fe-shifts": {
+    "at": "FEB02F",
+    "state": "bounded",
+    "finding": "The four sampled display slots are distinct from script IDs. The E9 overlap cases show why a valid command byte alone is insufficient evidence of a valid shift.",
+    "next": "Trace substitutions and the displaced overlays together."
+  },
+  "fe-categories": {
+    "at": "FEDC2F",
+    "state": "bounded",
+    "finding": "The 32 weapon default groups and the 15 bounded art groups have separate readers. FindArtClass can scan a sixteenth group in adjacent data. Category 0F is unsafe as a six-entry index.",
+    "next": "Follow forced equipment and command producers before adjusting any classification."
+  },
+  "fe-gaps": {
+    "at": "FEA031",
+    "state": "open",
+    "finding": "The RTS at A031 and prefix at B887 lack direct or immediate stacked entries. Live execution at the neighboring A032 does not reach backward.",
+    "next": "Check synthesized exit and interrupt frames before assigning these bytes."
+  },
+  "fe-overlays": {
+    "at": "FEE0CA",
+    "state": "bounded",
+    "finding": "E0CA is observed but its B2 save and AC restore name different locations. ECD3 preserves only the high nibble. These overlays cannot be treated as independent state.",
+    "next": "Compare callers' DBR and pointer retirement for single actor and reserve."
+  },
+  "fe-conditions": {
+    "at": "FEE99D",
+    "state": "bounded",
+    "finding": "Both three-bit masks constrain a lookup, independently of alternate action selectors. The second environment view begins within the same physical array.",
+    "next": "Trace environment changes at backdrop switches with both selector values."
+  },
+  "c2-orphans": {
+    "at": "C20959",
+    "state": "open",
+    "finding": "The adjacent word at 0959 is outside the three verified slots. The 5915 HP scanner has no direct or matching immediate return entry. The credit at FFE2 is identifiable text.",
+    "next": "Watch for selector three and a nonstandard tie-case caller."
+  },
+  "c2-reactions": {
+    "at": "C2ACE8",
+    "state": "bounded",
+    "finding": "The callers at ACE0 and ADBB reach the double B0 save statically. The apparent 20 mask versus 24 test still cannot succeed after that mask. Preserve it.",
+    "next": "Observe the counter return pointer on an actual upgrade and mixed stage chain."
+  },
+  "c1-islands": {
+    "at": "C137D2",
+    "state": "open",
+    "finding": "No immediate return to the 37D2 fragment and no indexed entry at C45E. The optional wait and 103B handshake remain separate from a live enabling write.",
+    "next": "Trace 1037 writes during additional effects."
+  },
+  "c1-method-range": {
+    "at": "C16576",
+    "state": "bounded",
+    "finding": "The indexed command and method sites are distinct from the four quadrant immediates at AF3E. AECE calls that selector statically. E9 overlaps add valid alternative operand views.",
+    "next": "Test additional group selectors and capture the quadrant-dependent writes."
+  },
+  "c4-islands": {
+    "at": "C43F8E",
+    "state": "open",
+    "finding": "The two short fill-like areas have no matching immediate stacked entry. The nine C40004 coincidences are loop counters. The known generated copy targets 7E0A0A.",
+    "next": "Trace other copies before treating the fill-like bytes or setup at 4290 as active."
+  },
+  "bid-width": {
+    "at": "C467BB",
+    "state": "bounded",
+    "finding": "The branch from 67AA and slot at 65B6 converge on 67BB. The alternate decode remains a context over the same six bytes, separate from the primary listing.",
+    "next": "Compare additional grid exits at both widths and keep both contexts on edits."
+  },
+  "isolated-sections": {
+    "at": "C00C2E",
+    "state": "bounded",
+    "finding": "The sweep rechecks all 94 starts. None is sampled. Seven have an internal label with a sample or external reference. Entry isolation must not be propagated to the whole section.",
+    "next": "Prioritize those internal joins and computed returns when new routes are added."
+  },
+  "opaque-opcodes": {
+    "at": "D2909C",
+    "state": "resolved",
+    "finding": "Reclassification leaves 93 long-transfer shapes in gaps and zero to known long-call entries. D2909C and D59291 are inside field pages. No corroborated code entry follows from these matches.",
+    "next": ""
+  },
+  "trade-layouts": {
+    "at": "C4C977",
+    "state": "resolved",
+    "finding": "The 39 layouts have exact 32-byte records before the reversal table. Nineteen call sites pass 1. Four static cycle calls use poses 0,1,2,1. Class offsets select bases 0,21,30, bounding the largest of those indices at 32.",
+    "next": ""
+  }
+}

@@ -845,7 +845,7 @@ LocateWeaponTechniques:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE379F,x
+    lda.l romWeaponActions,x
     cmp.b #$FF
     bne LocateWeaponTechniquesAt36
     lda.b #$FF
@@ -869,10 +869,10 @@ LocateWeaponTechniquesAt47:
     beq LocateWeaponTechniquesAt86
     ldx.w #$0000
 LocateWeaponTechniquesLoop5C:
-    lda.l $FE37FF,x
+    lda.l romArtCategories,x
     cmp.b battleWorkB
     beq LocateWeaponTechniquesAt7A
-    lda.l $FE3800,x
+    lda.l romArtCategories+$1,x
     rep #$20
     and.w #$00FF
     sta.b battleWorkWord
@@ -885,7 +885,7 @@ LocateWeaponTechniquesLoop5C:
     sep #$20
     bra LocateWeaponTechniquesLoop5C
 LocateWeaponTechniquesAt7A:
-    lda.l $FE3800,x
+    lda.l romArtCategories+$1,x
     sta.b battleWorkWord
     stz.b $8B
     inx
@@ -897,10 +897,10 @@ LocateWeaponTechniquesAt86:
     beq LocateWeaponTechniquesAtB9
     ldx.w #$0000
 LocateWeaponTechniquesLoop8F:
-    lda.l $FE37FF,x
+    lda.l romArtCategories,x
     cmp.b battleWorkC
     beq LocateWeaponTechniquesAtAD
-    lda.l $FE3800,x
+    lda.l romArtCategories+$1,x
     rep #$20
     and.w #$00FF
     sta.b battleTerm
@@ -913,7 +913,7 @@ LocateWeaponTechniquesLoop8F:
     sep #$20
     bra LocateWeaponTechniquesLoop8F
 LocateWeaponTechniquesAtAD:
-    lda.l $FE3800,x
+    lda.l romArtCategories+$1,x
     sta.b battleTerm
     stz.b $8D
     inx

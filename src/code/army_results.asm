@@ -457,9 +457,9 @@ ArmyNestedEncounter:
     jsr.w FadeArmyPresentation
     jsl.l BattleServices
     lda.b #$70
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b #$02
-    sta.l $001C01
+    sta.l cpuMailboxArg
     jsl.l ProcessSoundCommand
     jsr.w RestoreArmyPresentation
     lda.l wStrategyResult

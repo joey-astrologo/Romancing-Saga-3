@@ -287,7 +287,7 @@ FillTradeRam:
     phd
     pha
     tya
-    sta.l $002181
+    sta.l WMADDL
     lda.w #$4300
     tcd
     pla
@@ -296,7 +296,7 @@ FillTradeRam:
     sep #$20
     phb
     pla
-    sta.l $002183
+    sta.l WMADDH
     lda.b #$08
     sta.b $70
     lda.b #$80

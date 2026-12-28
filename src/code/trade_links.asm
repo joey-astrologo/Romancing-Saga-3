@@ -85,7 +85,7 @@ ApplyTradeGroupWeight:
     lda.b #$00
     xba
     phx
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     tax
     lda.w wTradeOwners,x
     beq ApplyTradeGroupWeightAt27
@@ -123,7 +123,7 @@ ApplyTradeGroupWeightAt3E:
     ldx.b $8E
 ApplyTradeGroupWeightLoop43:
     phx
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     tax
     lda.w wTradeOwners,x
     beq ApplyTradeGroupWeightAt65
@@ -524,7 +524,7 @@ ApplyTradeProductFactorsAt1B2:
     rep #$30
     jsr.w EmptyC4Task
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sec
     sbc.w #$0154
     sta.b $8E
@@ -561,7 +561,7 @@ ApplyTradeProductFactorsAt219:
     asl a
     ora.b $8E
     tax
-    lda.l $EF23A0,x
+    lda.l romTradeAreas,x
     and.w #$00FF
     jsr.w ScaleTradeProduct
     sep #$30

@@ -292,7 +292,7 @@ PaintTradeGlyphEnd:
 .SECTION "PaintTradeHalf" FORCE
 PaintTradeHalf:
     sep #$20
-    lda.l $EC0000,x
+    lda.l romJapaneseFont,x
     sta.b glyphPixels
     lda.l $EC0008,x
     sta.b glyphBitsHigh

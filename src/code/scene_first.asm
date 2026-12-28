@@ -256,16 +256,16 @@ ConfigureSceneDistortionLoop6A:
     cpx.w #$01C0
     bne ConfigureSceneDistortionLoop6A
     lda.b #$42
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0E
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$35AF
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004347
-    sta.l $004344
+    sta.l DASB4
+    sta.l A1B4
     lda.w wEaHdma
     ora.b #$18
     sta.w wEaHdma

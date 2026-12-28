@@ -39,7 +39,7 @@ DivideIrisRadius:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b dpIrisStepHi
     lda.l RDMPYL
     sta.l WRDIVH
@@ -53,7 +53,7 @@ DivideIrisRadius:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b dpIrisStep
     rts
 DivideIrisRadiusEnd:
@@ -221,13 +221,13 @@ DrawFieldIrisAt15:
     sta.l WRMPYB
     lda.b #$80
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     bcs DrawFieldIrisAt3A
     lda.b #$00
 DrawFieldIrisAt3A:
     inc a
     sta.b dpIrisPair
-    lda.l $004217
+    lda.l RDMPYH
     clc
     adc.b #$80
     bcc DrawFieldIrisAt4A
@@ -279,12 +279,12 @@ SampleIrisProfile:
     sta.l WRMPYB
     lda.b #$80
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     bcs SampleIrisProfileAt22
     lda.b #$00
 SampleIrisProfileAt22:
     sta.b dpIrisPair
-    lda.l $004217
+    lda.l RDMPYH
     clc
     adc.b #$80
     bcc SampleIrisProfileAt2F

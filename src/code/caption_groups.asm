@@ -14,14 +14,14 @@ SpawnPartyCaptions:
     sta.w wCaptionPivotX
     stz.w wCaptionPivotY
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     sta.b captionPrototype
     ldy.w #$0000
     sep #$20
     lda.w wArmyPartyGroups
     sta.b armyTemp
-    lda.l $D9B300,x
+    lda.l romCaptionGroups,x
     sta.b armyParam
     bit.b #$60
     beq SpawnPartyCaptionsAt4B
@@ -127,14 +127,14 @@ SpawnEnemyCaptions:
     sta.w wCaptionPivotX
     stz.w wCaptionPivotY
     ldx.b captionCursor
-    lda.l $FA0001,x
+    lda.l CaptionBank+1,x
     tax
     sta.b captionPrototype
     ldy.w #$0000
     sep #$20
     lda.w wArmyEnemyGroups
     sta.b armyTemp
-    lda.l $D9B300,x
+    lda.l romCaptionGroups,x
     sta.b armyParam
     bit.b #$60
     beq SpawnEnemyCaptionsAt4B

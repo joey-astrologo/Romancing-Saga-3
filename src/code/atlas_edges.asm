@@ -135,7 +135,7 @@ ClipAtlasStartRightAt24:
     nop
     lda [edgeToY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [edgeFromY],y
     bne ClipAtlasStartRightAt66
@@ -208,7 +208,7 @@ ClipAtlasStartLeftAt11:
     nop
     lda [edgeToY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [edgeFromY],y
     bne ClipAtlasStartLeftAt50
@@ -281,7 +281,7 @@ ClipAtlasEndLeftAt0A:
     nop
     lda [edgeToY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [edgeFromY],y
     bne ClipAtlasEndLeftAt4D
@@ -347,7 +347,7 @@ ClipAtlasEndRightAt0A:
     nop
     lda [edgeToY],y
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $38
     cmp [edgeFromY],y
     bne ClipAtlasEndRightAt49
@@ -452,7 +452,7 @@ SeedAtlasLeftEdgeAt3A:
     sbc.b edgeScanY
     sta.b edgeLeftRows
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b edgeLeftStep
     lda.b edgeSwap
     beq SeedAtlasLeftEdgeAt6C
@@ -522,7 +522,7 @@ SeedAtlasRightEdgeAt36:
     sbc.b edgeScanY
     sta.b edgeRightRows
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b edgeRightStep
     lda.b edgeSwap
     beq SeedAtlasRightEdgeAt68
@@ -719,7 +719,7 @@ ContinueAtlasLeftAt52:
     sbc.b edgeScanY
     sta.b edgeLeftRows
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b edgeLeftStep
     lda.b edgeSwap
     beq ContinueAtlasLeftAt84
@@ -822,7 +822,7 @@ ContinueAtlasRightAt53:
     sbc.b edgeScanY
     sta.b edgeRightRows
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b edgeRightStep
     lda.b edgeSwap
     beq ContinueAtlasRightAt85

@@ -134,7 +134,7 @@ SetEnemyImageRecord:
     lda.w wBattleEnemyList,x
     tax
     sep #$20
-    lda.l $E6E400,x
+    lda.l romEnemyDimensions,x
     pha
     and.b #$0F
     sta.w wC1EnemyWidth,y
@@ -168,10 +168,10 @@ SetEnemyImageRecordAt72:
     lda.w wBattleEnemyList,x
     asl a
     tax
-    lda.l $E6E580,x
+    lda.l romEnemyCompositionIndex,x
     tax
     sep #$20
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     and.b #$40
     ora.w wC1EnemyLayout,y
     sta.w wC1EnemyLayout,y
@@ -611,7 +611,7 @@ ComposeEnemyImageEnd:
 .SECTION "LoadEnemyBaseTiles" FORCE
 LoadEnemyBaseTiles:
     phx
-    lda.l $E6D000,x
+    lda.l romEnemyComposition,x
     sta.l WRMPYA
     lda.b #$03
     sta.l WRMPYB
@@ -626,10 +626,10 @@ LoadEnemyBaseTiles:
     sta.w $1049
     plx
     rep #$20
-    lda.l $E6D001,x
+    lda.l romEnemyComposition+$1,x
     sta.w $0D7E
     sep #$20
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     sta.w $0D6C
     jmp.w ExpandEnemyLayer
 LoadEnemyBaseTilesEnd:
@@ -640,7 +640,7 @@ LoadEnemyBaseTilesEnd:
 .ORG $1378
 .SECTION "LoadEnemyOverlays" FORCE
 LoadEnemyOverlays:
-    lda.l $E6D004,x
+    lda.l romEnemyComposition+$4,x
     cmp.b #$00
     bne LoadEnemyOverlaysAt09
     rts
@@ -649,7 +649,7 @@ LoadEnemyOverlaysAt09:
 LoadEnemyOverlaysLoop0A:
     pha
     phx
-    lda.l $E6D006,x
+    lda.l romEnemyComposition+$6,x
     rep #$20
     and.w #$00FF
     asl a
@@ -661,7 +661,7 @@ LoadEnemyOverlaysLoop0A:
     sta.w $1049
     plx
     rep #$20
-    lda.l $E6D007,x
+    lda.l romEnemyComposition+$7,x
     sta.w $0D7E
     sep #$20
     stz.w $0D6C
@@ -682,7 +682,7 @@ LoadEnemyOverlaysEnd:
 .ORG $13B8
 .SECTION "ClearEnemyHoles" FORCE
 ClearEnemyHoles:
-    lda.l $E6D005,x
+    lda.l romEnemyComposition+$5,x
     cmp.b #$00
     bne ClearEnemyHolesAt09
     rts
@@ -692,7 +692,7 @@ ClearEnemyHolesAt09:
     stz.w $0D79
     stz.w $0D7A
     pha
-    lda.l $E6D004,x
+    lda.l romEnemyComposition+$4,x
     sta.l WRMPYA
     lda.b #$03
     sta.l WRMPYB
@@ -707,7 +707,7 @@ ClearEnemyHolesAt09:
 ClearEnemyHolesLoop31:
     pha
     rep #$20
-    lda.l $E6D006,x
+    lda.l romEnemyComposition+$6,x
     sta.w $0D7E
     sep #$20
     jsr.w BlankEnemyTile
@@ -1231,18 +1231,18 @@ EraseEnemyImageEnd:
 .ORG $16E2
 .SECTION "ResolveEnemyOverlay" FORCE
 ResolveEnemyOverlay:
-    lda.l $E6D003,x
+    lda.l romEnemyComposition+$3,x
     bit.b #$40
     bne ResolveEnemyOverlayAt09
     rts
 ResolveEnemyOverlayAt09:
     phx
     phy
-    lda.l $E6D004,x
+    lda.l romEnemyComposition+$4,x
     sta.l WRMPYA
     lda.b #$03
     sta.l WRMPYB
-    lda.l $E6D005,x
+    lda.l romEnemyComposition+$5,x
     rep #$20
     and.w #$00FF
     asl a
@@ -1254,9 +1254,9 @@ ResolveEnemyOverlayAt09:
     adc.l RDMPYL
     tax
     sep #$20
-    lda.l $E6D007,x
+    lda.l romEnemyComposition+$7,x
     sta.w wC1OverlayPalette
-    lda.l $E6D006,x
+    lda.l romEnemyComposition+$6,x
     rep #$20
     and.w #$00FF
     asl a

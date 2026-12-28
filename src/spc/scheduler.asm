@@ -114,13 +114,13 @@ PollUntilTick:
     call !PollMailbox
     mov y,Timer0Count
     beq PollUntilTick
-    bbc MixerFlags.0,At02E0
-    bbs MixerFlags.1,At02E6
-At02E0:
+    bbc MixerFlags.0,CopyMasterLevelPair
+    bbs MixerFlags.1,BeginShadowWrite
+CopyMasterLevelPair:
     mov a,$4F
     mov $E0,a
     mov $E1,a
-At02E6:
+BeginShadowWrite:
     mov y,#$13
 FlushDspShadows:
     mov a,!$1800+y
@@ -132,11 +132,11 @@ FlushDspShadows:
     dbnz y,FlushDspShadows
     mov KeyOffMask,y
     mov KeyOnMask,y
-    bbs DriverFlags.7,At0313
+    bbs DriverFlags.7,UseExtendedStatus
     mov y,BaseMask
-    beq At0303
+    beq SendBasicStatus
     mov y,$80
-At0303:
+SendBasicStatus:
     mov a,EffectMask
     movw HostArg2,ya
     mov a,$D4
@@ -146,15 +146,15 @@ At0303:
     mov a,#$00
     movw HostToken,ya
     bra CheckPause
-At0313:
+UseExtendedStatus:
     call !SendExtendedStatus
 CheckPause:
     bbs MixerFlags.4,PollUntilTick
     dec RampDivider
-    bne At0323
+    bne UpdateActiveVoices
     mov RampDivider,#$07
     call !TickMasterRamps
-At0323:
+UpdateActiveVoices:
     call !ReleaseSpecialVoices
     call !TickSequencers
     call !DrainPendingCommands

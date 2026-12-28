@@ -24,7 +24,7 @@ CopyPartyToBattleLoop0B:
     asl a
     asl a
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleActor
     sep #$20
     jsl.l CopyBattleActor
@@ -269,7 +269,7 @@ CombineBattleSchools:
 CombineBattleSchoolsLoop08:
     pha
     phx
-    lda.l $D7E5AA,x
+    lda.l romCombinedMasks,x
     sta.b battleWorkA
     ldx.w wBattleGroupFirst
     stx.b battleActor
@@ -302,7 +302,7 @@ CombineBattleSchoolsAt37:
     bne CombineBattleSchoolsAt58
     plx
     inx
-    lda.l $D7E5AA,x
+    lda.l romCombinedMasks,x
     sta.b battleWorkA
     lda.w wBattleSchoolMask
     ora.b battleWorkA

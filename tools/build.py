@@ -1,5 +1,6 @@
 """Local matching build. Only verified link products are published under build/."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -39,7 +40,8 @@ def toolchain():
 def inputs():
     paths = [ROOT / "analysis/ownership.json", ROOT / "linkfile",
              ROOT / "analysis/pilot-glyphs.json", ROOT / "analysis/japanese.json", *sorted((ROOT / "src").rglob("*.asm")),
-             *sorted((ROOT / "tools").rglob("*.py"))]
+             *sorted(p for p in (ROOT / "tools").rglob("*.py")
+                     if "review" not in p.relative_to(ROOT / "tools").parts)]
     return {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in paths}
 
 
@@ -62,18 +64,30 @@ def binary_source(spans, source):
     return "\n".join(lines) + "\n"
 
 
+def object_key(meta,name,source):
+    """Separate WLA inputs from reporting and verification commands."""
+    def needed(path):
+        if path=="src/rominfo.asm":
+            return True
+        if name=="main":
+            return path.startswith("src/")
+        if name=="opaque":
+            # Both boundaries matter even though only starts appear in .ORG.
+            return path=="analysis/ownership.json"
+        require(name=="data","Unexpected object")
+        return path.startswith(("tools/","analysis/","src/spc/"))
+    deps = {p:d for p,d in meta["inputs"].items() if needed(p)}
+    return sha(dump(["object-v2",name,SHA256,meta["tools"],deps,sha(source)]).encode())
+
+
 def assemble(stage, spans, rom, meta, previous):
     # Cache the last verified objects only. Main depends on reviewed assembly.
     # The opaque object depends on the exact slice boundaries and verified input.
     keys = {}
-    files = meta["inputs"]
     for name in ("main", "opaque", "data"):
         source = name + ".asm"
         obj = name + ".o"
-        depends = {p: h for p, h in files.items()
-                   if not p.startswith("src/") or name == "main" or p == "src/rominfo.asm"
-                   or (name == "data" and p.startswith("src/spc/"))}
-        key = sha(dump([SHA256, meta["tools"], depends, sha((stage / source).read_bytes())]).encode())
+        key = object_key(meta,name,(stage/source).read_bytes())
         keys[obj] = key
         cached = [obj, *data.ARTIFACTS] if name == "data" else [obj]
         if (previous.get("keys", {}).get(obj) == key and all(
@@ -104,23 +118,87 @@ def reports(stage, report):
     print(f"  65816 {c['cpu']:,} bytes, {report['instructions']:,} starts | tables {c['table']:,} | header {c['header']} | vectors {c['vectors']} | SPC {c['spc']:,} + {c['spc_table']:,} | resources {c['resource']:,} | replicas {c['replica']:,} | opaque {c['opaque']:,}")
 
 
-def read_manifest():
+def products(spans):
+    files = ["main.o","opaque.o","data.o","data.asm","resources.asm",*data.ARTIFACTS,
+             "rs3.sfc","rs3.sym","opaque.asm"]
+    for src in sorted({s.source for s in spans}-{"opaque.asm","data.asm","resources.asm"}):
+        files.extend((src,Path(src).with_suffix(".lst").as_posix()))
+    require(len(files)==len(set(files)),"Repeated build product")
+    return files
+
+
+def read_manifest(spans):
     path = OUTPUT / "manifest.json"
     if path.is_file():
         try:
-            return json.loads(path.read_text())
-        except json.JSONDecodeError:
-            # A partial manifest is never a cache hit.
+            meta = json.loads(path.read_text())
+            if (isinstance(meta,dict) and meta.keys()=={"keys","artifacts","inputs","rom","tools"} and
+                    isinstance(meta["keys"],dict) and set(meta["keys"])=={"main.o","data.o","opaque.o"} and
+                    isinstance(meta["artifacts"],dict) and set(meta["artifacts"])==set(products(spans)) and
+                    all(isinstance(v,str) and re.fullmatch("[0-9a-f]{64}",v)
+                        for k in ("keys","artifacts") for v in meta[k].values())):
+                return meta
+        except (ValueError,RecursionError):
             pass
     return {}
 
 
+@contextmanager
+def exclusive():
+    # A second publisher must not race an existing match or progress read.
+    require(not OUTPUT.is_symlink(),"Refusing redirected build directory")
+    OUTPUT.mkdir(exist_ok=True)
+    with (OUTPUT/".match.lock").open("a+b") as lock:
+        try:
+            if os.name=="nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            else:
+                import fcntl
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except OSError as error:
+            raise ValueError("Cannot lock build/ for match or progress. Check for another build") from error
+        yield
+
+
+def publish(stage,files):
+    """Receipt last. Roll back ordinary errors and Ctrl-C. A hard kill leaves no valid receipt."""
+    retained = stage/".previous"
+    retained.mkdir()
+    moved = []
+    try:
+        for name in ["manifest.json",*files]:
+            dst = OUTPUT/name
+            require(not dst.is_symlink() and not dst.parent.is_symlink() and
+                    (not dst.exists() or dst.is_file()), f"Invalid build destination {name}")
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            backup = retained/name
+            existed = dst.exists()
+            moved.append((dst,backup,existed))
+            if existed:
+                backup.parent.mkdir(parents=True,exist_ok=True)
+                os.replace(dst,backup)
+            if name!="manifest.json":
+                os.replace(stage/name,dst)
+        os.replace(stage/"manifest.json",OUTPUT/"manifest.json")
+    except BaseException:
+        for dst,backup,existed in reversed(moved):
+            if backup.is_file():
+                os.replace(backup,dst)
+            elif not existed and not dst.is_symlink():
+                dst.unlink(missing_ok=True)
+        raise
+
+
 def progress(meta, spans):
-    manifest = read_manifest()
+    manifest = read_manifest(spans)
     require(manifest and all(manifest.get(k) == v for k, v in meta.items()),
             "Missing or stale build. Run make match with the verified ROM")
     for name, digest in manifest["artifacts"].items():
-        require(sha((OUTPUT / name).read_bytes()) == digest, f"Stale build artifact {name}")
+        path = OUTPUT/name
+        require(path.is_file() and not path.is_symlink() and sha(path.read_bytes())==digest,
+                f"Stale build artifact {name}. Run make match")
     reports(OUTPUT, audit(OUTPUT, spans))
 
 
@@ -136,7 +214,7 @@ def match(rom, meta, spans):
         for source in ("opaque.asm", "data.asm", "resources.asm"):
             (stage / source).write_text(binary_source(spans, source))
         shutil.copyfile(ROOT / "linkfile", stage / "linkfile")
-        assemble(stage, spans, rom, meta, read_manifest())
+        assemble(stage, spans, rom, meta, read_manifest(spans))
         assembled = time.perf_counter()
         subprocess.run(["wlalink", "-i", "-S", "linkfile", "rs3.sfc"], cwd=stage, check=True)
         linked = time.perf_counter()
@@ -144,16 +222,11 @@ def match(rom, meta, spans):
         result = audit(stage, spans)
         require(inputs() == meta["inputs"], "Source changed during build")
         # Ignore WLA's timestamp only for reproducible reports. Listings remain verbatim.
-        artifacts = ["main.o", "opaque.o", "data.o", "data.asm", "resources.asm", *data.ARTIFACTS, "rs3.sfc", "rs3.sym", "opaque.asm"]
-        for s in sorted({s.source for s in spans if s.source not in ("opaque.asm", "data.asm", "resources.asm")}):
-            artifacts.extend([s, str(Path(s).with_suffix(".lst"))])
+        artifacts = products(spans)
         meta["artifacts"] = {p: sha((stage / p).read_bytes()) for p in artifacts}
         (stage / "manifest.json").write_text(dump(meta))
         reports(stage, result)
-        for path in [*artifacts, "progress.json", "progress.md", "manifest.json"]:
-            dest = OUTPUT / path
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(stage / path, dest)
+        publish(stage,[*artifacts,"progress.json","progress.md"])
         print(f"  stage/assemble {assembled-before:.3f}s | link {linked-assembled:.3f}s | "
               f"compare/audit/publish {time.perf_counter()-linked:.3f}s")
 
@@ -170,13 +243,15 @@ def main():
     spans = ledger(ROOT / "analysis/ownership.json")
     meta = dict(inputs=inputs(), tools=toolchain(), rom=SHA256)
     if action == "progress":
-        progress(meta, spans)
+        with exclusive():
+            progress(meta, spans)
         return
     print(f"Verified headerless JP Rev 1, FastROM HiROM, SHA-256 {SHA256}")
     versions = ", ".join(f"{tool} {version}" for tool, version in PINS.items())
     print(f"  {versions} | verification {time.perf_counter()-start:.3f}s")
     if action != "verify":
-        match(rom, meta, spans)
+        with exclusive():
+            match(rom, meta, spans)
     if action in ("survey", "regression"):
         from .survey import survey
         survey(ROOT, OUTPUT, rom, spans, refresh=action == "regression")

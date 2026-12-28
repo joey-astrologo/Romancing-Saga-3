@@ -569,7 +569,7 @@ SplitResultAmount:
     sta.l WRDIVB
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D69
     rep #$20
     lda.l RDMPYL
@@ -579,7 +579,7 @@ SplitResultAmount:
     sta.l WRDIVB
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D6A
     lda.l RDMPYL
     sta.w $0D6B

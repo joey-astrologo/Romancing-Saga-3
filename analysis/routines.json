@@ -1,0 +1,785 @@
+[
+  {
+    "name": "InitializeWordScanlines",
+    "at": "C0F42B",
+    "end": "C0F467",
+    "caller": "C00193",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Prepare 224 neutral scroll words for two indirect HDMA runs",
+    "inputs": "7E destination, no active user of the buffer",
+    "result": "Two runs of 100 and 124 lines followed by zero",
+    "clobbers": "A X and arithmetic flags",
+    "stack": "Save Y and DBR around the forward overlapping MVN",
+    "effects": "Seed C425 with 00FF then propagate another 446 bytes. The descriptor at C825 points into both halves"
+  },
+  {
+    "name": "HideAllSprites",
+    "at": "C001BC",
+    "end": "C001E4",
+    "caller": "C0019E",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Hide every sprite without rebuilding its tile number",
+    "inputs": "Accessible OAM shadow in 7E",
+    "result": "128 Y positions outside the picture, all secondary size and X bits zero",
+    "clobbers": "A and flags",
+    "stack": "Preserve X and Y with two word pushes",
+    "effects": "Clear dpSpriteCount by countdown and the final 32 shadow bytes by words. Upload is separate"
+  },
+  {
+    "name": "TickMenuPlayClock",
+    "at": "C5F327",
+    "end": "C5F360",
+    "caller": "C53048",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Advance play time on one menu tick",
+    "inputs": "Valid frame, second and minute values below 60, hours at most 99",
+    "result": "Carry frames to seconds to minutes to hours. Only hours saturate",
+    "clobbers": "A and flags",
+    "stack": "No local stack use",
+    "effects": "Update F30A through F30D. Frames still roll after the hour limit and do not enter the slot payload"
+  },
+  {
+    "name": "UploadFieldSprites",
+    "at": "FF030D",
+    "end": "FF032E",
+    "caller": "FF012C",
+    "mode": [
+      0,
+      32,
+      0,
+      0
+    ],
+    "purpose": "Publish the field sprite shadow",
+    "inputs": "PPU OAM address already selected in a legal transfer window",
+    "result": "DMA channel 6 sends 544 bytes to OAMDATA",
+    "clobbers": "A and flags, A8 on exit",
+    "stack": "No local stack use",
+    "effects": "Replace the channel descriptor and start it immediately. Includes the packed high table"
+  },
+  {
+    "name": "SubmitSoundCommand",
+    "at": "FF0640",
+    "end": "FF0660",
+    "caller": "C00075",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Substitute the protagonist cue before dispatch",
+    "inputs": "Command and first argument in the WRAM mailbox",
+    "result": "Only command 10 through 15 with argument 13 substitutes 13 plus protagonist ID",
+    "clobbers": "A and comparison or addition flags. C6 restores its saved registers",
+    "stack": "Nested long call under the long return",
+    "effects": "May rewrite the argument. C6 switches to the APU workspace and can poll the ports or do nothing when disabled"
+  },
+  {
+    "name": "EndApuSession",
+    "at": "C609D1",
+    "end": "C609F2",
+    "caller": "C60605",
+    "mode": [
+      0,
+      32,
+      0,
+      7168
+    ],
+    "purpose": "Synchronize the end of the CPU transfer",
+    "inputs": "SPC receiver must answer on port zero",
+    "result": "Wait for E0 and then for a non-E0 reply",
+    "clobbers": "A low becomes E0",
+    "stack": "Preserve P and X. Retry on the same stack",
+    "effects": "Write E0 to ports 1 and 0. Timeout of 0400 polls only restarts the first handshake"
+  },
+  {
+    "name": "FinishFieldFrame",
+    "at": "C0DB67",
+    "end": "C0DB72",
+    "caller": "C006A2",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Run post-VBlank field display services in order",
+    "inputs": "Acknowledged frame, valid line mode and map state",
+    "result": "Lines precede color bands. Map mode 4 also shapes the display window",
+    "clobbers": "Treat A X Y and flags as volatile through the helpers",
+    "stack": "Two sequential near calls then a long call, no local saves",
+    "effects": "Line and band state share HDMA staging. The window helper can install the WH0 and WH1 transfer"
+  },
+  {
+    "name": "TickEventVm",
+    "at": "C01B93",
+    "end": "C01BC6",
+    "caller": "C00164",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Choose cancellation, range return or one VM dispatch",
+    "inputs": "Active flag, cursor and exclusive end in direct page, pad repeat shadow",
+    "result": "Inactive returns immediately. Enabled cancel queues the replacement with Y=FFFF. End pops a range. Other paths tail-dispatch",
+    "clobbers": "Treat A X Y and flags as volatile across handlers",
+    "stack": "Cancel jumps to FinishEventChain. A handler inherits the caller return. The pop path has its own JSR",
+    "effects": "Cancel clears depth. Other paths can replace the current script and operate on scene state"
+  },
+  {
+    "name": "WriteEventFlag",
+    "at": "C03727",
+    "end": "C03756",
+    "caller": "C027FC",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Replace one four-bit scenario value",
+    "inputs": "A low nibble, eight-bit ID in dpEventArgument",
+    "result": "Even ID replaces high nibble. Odd ID replaces low nibble",
+    "clobbers": "A contains the merged byte. Flags volatile",
+    "stack": "Save X. PHP preserves the discarded ID bit until PLP after address calculation",
+    "effects": "Shift the argument right in place, clear its high byte and merge through dpEventTemp into 7E:F46A plus ID divided by two"
+  },
+  {
+    "name": "PopEventRange",
+    "at": "C03756",
+    "end": "C03783",
+    "caller": "C01BC2",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Resume the nearest incomplete caller range",
+    "inputs": "Depth counts live five-byte event stack entries",
+    "result": "Skip exhausted ranges. Restore cursor bank only on the first nonempty continuation",
+    "clobbers": "A X and flags, also Y across final cleanup",
+    "stack": "The script stack is independent of S. Empty depth tail-branches into FinishEventChain",
+    "effects": "Consume depth, replace cursor and limit, or drain the text slot and clear active state"
+  },
+  {
+    "name": "AllocateTextTile",
+    "at": "FF29CA",
+    "end": "FF2A0F",
+    "caller": "FF1F78",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Reserve a free glyph group and recompose its tile number",
+    "inputs": "Right tile, current slot below FF and at least one reachable free group",
+    "result": "X is the allocated group. dpRightTile is its tile number",
+    "clobbers": "A X flags and dpGlyphOffset",
+    "stack": "No stack growth when the search wraps",
+    "effects": "Write slot plus one into the group owner. Search wraps to 20 after FF and has no full-pool escape"
+  },
+  {
+    "name": "ShiftGlyphBuffer",
+    "at": "FF2921",
+    "end": "FF293C",
+    "caller": "FF2067",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Promote both right tile halves to the left",
+    "inputs": "dpGlyphBuffer points into WRAM with 128 accessible bytes",
+    "result": "X ends at base plus 32 and Y at zero",
+    "clobbers": "A X Y and flags",
+    "stack": "No local stack use",
+    "effects": "Copy 32 bytes from +20 to +00 and from +60 to +40, retaining both source strips"
+  },
+  {
+    "name": "ReadTerrainCell",
+    "at": "C05BC6",
+    "end": "C05BFD",
+    "caller": "C04CE8",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Read a cell and cache its two property words",
+    "inputs": "Byte coordinates inside mapped grid, valid long pointer and one extra readable byte",
+    "result": "A low is the cell ID. X is four times the ID",
+    "clobbers": "A X and flags",
+    "stack": "Save Y across the long read and the word ID across lookup",
+    "effects": "Uses the hardware multiplier for Y times width, then reads F9:A400 plus X into terrain and flags"
+  },
+  {
+    "name": "SkipActorOpcode",
+    "at": "C05740",
+    "end": "C0574C",
+    "caller": "C05E48",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Advance the current actor script by one byte",
+    "inputs": "Y selects a live object record",
+    "result": "16-bit cursor advances modulo 65536",
+    "clobbers": "A and increment flags",
+    "stack": "No local stack use",
+    "effects": "Update wObjectCursor indexed by Y without carrying into the bank"
+  },
+  {
+    "name": "SaveSelectedSlot",
+    "at": "C5ECF6",
+    "end": "C5ED2A",
+    "caller": "C5ECE9",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Serialize live party and shared fields to one slot",
+    "inputs": "Valid zero-based slot in menuResult+1, prepared pack pointer and active display service",
+    "result": "Six party records followed by shared data, then selected slot becomes current",
+    "clobbers": "Treat A X Y and flags as volatile",
+    "stack": "Balanced pack, wait and store calls. Slot writer has its own frame",
+    "effects": "Stride 80 in WRAM, offset 2 in buffer. Write checksum and payload before sLastSlot"
+  },
+  {
+    "name": "LoadSelectedSlot",
+    "at": "C5EE1A",
+    "end": "C5EE57",
+    "caller": "C5ECE1",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Expand a previously validated slot",
+    "inputs": "Valid slot and buffer pointer. Operation zero must come from a validated selection",
+    "result": "Normal path returns A zero, restores shared data and template fields, records last slot",
+    "clobbers": "A X Y and flags volatile",
+    "stack": "Near calls, immediate return on incoming clear Z restored by the copy helper",
+    "effects": "CopySlotToBuffer restores P. The BNE is not an independent checksum guard. Bad direct loads can alter WRAM"
+  },
+  {
+    "name": "PackMemberRun",
+    "at": "C5EF17",
+    "end": "C5EF30",
+    "caller": "C5EF5D",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Pack one nonempty span of a party member",
+    "inputs": "X member offset, rosterField byte, positive rosterLength, pointer and Y output offset",
+    "result": "Advance Y by length and consume the count",
+    "clobbers": "A Y flags and high byte of rosterField",
+    "stack": "Save X as a word",
+    "effects": "Copy from F000 plus X plus field to long roster buffer. Zero length would iterate 256 times"
+  },
+  {
+    "name": "UnpackMemberRun",
+    "at": "C5EF30",
+    "end": "C5EF49",
+    "caller": "C5F02A",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Restore one packed span of a party member",
+    "inputs": "X member offset, byte field and nonzero length, pointer and Y input offset",
+    "result": "Advance Y by length and consume the count",
+    "clobbers": "A Y flags and high byte of rosterField",
+    "stack": "Save X as a word",
+    "effects": "Copy the long buffer into the selected party fields without initializing omitted bytes"
+  },
+  {
+    "name": "AddOneBagItem",
+    "at": "C56060",
+    "end": "C560B1",
+    "caller": "C55B9D",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Increment or allocate one inventory stack",
+    "inputs": "menuResult item ID, FF for no item",
+    "result": "A low 0 on success or FF input, 1 at cap, 2 without room",
+    "clobbers": "A low and shopStep. P restored so test A explicitly",
+    "stack": "Save P and X around both searches",
+    "effects": "Scan 32 pairs twice, preferring a live match over an empty count. No count exceeds 99 for valid input"
+  },
+  {
+    "name": "RemoveOneBagItem",
+    "at": "C560B1",
+    "end": "C560D9",
+    "caller": "C55BCE",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Consume one inventory item",
+    "inputs": "FF or an ID with a live stack. Missing IDs can run beyond the bag",
+    "result": "Last copy sets ID to FF. FF input does nothing",
+    "clobbers": "A low. P restored, no status code",
+    "stack": "Preserve P and X",
+    "effects": "Advance X before testing count and modify the previous pair. No upper search bound"
+  },
+  {
+    "name": "HeroTemplateIndex",
+    "at": "C59832",
+    "end": "C59848",
+    "caller": "C592A1",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Convert the selected member ID to template displacement",
+    "inputs": "Low byte of wProtagonist within the 48-record domain",
+    "result": "X contains ID times 48 for MemberTemplates",
+    "clobbers": "A X and flags",
+    "stack": "No local stack use",
+    "effects": "Direct word 38 holds the times-sixteen partial product. No pointer validation"
+  },
+  {
+    "name": "ApplyLegendWave",
+    "at": "FF476B",
+    "end": "FF479F",
+    "caller": "FF34F9",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Refresh the prologue vertical-scroll transfer",
+    "inputs": "Phase FF disables updates. Otherwise use a valid wave and active HDMA shadow",
+    "result": "Disabled returns without modifying the descriptor. Enabled queues channel 3",
+    "clobbers": "Treat A X Y and flags as volatile",
+    "stack": "Near update before programming the channel",
+    "effects": "Withdraw then set pending bit 3 around writes of mode 42, port 10 and indirect table 7E:D780"
+  },
+  {
+    "name": "SplitAtlasBgr",
+    "at": "C515E8",
+    "end": "C51606",
+    "caller": "C50489",
+    "mode": [
+      0,
+      0,
+      126,
+      1536
+    ],
+    "purpose": "Separate a BGR555 color in place",
+    "inputs": "Direct word 06 with bit 15 clear",
+    "result": "Bytes 06,07,08 are red, green and blue",
+    "clobbers": "A low. P restored",
+    "stack": "PHP plus two successive single-byte A saves",
+    "effects": "Destructive shift of 07 carries the green high bits into the low byte. A set bit 15 leaks into blue"
+  },
+  {
+    "name": "AtlasDivide16",
+    "at": "C52085",
+    "end": "C520B7",
+    "caller": "C51AEC",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Unsigned restoring division in sixteen shifts",
+    "inputs": "Direct words 06 dividend, 0A divisor",
+    "result": "06 and 08 hold quotient. 0A holds remainder. Zero divisor produces FFFF and the dividend",
+    "clobbers": "A word, P restored",
+    "stack": "Preserve P and X, use eight double steps",
+    "effects": "Overwrites both inputs and quotient workspace 08. No shared hardware divider"
+  },
+  {
+    "name": "IndexArmySquad",
+    "at": "C387B2",
+    "end": "C387BE",
+    "caller": "C362B0",
+    "mode": [
+      0,
+      32,
+      127,
+      768
+    ],
+    "purpose": "Convert squad index to a record offset",
+    "inputs": "A byte squad index",
+    "result": "X receives eight times index",
+    "clobbers": "A X and flags, multiplier state",
+    "stack": "One local multiply call",
+    "effects": "Write factor, multiplier and product. Does not validate the resulting pointer"
+  },
+  {
+    "name": "DivideArmyByte",
+    "at": "C3228B",
+    "end": "C322BC",
+    "caller": "C32096",
+    "mode": [
+      0,
+      32,
+      127,
+      768
+    ],
+    "purpose": "Divide a word by one byte with zero guards",
+    "inputs": "armyDividend and armyMultiplier available",
+    "result": "Zero dividend clears both results. Zero divisor preserves dividend as quotient. Otherwise return quotient and remainder",
+    "clobbers": "A and flags",
+    "stack": "No local stack use",
+    "effects": "Write the quotient and remainder words. Six NOPs separate the divisor store from the result read"
+  },
+  {
+    "name": "TestBracketSlot",
+    "at": "C5C4B4",
+    "end": "C5C4E5",
+    "caller": "C5C59C",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Read one tournament history bit",
+    "inputs": "A slot, low nibble of bracketArgument selects round",
+    "result": "A returns masked bit. Test A again because PLY changes N and Z",
+    "clobbers": "A flags and bracket scratch",
+    "stack": "Save Y as a word",
+    "effects": "Read history plus twice round plus slot bit 3. Bit order is MSB first within either byte"
+  },
+  {
+    "name": "EliminateBracketSlot",
+    "at": "C5C4E5",
+    "end": "C5C51B",
+    "caller": "C5C625",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Clear a bracket survivor flag",
+    "inputs": "A slot, bracketArgument low nibble selects round",
+    "result": "A is the updated history byte. Elimination is idempotent",
+    "clobbers": "A flags and bracket scratch",
+    "stack": "Save Y. PLY overwrites result N and Z",
+    "effects": "Clear just the selected MSB-first bit in the two-byte round record"
+  },
+  {
+    "name": "EvaluateTradeCondition",
+    "at": "C406E0",
+    "end": "C40738",
+    "caller": "C405D9",
+    "mode": [
+      0,
+      0,
+      126,
+      2560
+    ],
+    "purpose": "Fold the clauses in a market rule",
+    "inputs": "Low A is a valid rule ID with nonempty EF offset range",
+    "result": "A is the zero-extended accumulated byte, initial value zero",
+    "clobbers": "A X Y and flags. Eight-bit index mode truncates both indices",
+    "stack": "Indexed near handlers use the same bank. Nested predicates must protect the cursor",
+    "effects": "Predicate PC walks to the next offset. Connector bit 7 complements the clause, bit 0 selects AND over OR"
+  },
+  {
+    "name": "NormalizeTradeValue",
+    "at": "C4041A",
+    "end": "C4044D",
+    "caller": "C40387",
+    "mode": [
+      0,
+      0,
+      126,
+      2560
+    ],
+    "purpose": "Extract an aligned precision window from a multiword unsigned value",
+    "inputs": "A input pointer, Y positive width and X positive precision in range",
+    "result": "Exponent is the nonnegative start bit. Aligned window is marketScale and marketShiftBytes",
+    "clobbers": "A X Y and flags plus bit-test workspace",
+    "stack": "Save and recover each scan position on the stack",
+    "effects": "Destructively consume precision and rotate bits through both output words. The source remains in place"
+  },
+  {
+    "name": "SetFirstTradeDelay",
+    "at": "C42D89",
+    "end": "C42D9C",
+    "caller": "C43179",
+    "mode": [
+      0,
+      0,
+      126,
+      2560
+    ],
+    "purpose": "Arm first-side tactic delay",
+    "inputs": "tacticOffset indexes an eight-byte tactic. Message word already selected",
+    "result": "A word returns the tactic message",
+    "clobbers": "A X and flags. Exit A16 and X16",
+    "stack": "Indexed dispatch uses the normal near return",
+    "effects": "EF:1CD4 plus offset supplies both wTradeSideOne and wTradeDelayOne"
+  },
+  {
+    "name": "RollBattleRange",
+    "at": "C2032E",
+    "end": "C20379",
+    "caller": "C20381",
+    "mode": [
+      0,
+      32,
+      126,
+      2304
+    ],
+    "purpose": "Select a bounded random value for battle logic",
+    "inputs": "Low and high bytes, cursor below 0400",
+    "result": "Increasing range returns low plus byte modulo inclusive width. Equal or reversed bounds yield zero without consuming RNG",
+    "clobbers": "A X and flags plus divider workspace",
+    "stack": "Save the lower byte only on the sampled path",
+    "effects": "Result overwrites battleRandomLow. Advance the table index modulo 1024 only on a draw"
+  },
+  {
+    "name": "LocateBattleActor",
+    "at": "C2BF07",
+    "end": "C2BF33",
+    "caller": "C21FAF",
+    "mode": [
+      0,
+      32,
+      126,
+      2304
+    ],
+    "purpose": "Resolve a tagged battle actor to a record",
+    "inputs": "battleCommandSide low seven bits select a valid actor, bit 7 selects enemy",
+    "result": "X becomes index times 128, battleActor gets offset plus 2000 for enemy or 2280 for party",
+    "clobbers": "A X and flags",
+    "stack": "Near call into an interior shift entry sharing the times-sixteen tail",
+    "effects": "Write the direct-page actor pointer. Does not reject invalid tags"
+  },
+  {
+    "name": "StepBattleTracks",
+    "at": "C13A28",
+    "end": "C13A66",
+    "caller": "C13A10",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Process one turn of each occupied track",
+    "inputs": "Nonempty used byte count divisible by 31, valid command streams",
+    "result": "Re-fetch active slots until inactive or yield. OR control into ended-track state",
+    "clobbers": "A X Y and flags plus handler workspace",
+    "stack": "Calls the dispatcher. Its selected tail returns directly to this loop",
+    "effects": "Advance each PC by the post-handler length. A zero length without yield or deactivation risks a spin"
+  },
+  {
+    "name": "DispatchBattleCommand",
+    "at": "C13A66",
+    "end": "C13AE1",
+    "caller": "C13A32",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Choose a presentation handler and enforce descriptor gates",
+    "inputs": "Y active track byte offset, readable opcode and four lookahead bytes in E9 or EA",
+    "result": "Side rejection returns before the handler. A busy transfer can insert one wait",
+    "clobbers": "A X flags and handler-dependent memory. Loop requires Y retained",
+    "stack": "Save Y over the wait. Indirect JMP passes the original JSR return to the selected handler",
+    "effects": "Prefetch parameters, load four-byte descriptor. Party-only rejects a negative actor. Enemy-only rejects a nonnegative actor"
+  },
+  {
+    "name": "ClearBattleTracks",
+    "at": "C139EE",
+    "end": "C13A04",
+    "caller": "C101A1",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Reset the presentation track pool",
+    "inputs": "Exclusive access to the track buffer",
+    "result": "Zero used bytes and all sixty 31-byte entries",
+    "clobbers": "A low X and flags",
+    "stack": "No local stack use",
+    "effects": "Clear 0744 bytes from the first track PC before resetting the byte count"
+  },
+  {
+    "name": "CountActiveTracks",
+    "at": "C13AE1",
+    "end": "C13B03",
+    "caller": "C13A16",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Count active slots, including reserved reactions",
+    "inputs": "Nonempty used byte count divisible by 31 within capacity",
+    "result": "Byte 0D64 counts controls with bit 7 set",
+    "clobbers": "A Y and flags",
+    "stack": "No local stack use",
+    "effects": "Use carry after ASL to add a single bit per slot. Overwrites shared presentation scratch"
+  },
+  {
+    "name": "WriteDsp",
+    "at": "0797",
+    "end": "079C",
+    "caller": "0213",
+    "mode": "P=0",
+    "purpose": "Commit one DSP register through the latched selector",
+    "inputs": "Y register address, A data byte",
+    "result": "DSP address and data ports updated in that order",
+    "clobbers": "Registers and flags preserved by the two stores",
+    "stack": "Only the CALL return pair or an inherited tail return",
+    "effects": "F2 changes even if the written DSP register has no persistent value"
+  },
+  {
+    "name": "ReleaseBaseVoices",
+    "at": "0FD8",
+    "end": "0FFB",
+    "caller": "0FC9",
+    "mode": "P=0",
+    "purpose": "Release the base group while respecting the effects mask",
+    "inputs": "EffectMask identifies slots retained by the other group",
+    "result": "Unclaimed bits are queued for key off and removed from key on",
+    "clobbers": "A becomes FF. N and Z volatile",
+    "stack": "No explicit pushes",
+    "effects": "Clear base activity, echo, pitch modulation and noise. Reset BC and BD to FF and mask 8A through 8C"
+  },
+  {
+    "name": "SetTimerRate",
+    "at": "13E2",
+    "end": "13FA",
+    "caller": "17ED",
+    "mode": "P=0",
+    "purpose": "Choose timer zero target via a branch into an operand",
+    "inputs": "RequestArg byte. Direct page zero",
+    "result": "Zero gives 27. Nonzero selects 01 at the alternate entry and sets DriverFlags bit 5",
+    "clobbers": "A Y and arithmetic flags",
+    "stack": "Control handler returns via the dispatcher pair",
+    "effects": "Restart timer zero around the target write. The default path reads 01E8 into Y while the alternate path skips that load"
+  },
+  {
+    "name": "AddClamped",
+    "at": "1422",
+    "end": "1436",
+    "caller": "09E1",
+    "mode": "P=0",
+    "purpose": "Apply a signed byte adjustment with saturation",
+    "inputs": "Y unsigned base, A signed displacement",
+    "result": "A is the sum clamped to 0 through FF",
+    "clobbers": "A Y and arithmetic flags",
+    "stack": "Only the CALL return pair",
+    "effects": "B4 holds the base. Negative sums need carry to avoid clamping to zero"
+  },
+  {
+    "name": "WaitEchoTicks",
+    "at": "1436",
+    "end": "1453",
+    "caller": "0CB5",
+    "mode": "P=0",
+    "purpose": "Allow outstanding echo time to elapse while servicing the host",
+    "inputs": "X selects the delay byte in direct page. Timer one running",
+    "result": "A zero target skips the drain. Otherwise drain after enough nonzero timer observations",
+    "clobbers": "Assume A X Y and flags volatile across service calls",
+    "stack": "Temporarily push A around PollDuringMix",
+    "effects": "Reset D8. Counter reads acknowledge timer one. EchoElapsed supplies the initial count and each nonzero observation adds one"
+  },
+  {
+    "name": "AccumulateEchoTime",
+    "at": "1463",
+    "end": "146B",
+    "caller": "1117",
+    "mode": "P=0",
+    "purpose": "Collect pending echo delay ticks",
+    "inputs": "Timer one configured",
+    "result": "A and EchoElapsed receive the sum modulo 256",
+    "clobbers": "A and arithmetic flags",
+    "stack": "Only the CALL return pair",
+    "effects": "Reading FE acknowledges the four-bit counter. This path adds its entire reading"
+  },
+  {
+    "name": "ProgramEchoDelay",
+    "at": "148F",
+    "end": "14D4",
+    "caller": "1453",
+    "mode": "P=0",
+    "purpose": "Relocate and mute the echo buffer before enabling writes",
+    "inputs": "RequestedDelay contains a four-bit EDL setting",
+    "result": "PreviousDelay gets the old low nibble. ESA becomes F1 minus eight pages per unit",
+    "clobbers": "A Y and arithmetic flags",
+    "stack": "Balanced calls to WriteDsp",
+    "effects": "Set FLG bit 5, clear echo enable, feedback and both echo volumes. Restart timer one after updating EDL and ESA"
+  },
+  {
+    "name": "EnableEchoWrites",
+    "at": "14D4",
+    "end": "14E6",
+    "caller": "0CBB",
+    "mode": "P=0",
+    "purpose": "Resume DSP echo writes after the settling interval",
+    "inputs": "Echo area ready for writes",
+    "result": "FLG bit 5 cleared, other bits retained",
+    "clobbers": "A Y and condition flags",
+    "stack": "Accept a direct call or tail from the zero-delay path",
+    "effects": "Toggle timer one around an acknowledging read then perform DSP read-modify-write"
+  },
+  {
+    "name": "ReadTransferEntryWord",
+    "at": "1C51",
+    "end": "1C6E",
+    "caller": "1C43",
+    "mode": "P=0",
+    "purpose": "Read one word in the four-byte transfer directory",
+    "inputs": "A row, Y byte offset in the row",
+    "result": "YA receives the little-endian word",
+    "clobbers": "A Y and arithmetic flags",
+    "stack": "Push the low byte during the high byte read",
+    "effects": "Direct pair 96 points into 3100 plus four times row plus offset, including carry into the next page"
+  }
+]

@@ -1,0 +1,1 @@
+"""Independent Japanese completion review."""

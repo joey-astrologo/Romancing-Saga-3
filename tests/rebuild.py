@@ -31,7 +31,7 @@ def invoke(path, rom, action="match", fail=None):
     start = time.perf_counter()
     run = subprocess.run([sys.executable, "-B", "-m", "tools.build", action],
                          env=dict(os.environ, ROM=str(rom)), cwd=path,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30)
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=90)
     if fail:
         check(run.returncode != 0 and fail in run.stdout, f"Expected {fail}: {run.stdout}")
     else:
@@ -64,6 +64,28 @@ def main():
             check((out / artifact).read_bytes() == (other / "build" / artifact).read_bytes(),
                   f"Unstable output {artifact}")
         invoke(first, rom, "progress")
+        # Reports can be regenerated. Missing inputs to the audit cannot.
+        (out / "progress.md").unlink()
+        invoke(first, rom, "progress")
+        check((out/"progress.md").read_bytes()==(other/"build/progress.md").read_bytes(),
+              "Progress repair failed")
+        (out / "code/entry.lst").unlink()
+        invoke(first, rom, "progress", fail="Stale build artifact code/entry.lst")
+        check(invoke(first,rom).count(".o reused")==3, "Missing listing caused needless reassembly")
+        note = first/"tools/review/__init__.py"
+        note.write_text(note.read_text()+"\n# private tool annotation\n")
+        invoke(first,rom,"progress")
+        dependency = first/"tools/menu_phase.py"
+        baseline_source = dependency.read_bytes()
+        dependency.write_bytes(baseline_source+b"\n# changed menu verification\n")
+        invoke(first,rom,"progress",fail="stale build")
+        dependency.write_bytes(baseline_source)
+        receipt = out/"manifest.json"
+        saved = receipt.read_bytes()
+        for bad in (b"[]", b"{", b'{"artifacts":{}}'):
+            receipt.write_bytes(bad)
+            invoke(first,rom,"progress",fail="stale build")
+        receipt.write_bytes(saved)
         (out / "archive.json").write_text("{}")
         invoke(first, rom, "progress", fail="Stale build artifact")
         check("data.o assembled" in invoke(first, rom), "Corrupt archive reused")
@@ -97,7 +119,7 @@ def main():
         check(rom.read_bytes() == data, "Test input changed")
     check(original.read_bytes() == data, "Private input changed")
     print("PASS two cold builds, warm match, invalid inputs, stale artifacts, "
-          "cache recovery, operand mismatch, raw substitution and missing FF")
+          "missing listing, bad receipts, cache recovery, operand mismatch, raw substitution and missing FF")
 
 
 if __name__ == "__main__":

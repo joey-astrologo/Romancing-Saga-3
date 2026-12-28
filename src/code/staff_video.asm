@@ -110,6 +110,9 @@ ConfigureStaffVideoEnd:
 ; RTL. Count FFFF leaves the last high byte untouched.
 .BANK 43 SLOT 0
 .ORG $F097
+; Fixed-source DMA mode 1 alternates the ports for 65535 bytes.
+; EB:F0D5 is a zero source, not another instruction after RTL.
+.DEFINE StaffClearByte $F0D5
 .SECTION "ClearStaffVram" FORCE
 ClearStaffVram:
     lda.b #$00
@@ -119,7 +122,7 @@ ClearStaffVram:
     rep #$20
     lda.w #$0000
     sta.l VMADDL
-    lda.w #$F0D5
+    lda.w #StaffClearByte
     sta.l A1TL0
     lda.w #$FFFF
     sta.l DASL0

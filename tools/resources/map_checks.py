@@ -34,8 +34,15 @@ def grids(fields,w,h):
     return bytes(flags+terrain)
 
 
-def cell_case(p,w,h):
+def cell_case(p,w,h,operand=None):
     area = w*h
+    source = (f"""ldx.w #${p&65535:04X}
+stx.b $8D
+lda.b #${(p+BASE)>>16:02X}""" if operand is None else f"""rep #$20
+lda.l ${operand:06X}
+sta.b $8D
+sep #$20
+lda.l ${operand+2:06X}""")
     asm = BLANK+f"""ldx.w #$0000
 stx.b $19
 stx.w $D8F3
@@ -47,9 +54,7 @@ ldx.w #${w:04X}
 stx.w $D0D1
 lda.b #${h:02X}
 sta.w $D0CD
-ldx.w #${p&65535:04X}
-stx.b $8D
-lda.b #${(p+BASE)>>16:02X}
+{source}
 sta.b $8F
 jsl.l $FF0674
 jsl.l $FF0678"""

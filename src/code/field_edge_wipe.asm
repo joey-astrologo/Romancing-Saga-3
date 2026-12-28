@@ -184,16 +184,16 @@ DrawFieldEdgeAt58:
     lda.b #$02
     trb.b dpPendingHdma
     lda.b #$41
-    sta.l $004310
+    sta.l DMAP1
     lda.b #$26
-    sta.l $004311
+    sta.l BBAD1
     rep #$20
     lda.w #$C825
-    sta.l $004312
+    sta.l A1TL1
     sep #$20
     lda.b #$7E
-    sta.l $004314
-    sta.l $004317
+    sta.l A1B1
+    sta.l DASB1
     lda.b #$02
     tsb.b dpPendingHdma
     rts

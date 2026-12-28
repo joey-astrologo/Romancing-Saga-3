@@ -63,7 +63,7 @@ TryTradeGroupUnlockLoop0B:
     and.w #$00FF
     sta.b $08
     tay
-    lda.w #$FA97
+    lda.w #wTradeGroups
     sta.b tradeReadBits
     jsr.w TradeTestBit16
     bne TryTradeGroupUnlockAt35
@@ -84,7 +84,7 @@ TryTradeGroupUnlockAt35:
     sta.b $08
     bra TryTradeGroupUnlockAtA4
 TryTradeGroupUnlockAt42:
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeReadBits
     jsr.w AdvanceTradeSeed
     and.w #$00FF
@@ -92,13 +92,13 @@ TryTradeGroupUnlockAt42:
     lda.b $08
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b $0C
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     tax
 TryTradeGroupUnlockLoop5E:
     phx
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     and.w #$00FF
     pha
     tay
@@ -133,7 +133,7 @@ TryTradeGroupUnlockAt89:
 TryTradeGroupUnlockAt98:
     pla
     pla
-    lda.w #$FA97
+    lda.w #wTradeGroups
     sta.b tradeWriteBits
     ldy.b $08
     jsr.w TradeSetBit16
@@ -153,9 +153,9 @@ SelectTradeSupport:
     bcs SelectTradeSupportAt53
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b marketWork
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     tax
     tya
     and.w #$00FF
@@ -164,7 +164,7 @@ SelectTradeSupport:
     bcs SelectTradeSupportAt3C
     sta.b marketWorkMid
 SelectTradeSupportLoop21:
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     tay
     lda.w wTradeOwners,y
     cmp.b marketWorkMid
@@ -178,7 +178,7 @@ SelectTradeSupportAt35:
     bne SelectTradeSupportLoop21
     bra SelectTradeSupportAt53
 SelectTradeSupportAt3C:
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     tay
     lda.w wTradeOwners,y
     bpl SelectTradeSupportAt4E
@@ -297,7 +297,7 @@ ResolveTradeSupportAt44:
     sta.w wTradeFirmFlags,y
     rep #$30
     phy
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeWriteBits
     jsr.w TradeClearBit16
     pla
@@ -474,12 +474,12 @@ FindSupportTarget:
     bcs FindSupportTargetAt3D
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b marketWork
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     tax
 FindSupportTargetLoop15:
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     sep #$20
     cmp.w wTradeFirm
     rep #$30
@@ -524,10 +524,10 @@ FormatTacticPrice:
     asl a
     asl a
     tax
-    lda.l $EF1CD2,x
+    lda.l romTradeTactics+$2,x
     and.w #$00FF
     tay
-    lda.l $EF1CD1,x
+    lda.l romTradeTactics+$1,x
     and.w #$00FF
     ldx.w #$0000
     jsr.w FormatShiftedTradeAmount
@@ -600,7 +600,7 @@ DeriveBidUnitAt34:
     sta.b marketExponent
     stz.b $0C
     stz.b $0E
-    lda.l $004214
+    lda.l RDDIVL
     sta.b $0A
     lda.b marketExponent
     and.w #$00FF

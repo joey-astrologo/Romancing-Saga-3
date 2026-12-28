@@ -16,7 +16,7 @@ def render(report):
         "# Native coverage by subsystem",
         "",
         "Reproduce with `make regression`. After that, `make integration` refreshes this view in "
-        "`build/integration/coverage.md` using the existing paired captures.",
+        "`build/integration/coverage.md` using the existing paired captures. The ten original groups exclude the [extended routes](phase6.md#6i--gameplay).",
         "",
         "## Reviewed assembly",
         "",
@@ -34,7 +34,7 @@ def render(report):
     for key in sorted(groups):
         row(key, groups[key], cols)
     row("**Total**", {k: sum(g.get(k, 0) for g in groups.values()) for k in cols}, cols)
-    lines.extend(["", f"The audited contract register covers {t['contracts']:,} routines "
+    lines.extend(["", f"The original register (see [expanded contracts](routines.md)) covers {t['contracts']:,} routines "
                   f"({t['contract_bytes']:,} bytes). {t['isolated_sections']:,} section starts lack "
                   "a known incoming edge under the current static model. See the integration notes "
                   "for the interpretation of alternate entries and overlapping streams.",

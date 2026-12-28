@@ -6,21 +6,21 @@ ReceiveTransfer:
     inc a
     and a,#$7F
     mov WorkIndex,a
-At1103:
+WaitTransferSequence:
     mov a,HostToken
     cmp a,HostToken
-    bne At1103
+    bne WaitTransferSequence
     cmp x,HostToken
-    bne At110F
+    bne CheckNextToken
     mov HostToken,x
-At110F:
+CheckNextToken:
     cmp a,WorkIndex
-    bne At1103
+    bne WaitTransferSequence
     mov x,a
 NextTransfer:
-    bbc DriverFlags.0,At111A
-    call !Driver1463
-At111A:
+    bbc DriverFlags.0,LatchUploadAddress
+    call !AccumulateEchoTime
+LatchUploadAddress:
     movw ya,HostArg2
     movw TransferPtr,ya
     mov a,HostArg1
@@ -31,34 +31,34 @@ At111A:
     and a,#$07
     asl a
     cmp y,#$20
-    bcc At1159
+    bcc ForceLowRamReceiver
     cmp y,#$31
-    bne At1142
+    bne CheckSpecialBuffer
     push x
     push a
     set1 MixerFlags.2
     mov a,#$0F
-At1139:
+StopVoicesForUpload:
     mov RequestArg,a
-    call !Driver0FFB
+    call !StopSelectedEffects
     pop a
     pop x
-    bra At115B
-At1142:
+    bra StackTransferReturns
+CheckSpecialBuffer:
     cmp y,!$20C1
-    bne At115B
+    bne StackTransferReturns
     mov y,SpecialMask
-    beq At115B
+    beq StackTransferReturns
     push x
     push a
     mov a,#$C0
     tclr1 !SpecialMask
     tset1 !EffectMask
     mov a,#$10
-    bra At1139
-At1159:
+    bra StopVoicesForUpload
+ForceLowRamReceiver:
     mov a,#$00
-At115B:
+StackTransferReturns:
     mov y,a
 
 ; Return to NextTransfer after the selected handler, with two stacked addresses.
@@ -77,13 +77,13 @@ At115B:
     mov a,#$EC
     mov y,#$00
     mov [ScanPtr]+y,a
-At1178:
+WaitReceiverReady:
     cmp x,HostToken
-    beq At1178
-At117C:
+    beq WaitReceiverReady
+SampleReceiverToken:
     mov x,HostToken
     cmp x,HostToken
-    bne At117C
+    bne SampleReceiverToken
     mov a,#$EE
     mov HostArg1,a
     ret
@@ -101,86 +101,92 @@ RestoreMixerCall:
 ; Patch all three store addresses, then receive ports 1..3 and echo the token on port 0.
 ReceiveTriples:
     movw ya,TransferPtr
-    mov !$11BC,a
-    mov !$11BD,y
-    mov !$11C4,a
-    mov !$11C5,y
-    mov !$11CA,a
-    mov !$11CB,y
+    mov !TripleFirstPort+1,a
+    mov !TripleFirstPort+2,y
+    mov !TripleSecondPort+1,a
+    mov !TripleSecondPort+2,y
+    mov !TripleThirdPort+1,a
+    mov !TripleThirdPort+2,y
     mov y,#$00
-    bra At11B9
-At11B5:
+    bra ReceivePortBytes
+CheckTripleToken:
     cmp x,HostToken
-    bne At11D3
-At11B9:
+    bne ReadTripleToken
+ReceivePortBytes:
     mov a,HostArg1
+TripleFirstPort:
     mov !TransferPtr+y,a
     inc y
     mov HostToken,x
     mov a,HostArg2
+TripleSecondPort:
     mov !TransferPtr+y,a
     inc y
     mov a,HostArg3
+TripleThirdPort:
     mov !TransferPtr+y,a
     inc y
-    bmi At11ED
-At11CF:
+    bmi AdvanceTripleHalfPage
+WaitNextTriple:
     cmp x,HostToken
-    beq At11CF
-At11D3:
+    beq WaitNextTriple
+ReadTripleToken:
     mov x,HostToken
-    bpl At11B5
+    bpl CheckTripleToken
     cmp x,HostToken
-    bne At11D3
+    bne ReadTripleToken
     cmp x,#$E0
-    beq At120C
+    beq FinishTriples
     cmp x,#$FF
-    bne At11CF
+    bne WaitNextTriple
     mov a,#$F0
-    cbne HostArg1,At11CF
+    cbne HostArg1,WaitNextTriple
     mov RequestArg,a
     jmp !CheckIplReset
-At11ED:
+AdvanceTripleHalfPage:
     mov a,y
     and a,#$7F
     mov y,a
-    mov a,!$11BC
+    mov a,!TripleFirstPort+1
     eor a,#$80
-    bmi At1201
-    inc !$11BD
-    inc !$11C5
-    inc !$11CB
-At1201:
-    mov !$11BC,a
-    mov !$11C4,a
-    mov !$11CA,a
-    bra At11CF
-At120C:
+    bmi PatchTripleLowBytes
+    inc !TripleFirstPort+2
+    inc !TripleSecondPort+2
+    inc !TripleThirdPort+2
+PatchTripleLowBytes:
+    mov !TripleFirstPort+1,a
+    mov !TripleSecondPort+1,a
+    mov !TripleThirdPort+1,a
+    bra WaitNextTriple
+FinishTriples:
     ret
 
 ; The second receiver services the mixer during the transfer.
 ReceiveAndService:
     movw ya,TransferPtr
-    mov !$122C,a
-    mov !$122D,y
-    mov !$1234,a
-    mov !$1235,y
-    mov !$123A,a
-    mov !$123B,y
+    mov !ServicedFirstPort+1,a
+    mov !ServicedFirstPort+2,y
+    mov !ServicedSecondPort+1,a
+    mov !ServicedSecondPort+2,y
+    mov !ServicedThirdPort+1,a
+    mov !ServicedThirdPort+2,y
     mov y,#$00
-    bra At1229
-At1225:
+    bra ReceiveServicedPorts
+CheckServicedToken:
     cmp x,HostToken
     bne At124E
-At1229:
+ReceiveServicedPorts:
     mov a,HostArg1
+ServicedFirstPort:
     mov !TransferPtr+y,a
     inc y
     mov a,HostArg2
     mov HostToken,x
+ServicedSecondPort:
     mov !TransferPtr+y,a
     inc y
     mov a,HostArg3
+ServicedThirdPort:
     mov !TransferPtr+y,a
     inc y
     bmi At1268
@@ -197,7 +203,7 @@ At124A:
     beq At123F
 At124E:
     mov x,HostToken
-    bpl At1225
+    bpl CheckServicedToken
     cmp x,HostToken
     bne At124E
     cmp x,#$E0
@@ -212,16 +218,16 @@ At1268:
     mov a,y
     and a,#$7F
     mov y,a
-    mov a,!$122C
+    mov a,!ServicedFirstPort+1
     eor a,#$80
     bmi At127C
-    inc !$122D
-    inc !$1235
-    inc !$123B
+    inc !ServicedFirstPort+2
+    inc !ServicedSecondPort+2
+    inc !ServicedThirdPort+2
 At127C:
-    mov !$122C,a
-    mov !$1234,a
-    mov !$123A,a
+    mov !ServicedFirstPort+1,a
+    mov !ServicedSecondPort+1,a
+    mov !ServicedThirdPort+1,a
     bra At123F
 At1287:
     ret

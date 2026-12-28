@@ -10,7 +10,7 @@ CheckLocalFirm:
     asl a
     asl a
     tax
-    lda.l $EF0083,x
+    lda.l romFirms+$3,x
     jsr.w EvaluateTradeCondition
     sep #$30
     rts

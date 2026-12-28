@@ -809,16 +809,16 @@ MeasureArc:
     lda.w $ADAB,y
     bit.b #$01
     bne MeasureArcAt18
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     bra MeasureArcAt1C
 MeasureArcAt18:
-    lda.l $E6BD40,x
+    lda.l romArcB,x
 MeasureArcAt1C:
     sta.l WRMPYA
     lda.w wC1TrackAmplitude,y
     sta.l WRMPYB
     jsr.w WaitBattleMultiply
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D64
     stz.w $0D65
     rts

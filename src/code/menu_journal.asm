@@ -480,9 +480,9 @@ OpenMenuOptionsAt108:
     jsr.w DrawOptionValues
     lda.w wSoundMode
     lda.b #$F3
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.w wSoundMode
-    sta.l $001C01
+    sta.l cpuMailboxArg
     jsl.l ProcessSoundCommand
 OpenMenuOptionsAt12C:
     brl ToggleMenuRepeatAt27

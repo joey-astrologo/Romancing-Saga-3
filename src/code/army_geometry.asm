@@ -115,7 +115,7 @@ NextArmyMatrixLine:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $75
     lda.b $36
     sta.l WRMPYA
@@ -147,7 +147,7 @@ BuildArmyLineMatricesAt8C:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $75
     lda.b $38
     sta.l WRMPYA

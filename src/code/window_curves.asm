@@ -246,7 +246,7 @@ PlotCurvedLeftEdge:
     inc a
     sta.w $0D6F
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D68
     sep #$20
     lda.w wC1Radius
@@ -262,7 +262,7 @@ PlotCurvedLeftEdgeAt4A:
 PlotCurvedLeftEdgeLoop54:
     phx
     ldx.w $0D66
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     plx
     rep #$20
@@ -270,7 +270,7 @@ PlotCurvedLeftEdgeLoop54:
     sec
     sbc.w $0D68
     sta.w $0D65
-    lda.l $004217
+    lda.l RDMPYH
     and.w #$00FF
     sta.w $0D6A
     lda.w wC1Radius
@@ -349,7 +349,7 @@ PlotWindowCaps:
     inc a
     sta.w $0D6F
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D68
     sep #$20
     lda.w $0D79
@@ -357,7 +357,7 @@ PlotWindowCaps:
 PlotWindowCapsLoop65:
     phx
     ldx.w $0D66
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     plx
     rep #$20
@@ -368,7 +368,7 @@ PlotWindowCapsLoop65:
     sep #$20
     lda.w wC1CenterX
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     bcs PlotWindowCapsAt8C
     lda.b #$00
 PlotWindowCapsAt8C:
@@ -376,7 +376,7 @@ PlotWindowCapsAt8C:
     sta.w $0000,y
     lda.w wC1CenterX
     clc
-    adc.l $004217
+    adc.l RDMPYH
     bcc PlotWindowCapsAt9E
     lda.b #$FF
 PlotWindowCapsAt9E:
@@ -433,13 +433,13 @@ PlotAsymmetricCurve:
     sta.w $0D6F
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D68
     sep #$20
 PlotAsymmetricCurveLoop50:
     phx
     ldx.w $0D66
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     plx
     rep #$20
@@ -450,14 +450,14 @@ PlotAsymmetricCurveLoop50:
     sep #$20
     lda.w wC1CenterX
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     bcs PlotAsymmetricCurveAt77
     lda.b #$00
 PlotAsymmetricCurveAt77:
     sta.w $0000,x
     lda.w wC1CenterX
     clc
-    adc.l $004217
+    adc.l RDMPYH
     bcc PlotAsymmetricCurveAt86
     lda.b #$FF
 PlotAsymmetricCurveAt86:
@@ -1086,7 +1086,7 @@ MeasureRaySlopeAt30:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1EdgeStep
     sep #$20
     rts
@@ -1511,7 +1511,7 @@ DrawDescendingSpan:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1EdgeStep
     sep #$20
 DrawDescendingSpanLoop54:
@@ -1573,7 +1573,7 @@ DrawAscendingSpan:
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wC1EdgeStep
     sep #$20
 DrawAscendingSpanLoop54:
@@ -1676,7 +1676,7 @@ PlotForwardCurve:
 PlotForwardCurveLoop04:
     phx
     ldx.w $0D66
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     plx
     rep #$20
@@ -1685,7 +1685,7 @@ PlotForwardCurveLoop04:
     adc.w $0D68
     sta.w $0D65
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     rep #$20
     lda.w $0D6C
@@ -1748,7 +1748,7 @@ PlotReverseCurve:
 PlotReverseCurveLoop04:
     phx
     ldx.w $0D66
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     plx
     rep #$20
@@ -1757,7 +1757,7 @@ PlotReverseCurveLoop04:
     adc.w $0D68
     sta.w $0D65
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     sta.w $0D6A
     rep #$20
     lda.w $0D6C
@@ -1857,7 +1857,7 @@ PrepareSlopedCurve:
     clc
     adc.w #$0100
     sta.w $0D6C
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D68
     sep #$20
     rts
@@ -1930,7 +1930,7 @@ PlotRightCurve:
     clc
     adc.w #$0120
     sta.w $0D6A
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D68
     sep #$20
     lda.w wC1Radius
@@ -1938,7 +1938,7 @@ PlotRightCurve:
 PlotRightCurveLoop65:
     phx
     ldx.w $0D66
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     plx
     rep #$20
@@ -1947,7 +1947,7 @@ PlotRightCurveLoop65:
     adc.w $0D68
     sta.w $0D65
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     rep #$20
     and.w #$00FF
     sta.w $0D6C

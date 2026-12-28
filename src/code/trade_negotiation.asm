@@ -638,7 +638,7 @@ ConvertLeadingBid:
     xba
     ora.w #$0006
     pha
-    lda.l $004214
+    lda.l RDDIVL
     sta.b $00
     stz.b $02
     stz.b $04

@@ -436,6 +436,10 @@ UnpackExtraAtlasLayersEnd:
 ; D9:C400 supplies 16A0 bytes to 6000. Switch back to bank 7E.
 .BANK 5 SLOT 0
 .ORG $0436
+; 181 OBJ tiles include 117 blank cells. Moving the boundary to
+; the last nonzero tile would leave old VRAM visible in those slots.
+.DEFINE AtlasObjSource $D9C400
+.DEFINE AtlasObjTileCount 181
 .SECTION "UploadAtlasObjects" FORCE
 UploadAtlasObjects:
     lda.b #$80
@@ -449,9 +453,9 @@ UploadAtlasObjects:
     lda.b #$18
     sta.l BBAD0
     rep #$20
-    lda.w #$C400
+    lda.w #(AtlasObjSource & $FFFF)
     sta.l A1TL0
-    lda.w #$16A0
+    lda.w #(AtlasObjTileCount * 32)
     sta.l DASL0
     sep #$20
     lda.b #$D9
@@ -611,16 +615,16 @@ ConfigureAtlasLayersEnd:
 ConfigureAtlasHdma:
     jsr.w AdvanceAtlasClock
     lda.b #$43
-    sta.l $004340
+    sta.l DMAP4
     lda.b #$0F
-    sta.l $004341
+    sta.l BBAD4
     rep #$20
     lda.w #$38DA
-    sta.l $004342
+    sta.l A1TL4
     sep #$20
     lda.b #$7E
-    sta.l $004347
-    sta.l $004344
+    sta.l DASB4
+    sta.l A1B4
     lda.b #$02
     sta.l DMAP0
     sta.w wC5ChannelSetup
@@ -637,16 +641,16 @@ ConfigureAtlasHdma:
     sta.l A1B0
     sta.w $2B41
     lda.b #$00
-    sta.l $004310
+    sta.l DMAP1
     lda.b #$32
-    sta.l $004311
+    sta.l BBAD1
     rep #$20
     lda.w #$3772
-    sta.l $004312
+    sta.l A1TL1
     sep #$20
     lda.b #$7E
-    sta.l $004317
-    sta.l $004314
+    sta.l DASB1
+    sta.l A1B1
     lda.b #$41
     sta.l DMAP2
     lda.b #$26
@@ -946,7 +950,7 @@ OpenAtlasTransitionAt5B:
     nop
     nop
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wAtlasDeltaX
     lda.w wAtlasDeltaY
     sta.l WRDIVL
@@ -966,7 +970,7 @@ OpenAtlasTransitionAtA4:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wAtlasDeltaY
     lda.w #$8000
     sta.w wAtlasAccumX
@@ -1054,7 +1058,7 @@ RotateAtlasWindowAt47:
     lsr a
     sta.b $0A
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $06
     lda.b $0A
     sta.l WRMPYA
@@ -1064,7 +1068,7 @@ RotateAtlasWindowAt47:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $0A
     stz.b $07
     stz.b $0B
@@ -1329,7 +1333,7 @@ StartAtlasZoomAtAC:
     nop
     nop
     rep #$20
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wAtlasDeltaX
     lda.w wAtlasDeltaY
     sta.l WRDIVL
@@ -1345,7 +1349,7 @@ StartAtlasZoomAtAC:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.w wAtlasDeltaY
     lda.b atlasScrollX
     stz.w wAtlasAccumX

@@ -17,7 +17,7 @@ DrawActorOnMap:
     phx
     tax
     sep #$20
-    lda.l $F9A003,x
+    lda.l romFieldActors+$3,x
     ldx.b dpQueue0100Cursor
     rep #$20
     and.w #$00FF

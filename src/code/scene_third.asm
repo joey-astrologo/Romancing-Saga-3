@@ -1406,7 +1406,7 @@ MoveRadialPoolLoop07:
     lda.w wMovieQuadrant,x
     dec a
     sta.b $44
-    lda.l $004217
+    lda.l RDMPYH
     sta.l WRMPYA
     lda.w wMovieSlopeX,x
     sta.l WRMPYB
@@ -1414,7 +1414,7 @@ MoveRadialPoolLoop07:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $38
     stz.b $07
     lda.b $44
@@ -1443,7 +1443,7 @@ MoveRadialPoolAt57:
     nop
     nop
     nop
-    lda.l $004217
+    lda.l RDMPYH
     sta.b $38
     lda.b $44
     and.b #$02

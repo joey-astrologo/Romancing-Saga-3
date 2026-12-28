@@ -548,7 +548,7 @@ LocateBattleActor:
     rep #$20
     txa
     clc
-    adc.w #$2280
+    adc.w #wBattleParty
     sta.b battleActor
     sep #$20
     bra ReturnActorPointer

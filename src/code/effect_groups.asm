@@ -41,20 +41,20 @@ FxSetTwinScroll:
     stx.w $0C6C
     stz.w $0C6E
     lda.b #$0F
-    sta.l $004341
+    sta.l BBAD4
     lda.b #$11
     sta.l BBAD5
     lda.b #$42
-    sta.l $004340
+    sta.l DMAP4
     sta.l DMAP5
     lda.b #$7E
-    sta.l $004344
-    sta.l $004347
+    sta.l A1B4
+    sta.l DASB4
     sta.l A1B5
     sta.l DASB5
     rep #$20
     lda.w #$0C68
-    sta.l $004342
+    sta.l A1TL4
     sta.l A1TL5
     sep #$20
     lda.b #$30
@@ -378,11 +378,11 @@ FxWaveTargetColumns:
     sta.l WRMPYA
     ldx.w #$00FF
 FxWaveTargetColumnsLoop1E:
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     lda.b #$80
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     rep #$20
     and.w #$00FF
     clc
@@ -408,11 +408,11 @@ FxWaveTargetColumnsLoop1E:
     iny
     ldx.w #$00FF
 FxWaveTargetColumnsLoop56:
-    lda.l $E6BE40,x
+    lda.l romWaveHeights,x
     sta.l WRMPYB
     lda.b #$80
     sec
-    sbc.l $004217
+    sbc.l RDMPYH
     rep #$20
     and.w #$00FF
     clc
@@ -1060,14 +1060,14 @@ FxShapeSplitScrollLoop18:
     ldx.w $0D64
     lda.b #$00
     sec
-    sbc.l $E6BE40,x
+    sbc.l romWaveHeights,x
     sta.l WRMPYB
     dex
     dex
     dex
     stx.w $0D64
     plx
-    lda.l $004217
+    lda.l RDMPYH
     rep #$20
     and.w #$00FF
     asl a
@@ -1527,7 +1527,7 @@ FxScaleVerticalBandsAt1C:
     sta.l WRDIVB
     jsr.w WaitBattleMultiply
     jsr.w WaitBattleMultiply
-    lda.l $004214
+    lda.l RDDIVL
     sta.w $0D64
     stz.w $0D65
     phy
@@ -1579,7 +1579,7 @@ FxSlopeAboveTarget:
     lda.w wC1TrackSigns,y
     and.w #$01FF
     tax
-    lda.l $E6BC40,x
+    lda.l romArcA,x
     and.w #$00FF
     asl a
     asl a

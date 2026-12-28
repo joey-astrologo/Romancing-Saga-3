@@ -10,7 +10,7 @@ def replay(root, output, rom, image, probe, case, *, fixture=False, refresh=Fals
     folder.mkdir(parents=True, exist_ok=True)
     path = (folder/"probe.lua").resolve()
     script = (src/"routes.lua").read_bytes()+b"\n"
-    if probe in ("field", "collision", "maps", "motion"):
+    if probe in ("field", "collision", "maps", "motion", "map_patch"):
         script += (src/"field_control.lua").read_bytes()
     script += (src/(probe+".lua")).read_bytes()
     if not path.exists() or path.read_bytes() != script:
@@ -53,8 +53,28 @@ def room_state(root, output, rom, image):
     return (output/"room/katarina"/image/"state.mss").read_bytes()
 
 
+def forest_phase(trace):
+    line, end = trace.splitlines()
+    phase = tuple(map(int,line.split()))
+    require(end=="DONE phase" and len(phase)==5, "Incomplete forest clock sample")
+    return phase
+
+
 def forest_state(root, output, rom, image):
-    trace = replay(root, output, rom, image, "forest", "julian", save=True)
-    rows, _ = read(trace, "julian", 9801)
-    require(rows == [(9800, "forest", 0, 0, 0x250, 96, 464, 6, 75)], "Julian forest state")
-    return (output/"forest"/"julian"/image/"state.mss").read_bytes()
+    # The battle RNG index is seeded from play time. Identify the original
+    # controller fixture before starting a battle. Never reroll a result.
+    script = (root/"tests/mesen/forest_phase.lua").resolve()
+    phases = []
+    for i in range(24):
+        folder = output if not i else output/"forest/clocks"/str(i)
+        trace = replay(root, folder, rom, image, "forest", "julian", save=True)
+        rows, _ = read(trace, "julian", 9801)
+        require(rows == [(9800, "forest", 0, 0, 0x250, 96, 464, 6, 75)], "Julian forest state")
+        path = folder/"forest/julian"/image
+        seed = (path/"state.mss").read_bytes()
+        phase = forest_phase(capture(rom,script,path/"phase",False,scenario="phase",seed=seed))
+        if phase == (40,53,1189,161,464):
+            return seed
+        phases.append(phase)
+        print(f"  retained alternate forest checkpoint {i} for {image} at {phase}")
+    raise ValueError(f"Missing forest clock fixture for {image}, saw {phases}")

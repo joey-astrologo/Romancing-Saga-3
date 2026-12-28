@@ -425,7 +425,7 @@ RestoreArmorFlagLoop03:
     jsr.w MultiplyBattleBytes
     sep #$20
     ldx.b battleDividend
-    lda.l $FE0188,x
+    lda.l romArmor+$8,x
     bit.b #$40
     beq RestoreArmorFlagAt2B
     ldy.w #$0007

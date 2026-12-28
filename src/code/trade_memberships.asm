@@ -19,9 +19,9 @@ OpenTradeGroupReport:
     stz.b ledgerHeight
     stz.b tradeTextY
     stz.b $C2
-    lda.l $004214
+    lda.l RDDIVL
     asl a
-    adc.l $004214
+    adc.l RDDIVL
     cmp.b #$09
     bcs OpenTradeGroupReportAt35
     lda.b #$09
@@ -575,7 +575,7 @@ DrawTradeGroupMembers:
     lda.w #$0400
     sta.b tradeTextX
     stz.b tradeTextY
-    lda.w #$FA49
+    lda.w #wTradeHoldings
     sta.b tradeReadBits
     lda.b ledgerAfter
     and.w #$00FF
@@ -602,17 +602,17 @@ SumTradeMembers:
     pha
     asl a
     tax
-    lda.l $EF1C02,x
+    lda.l romGroupMembersOffsets+$2,x
     sta.b $8C
     stz.b $8E
     stz.b $90
     lda.w #$FFFE
     sta.b $92
-    lda.l $EF1C00,x
+    lda.l romGroupMembersOffsets,x
     tax
 SumTradeMembersLoop17:
     phx
-    lda.l $EF1A80,x
+    lda.l romGroupMembers,x
     and.w #$00FF
     pha
     tay

@@ -217,9 +217,9 @@ DrawTacticDescription:
     asl a
     asl a
     tax
-    lda.l $EF1CD2,x
+    lda.l romTradeTactics+$2,x
     tay
-    lda.l $EF1CD1,x
+    lda.l romTradeTactics+$1,x
     and.w #$00FF
     ldx.w #$0000
     jsr.w FormatShiftedTradeAmount

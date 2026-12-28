@@ -31,7 +31,7 @@ FieldCosineAt27:
 FieldCosineAt2D:
     tax
     sep #$20
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.l WRMPYA
     lda.b dpPolyRadius
     sta.l WRMPYB
@@ -42,13 +42,13 @@ FieldCosineAt2D:
     cmp.w #$010E
     bcs FieldCosineAt56
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     eor.b #$FF
     inc a
     rts
 FieldCosineAt56:
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     rts
 FieldCosineEnd:
 .ENDS
@@ -82,7 +82,7 @@ FieldSineAt23:
 FieldSineAt27:
     tax
     sep #$20
-    lda.l $E15626,x
+    lda.l romQuarterCircle,x
     sta.l WRMPYA
     lda.b dpPolyRadius
     sta.l WRMPYB
@@ -91,13 +91,13 @@ FieldSineAt27:
     cmp.w #$00B4
     bcc FieldSineAt4B
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     eor.b #$FF
     inc a
     rts
 FieldSineAt4B:
     sep #$20
-    lda.l $004217
+    lda.l RDMPYH
     rts
 FieldSineEnd:
 .ENDS
@@ -178,7 +178,7 @@ TraceFieldEdgeAt44:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.l WRMPYA
     lda.b dpEdgeDY
     sta.l WRMPYB
@@ -624,16 +624,16 @@ SwapFieldPolygon:
     lda.b #$02
     trb.b dpPendingHdma
     lda.b #$41
-    sta.l $004310
+    sta.l DMAP1
     lda.b #$26
-    sta.l $004311
+    sta.l BBAD1
     rep #$20
     lda.w #$C825
-    sta.l $004312
+    sta.l A1TL1
     sep #$20
     lda.b #$7E
-    sta.l $004314
-    sta.l $004317
+    sta.l A1B1
+    sta.l DASB1
     lda.b #$02
     tsb.b dpPendingHdma
     rts

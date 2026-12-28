@@ -5,7 +5,7 @@
 SetFirstTradeDelay:
     ldx.b tacticOffset
     sep #$20
-    lda.l $EF1CD4,x
+    lda.l romTradeTactics+$4,x
     sta.w wTradeSideOne
     sta.w wTradeDelayOne
     rep #$30
@@ -14,6 +14,11 @@ SetFirstTradeDelay:
 SetFirstTradeDelayEnd:
 .ENDS
 
+.DEFINE TradeBlockRoll $0010
+
+; XBA centers the variable result on the sign boundary. A negative
+; add that clears C has crossed zero. A positive add that sets C has
+; crossed FFFF. The block flag is consumed even on an unopposed roll.
 ; Random signed movement around 8000. The positive path can be blocked by
 ; effect bit 4. On overflow or underflow record a result and stop motion.
 .BANK 4 SLOT 0
@@ -23,7 +28,7 @@ RollTradeGaugeFirst:
     lda.w #$0002
     tsb.b tacticUpdate
     ldx.b tacticOffset
-    lda.l $EF1CD4,x
+    lda.l romTradeTactics+$4,x
     and.w #$00FF
     tay
     ldx.w #$0080
@@ -33,41 +38,41 @@ RollTradeGaugeFirst:
     sec
     sbc.w #$8000
     sta.b $8C
-    bpl RollTradeGaugeFirstAt35
+    bpl CheckFirstRollBlock
     jsr.w TradeCue197E
     clc
     lda.b $8C
     adc.b tradeGauge
-    bcs RollTradeGaugeFirstAt33
+    bcs FinishFirstLoss
     dec.b tradeResult
     stz.b tradeDrive
     stz.b tradeVelocity
     lda.w #$0000
-RollTradeGaugeFirstAt33:
-    bra RollTradeGaugeFirstAt5F
-RollTradeGaugeFirstAt35:
+FinishFirstLoss:
+    bra CommitFirstRoll
+CheckFirstRollBlock:
     inc.b tacticAttempts
     lda.w wTradeEffects
-    bit.w #$0010
-    beq RollTradeGaugeFirstAt4C
-    lda.w #$0010
+    bit.w #TradeBlockRoll
+    beq RaiseOnFirstRoll
+    lda.w #TradeBlockRoll
     trb.w wTradeEffects
     jsr.w TradeCue197C
     lda.w #$0016
     rts
-RollTradeGaugeFirstAt4C:
+RaiseOnFirstRoll:
     jsr.w TradeCue197A
     clc
     lda.b $8C
     adc.b tradeGauge
-    bcc RollTradeGaugeFirstAt5F
+    bcc CommitFirstRoll
     inc.b tradeResult
     stz.b tradeDrive
     stz.b tradeVelocity
     lda.w #$FFFF
-RollTradeGaugeFirstAt5F:
+CommitFirstRoll:
     sta.b tradeGauge
-    lda.w #$0010
+    lda.w #TradeBlockRoll
     trb.w wTradeEffects
     lda.b tacticMessage
     rts
@@ -82,7 +87,7 @@ RollTradeGaugeSecond:
     lda.w #$0002
     tsb.b tacticUpdate
     ldx.b tacticOffset
-    lda.l $EF1CD4,x
+    lda.l romTradeTactics+$4,x
     and.w #$00FF
     tay
     ldx.w #$0080
@@ -92,41 +97,41 @@ RollTradeGaugeSecond:
     sec
     sbc.w #$8000
     sta.b $8C
-    bpl RollTradeGaugeSecondAt4C
+    bpl RaiseOnSecondRoll
     inc.b tacticAttempts
     lda.w wTradeEffects
-    bit.w #$0010
-    beq RollTradeGaugeSecondAt37
-    lda.w #$0010
+    bit.w #TradeBlockRoll
+    beq LowerOnSecondRoll
+    lda.w #TradeBlockRoll
     trb.w wTradeEffects
     jsr.w TradeCue197C
     lda.w #$0016
     rts
-RollTradeGaugeSecondAt37:
+LowerOnSecondRoll:
     jsr.w TradeCue197A
     clc
     lda.b $8C
     adc.b tradeGauge
-    bcs RollTradeGaugeSecondAt4A
+    bcs FinishSecondLoss
     dec.b tradeResult
     stz.b tradeDrive
     stz.b tradeVelocity
     lda.w #$0000
-RollTradeGaugeSecondAt4A:
-    bra RollTradeGaugeSecondAt5F
-RollTradeGaugeSecondAt4C:
+FinishSecondLoss:
+    bra CommitSecondRoll
+RaiseOnSecondRoll:
     jsr.w TradeCue197E
     clc
     lda.b $8C
     adc.b tradeGauge
-    bcc RollTradeGaugeSecondAt5F
+    bcc CommitSecondRoll
     inc.b tradeResult
     stz.b tradeDrive
     stz.b tradeVelocity
     lda.w #$FFFF
-RollTradeGaugeSecondAt5F:
+CommitSecondRoll:
     sta.b tradeGauge
-    lda.w #$0010
+    lda.w #TradeBlockRoll
     trb.w wTradeEffects
     lda.b tacticMessage
     rts
@@ -142,7 +147,7 @@ RaiseTradeGauge:
     tsb.b tacticUpdate
     jsr.w TradeCue197A
     ldx.b tacticOffset
-    lda.l $EF1CD4,x
+    lda.l romTradeTactics+$4,x
     and.w #$00FF
     tax
     ldy.w #$0080
@@ -172,7 +177,7 @@ LowerTradeGauge:
     tsb.b tacticUpdate
     jsr.w TradeCue197A
     ldx.b tacticOffset
-    lda.l $EF1CD4,x
+    lda.l romTradeTactics+$4,x
     and.w #$00FF
     tax
     ldy.w #$0080
@@ -205,7 +210,7 @@ BoostTradePowerTwo:
     jsr.w TradeCue1981
     sep #$20
     ldx.b tacticOffset
-    lda.l $EF1CD4,x
+    lda.l romTradeTactics+$4,x
     clc
     adc.w wTradePowerTwo
     bcc BoostTradePowerTwoAt18
@@ -230,7 +235,7 @@ CutTradePowerTwo:
     ldx.b tacticOffset
     lda.w wTradePowerTwo
     sec
-    sbc.l $EF1CD4,x
+    sbc.l romTradeTactics+$4,x
     bcs CutTradePowerTwoAt18
 CutTradePowerTwoLoop16:
     lda.b #$01
@@ -253,7 +258,7 @@ BoostTradePowerOne:
     jsr.w TradeCue1981
     sep #$20
     ldx.b tacticOffset
-    lda.l $EF1CD4,x
+    lda.l romTradeTactics+$4,x
     clc
     adc.w wTradePowerOne
     bcc BoostTradePowerOneAt18
@@ -278,7 +283,7 @@ CutTradePowerOne:
     ldx.b tacticOffset
     lda.w wTradePowerOne
     sec
-    sbc.l $EF1CD4,x
+    sbc.l romTradeTactics+$4,x
     bcs CutTradePowerOneAt18
 CutTradePowerOneLoop16:
     lda.b #$01
@@ -509,7 +514,7 @@ RaiseTradeVelocity:
     ldx.b tacticOffset
     clc
     lda.b tradeVelocity
-    adc.l $EF1CD4,x
+    adc.l romTradeTactics+$4,x
     bvc RaiseTradeVelocityAt11
     lda.w #$7FFF
 RaiseTradeVelocityAt11:
@@ -528,7 +533,7 @@ LowerTradeVelocity:
     ldx.b tacticOffset
     sec
     lda.b tradeVelocity
-    sbc.l $EF1CD4,x
+    sbc.l romTradeTactics+$4,x
     bvc LowerTradeVelocityAt11
     lda.w #$8000
 LowerTradeVelocityAt11:
@@ -556,7 +561,7 @@ RaiseHeldFirmFlagsLoop0A:
     bmi RaiseHeldFirmFlagsAt25
     clc
     lda.w wTradeFirmFlags,y
-    adc.l $EF1CD4,x
+    adc.l romTradeTactics+$4,x
     bpl RaiseHeldFirmFlagsAt22
     lda.b #$7F
 RaiseHeldFirmFlagsAt22:
@@ -616,7 +621,7 @@ RaiseRivalFirmFlagsLoop0A:
     bmi RaiseRivalFirmFlagsAt28
     clc
     lda.w wTradeFirmFlags,y
-    adc.l $EF1CD4,x
+    adc.l romTradeTactics+$4,x
     bpl RaiseRivalFirmFlagsAt25
     lda.b #$7F
 RaiseRivalFirmFlagsAt25:
@@ -726,7 +731,7 @@ CheckTradeTacticAt49:
     asl a
     sta.b tacticOffset
     tax
-    lda.l $EF1CD7,x
+    lda.l romTradeTactics+$7,x
     and.w #$0006
     tax
     jsr (TradeTacticModes,x)
@@ -740,7 +745,7 @@ CheckTradeTacticEnd:
 .SECTION "ExecuteTradeTactic" FORCE
 ExecuteTradeTactic:
     ldx.b tacticOffset
-    lda.l $EF1CD3,x
+    lda.l romTradeTactics+$3,x
     jsr.w RunTacticEffect
     rts
 ExecuteTradeTacticEnd:

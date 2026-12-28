@@ -1,5 +1,7 @@
 """Check both the Git index and local source tree for private payloads."""
+import io
 import json
+import os
 import re
 from pathlib import Path
 import subprocess
@@ -63,23 +65,45 @@ def check(name, data):
                 f"Review binary inclusion or literal dump: {name}")
 
 
+def staged(rows):
+    """Use one Git process for the index. Check the blob ID, type and framing."""
+    items = []
+    for entry in rows.split(b"\0"):
+        if not entry:
+            continue
+        meta, name = entry.split(b"\t",1)
+        mode,oid,stage = meta.split()
+        require(mode in (b"100644",b"100755") and stage==b"0","Unexpected Git entry")
+        items.append((Path(name.decode()),oid))
+    result = subprocess.check_output(["git","cat-file","--batch"],cwd=ROOT,
+                                     input=b"".join(oid+b"\n" for name,oid in items))
+    blobs = io.BytesIO(result)
+    for name,oid in items:
+        token,kind,size = blobs.readline().split()
+        require(token==oid and kind==b"blob" and size.isdigit(),f"Unexpected index blob {name}")
+        payload = blobs.read(int(size))
+        require(len(payload)==int(size) and blobs.read(1)==b"\n",f"Incomplete index blob {name}")
+        yield name,payload
+    require(not blobs.read(1),"Unexpected bytes in Git batch")
+
+
 def sources():
     if (ROOT / ".git").exists():
-        # Check staged bytes even when a different copy exists on disk.
-        records = subprocess.check_output(["git", "ls-files", "-s", "-z"], cwd=ROOT)
-        for entry in records.split(b"\0"):
-            if entry:
-                meta, name = entry.split(b"\t", 1)
-                mode, oid, stage = meta.split()
-                require(mode in (b"100644", b"100755") and stage == b"0", "Unexpected Git entry")
-                yield Path(name.decode()), subprocess.check_output(["git", "cat-file", "blob", oid], cwd=ROOT)
-    for path in ROOT.rglob("*"):
-        name = path.relative_to(ROOT)
-        if set(name.parts) & LOCAL or path.name == ".DS_Store":
-            continue
-        require(not path.is_symlink(), f"Unexpected symlink: {name}")
-        if path.is_file():
-            yield name, path.read_bytes()
+        yield from staged(subprocess.check_output(["git","ls-files","-s","-z"],cwd=ROOT))
+
+    def failed(exc):
+        raise exc
+    for parent,dirs,files in os.walk(ROOT,onerror=failed):
+        dirs[:] = sorted(set(dirs)-LOCAL)
+        for part in dirs+sorted(files):
+            path = Path(parent)/part
+            name = path.relative_to(ROOT)
+            if part in LOCAL or part==".DS_Store":
+                continue
+            require(not path.is_symlink(), f"Unexpected symlink: {name}")
+            if part in files:
+                require(path.is_file(), f"Not an ordinary file: {name}")
+                yield name,path.read_bytes()
 
 
 if __name__ == "__main__":

@@ -38,19 +38,19 @@ ExpandAtlasColorsEnd:
 RequestAtlasEffect:
     php
     sep #$20
-    lda.l $001C00
+    lda.l cpuMailbox
     bne RequestAtlasEffectAt2F
     lda.b #$F2
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b #$01
-    sta.l $001C01
+    sta.l cpuMailboxArg
     jsl.l ProcessSoundCommand
     lda.b #$18
-    sta.l $001C00
+    sta.l cpuMailbox
     lda.b $06
-    sta.l $001C01
+    sta.l cpuMailboxArg
     lda.b #$7F
-    sta.l $001C02
+    sta.l cpuMailboxParam
     jsl.l ProcessSoundCommand
 RequestAtlasEffectAt2F:
     plp
@@ -307,7 +307,7 @@ CheckAtlasReset:
     lda.b #$00
     sta.l NMITIMEN
     lda.b #$F0
-    sta.l $001C00
+    sta.l cpuMailbox
     jsl.l ProcessSoundCommand
     jml.l $00FF00
 CheckAtlasResetAt29:
@@ -813,7 +813,7 @@ DrawAtlasSelectionAt3D:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b $38
     lda.w wAtlasXMin
     and.w #$00FF
@@ -1218,7 +1218,7 @@ DrawAtlasPointer:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     asl a
     and.b #$FE
     clc
@@ -1257,7 +1257,7 @@ ProjectAtlasXAt25:
     sta.b $3C
     lda.b #$78
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.l WRMPYA
     lda.b $3C
     sta.l WRMPYB
@@ -1267,7 +1267,7 @@ ProjectAtlasXAt25:
     nop
     lda.l RDMPYL
     sta.l WRDIVL
-    lda.l $004217
+    lda.l RDMPYH
     sta.l WRDIVH
     lda.b #$78
     sta.l WRDIVB
@@ -1279,7 +1279,7 @@ ProjectAtlasXAt25:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b $3C
     lda.b $38
     beq ProjectAtlasXAt6B
@@ -1321,7 +1321,7 @@ UnprojectAtlasXAt25:
     sta.b $3C
     lda.b #$78
     sec
-    sbc.l $004214
+    sbc.l RDDIVL
     sta.b $39
     lda.b #$78
     sta.l WRMPYA
@@ -1333,7 +1333,7 @@ UnprojectAtlasXAt25:
     nop
     lda.l RDMPYL
     sta.l WRDIVL
-    lda.l $004217
+    lda.l RDMPYH
     sta.l WRDIVH
     lda.b $39
     sta.l WRDIVB
@@ -1345,7 +1345,7 @@ UnprojectAtlasXAt25:
     nop
     nop
     nop
-    lda.l $004214
+    lda.l RDDIVL
     sta.b $3C
     lda.b $38
     beq UnprojectAtlasXAt6F

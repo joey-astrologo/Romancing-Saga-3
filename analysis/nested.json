@@ -1,0 +1,140 @@
+{
+  "MemberTemplates": {
+    "skills[].level": "Low five bits of the starting level before scaling.",
+    "skills[].school": "Two-bit school selector. The primary school selects one of four, while the opposed pair distinguishes zero and nonzero.",
+    "skills[].scale": "When set, add progress divided by sixteen, rounded down.",
+    "techniques[].id": "Technique selector or FF for an empty slot.",
+    "spells[].id": "Spell selector or FF for an empty slot.",
+    "weapons[].id": "Initial carried slot. Values below 96 or the empty marker FF.",
+    "armor[].id": "Armor selector from 96 through 223 inclusive, or FF."
+  },
+  "GrowthOrders": {
+    "priority[].field": "Index from zero through fifteen into the growth candidates."
+  },
+  "ShopStock": {
+    "offers[].item": "Item ID or FF for the unused suffix."
+  },
+  "Armor": {
+    "physical.base": "Base physical value accumulated into actor offset 59 with saturation.",
+    "physical.channels": "Four masked contributions at actor offsets 5B through 5E.",
+    "physical.scale": "Low three bits select an adjustment for masked physical channels. Zero and six preserve the value.",
+    "magic.base": "Base magic value accumulated at actor offset 5A.",
+    "magic.channels": "Four channel selections for offsets 5F through 62.",
+    "magic.scale": "Low three bits select the same channel adjustment rules as physical defense."
+  },
+  "EnemyScripts": {
+    "options[].participants": "Five participant mask bits.",
+    "options[].combination": "Combination selector from zero through 95."
+  },
+  "Encounters": {
+    "enemy.id": "Low thirteen bits of a tagged enemy selector. Live IDs are below 320.",
+    "roster[].enemy.id": "Enemy ID below 320 in each two-byte roster word.",
+    "choices[].script": "Enemy script selector or FF for the absent script."
+  },
+  "Maps": {
+    "ids[]": "Zero-based logical map ID below 896.",
+    "map.layout": "High bit required, 40 adds the secondary stream, 20 adds the third plane. Low bits select the field color layout.",
+    "map.primary": "Three-byte mapped address of the primary plane.",
+    "map.secondary": "Secondary plane source present when layout bit 6 is set.",
+    "map.third": "Third plane source present when layout bit 5 is set.",
+    "map.cells": "Three-byte mapped address of the rectangle and terrain stream.",
+    "map.palettes": "Selector for the seven-byte field color set at FC:F400.",
+    "map.blocks": "Block set selector below 64.",
+    "map.features": "Optional descriptor sections. Bit zero inserts the extra word.",
+    "map.sections": "Second presence mask controlling descriptor sections.",
+    "map.actors": "Ordered map actor definitions terminated by FF.",
+    "map.actors[].mask": "Bit 5 gates on a flag, 4 adds position and orientation, 3 adds kind, 2 adds interaction and 1 adds sequence and state.",
+    "map.actors[].interaction": "Big-endian word, byte swapped by the loader before queuing the action.",
+    "map.actors[].sequence": "Low byte of a big-endian packed state word, stored second.",
+    "map.actors[].state": "High byte of the packed word, stored first.",
+    "map.actions": "Ordered command and argument pairs processed by the field action interpreter.",
+    "map.actions[].argument": "For command 10 hex this indexes a continuation row relative to prefix_bytes.",
+    "exits[].destination": "Low ten bits of a little-endian word, limited to IDs below 896 on local exits.",
+    "exits[].selector": "High six bits of the destination word.",
+    "exits[].facing": "Low two bits of the arrival control byte.",
+    "exits[].x": "Arrival X byte after the destination word.",
+    "exits[].y": "Arrival Y byte at the end of the record."
+  },
+  "MapLayers": {
+    "fill.tile": "Initial tile number in bits zero through nine.",
+    "fill.palette": "Palette index in bits ten through twelve.",
+    "fill.priority": "Tile priority at bit thirteen.",
+    "fill.h": "Horizontal flip at bit fourteen.",
+    "fill.v": "Vertical flip at bit fifteen.",
+    "commands[].op": "Grid, stagger, line, rectangle or copy form including compact and reversed variants."
+  },
+  "MapCells": {
+    "flags[].compact": "Bit zero of the rectangle control byte, selecting the short dimension encoding.",
+    "flags[].mask": "Even-valued flag mask excluding the compact bit.",
+    "flags[].x": "Horizontal rectangle origin in the cell grid.",
+    "flags[].y": "Vertical rectangle origin in the cell grid.",
+    "runs[].wide": "FF marker followed by a little-endian count instead of the single count byte.",
+    "runs[].count": "Positive run length measured in cells.",
+    "runs[].change": "New terrain value following a zero count."
+  },
+  "ArtSearchPrefix": {
+    "local_tests[].action": "Byte compared with the requested action before advancing."
+  },
+  "NewTrade": {
+    "holdings[].bits_lsb_first": "Eight consecutive firm flags. Bit zero is the first firm in each byte.",
+    "levels[].even": "Low nibble copied first to an even area index.",
+    "levels[].odd": "High nibble copied second. SeedAreaRatings subtracts four times each level from the base rating."
+  },
+  "VentureTrade": {
+    "holdings[].bits_lsb_first": "Eight consecutive firm flags. Bit zero is the first firm in each byte.",
+    "levels[].even": "Low nibble copied first to an even area index.",
+    "levels[].odd": "High nibble copied second. SeedAreaRatings subtracts four times each level from the base rating."
+  },
+  "FirmWeights": {
+    "memberships[].group": "Zero-based group below 48 or FF for an absent link."
+  },
+  "FirmOutputs": {
+    "products[].conditional": "High bit switches from product ID to an offset into ProductRules.",
+    "products[].index": "Direct product below 64 or byte offset divisible by three from 0 through 33.",
+    "products[].amount": "Production quantity byte associated with the resolved product."
+  },
+  "Suppliers": {
+    "entries[].slot_offset": "Even byte offset relative to FirmOutputs. A firm occupies eight bytes."
+  },
+  "ArmyPresets": {
+    "orders[].id": "Order ID below 50 or FF for an empty position."
+  },
+  "HeroTactics": {
+    "orders[].id": "Order ID below 50 or FF for an empty position."
+  },
+  "Squads": {
+    "groups[].members": "Nonempty little-endian bit mask indexed by squad number.",
+    "squads[].start.x": "High nibble of the first coordinate byte.",
+    "squads[].start.y": "Low nibble of the first coordinate byte.",
+    "squads[].end.x": "High nibble of the destination byte.",
+    "squads[].end.y": "Low nibble of the destination byte.",
+    "weights[].share": "Relative share for DividePartySquads, distinct from rank.",
+    "ranks[].attribute": "Per-squad selection from zero to three."
+  },
+  "ArmyScenarios": {
+    "party.commander": "Commander table selector or FF. Encoded selectors are below 88 despite 89 physical rows.",
+    "enemy.commander": "Commander table selector or FF to skip SetArmyLeaderStats at C3:71B5.",
+    "party.leader_type": "Troop type of the party leader below 48.",
+    "enemy.leader_type": "Troop type of the opposing leader below 48.",
+    "party.type_count": "Number of party type pairs, one to five.",
+    "enemy.type_count": "Logical pair count, including the shared pair in scenario 15 decimal.",
+    "party.types[].type": "Troops index, also the flag number for conditional entries.",
+    "enemy.types[].type": "Troops index, also the flag number for conditional entries.",
+    "party.types[].count": "Low six bits, used when the high bit is clear.",
+    "enemy.types[].count": "Low six bits, used when the high bit is clear.",
+    "party.types[].from_wram": "Read the count from the active side array at the type ordinal.",
+    "enemy.types[].from_wram": "GetArmyTypeCount reads the count through the pointer to 7F:81F0.",
+    "party.types[].requires_flag": "If the type flag is absent, substitute troop type zero without clearing the count.",
+    "enemy.types[].requires_flag": "At C3:75DA a missing type flag selects troop zero without dropping the group."
+  },
+  "StaffActions": {
+    "actors[].source": "Source slot below five, FF after the active prefix."
+  },
+  "StaffDemos": {
+    "party[].member": "Member byte zero-extended into the first word of the work record.",
+    "enemies[].id": "Enemy selector or FFFF, after which every remaining slot is FFFF."
+  },
+  "StaffCards": {
+    "strings[]": "Staff string index from zero through 68. ShowStaffPage advances wStaffLine per entry."
+  }
+}

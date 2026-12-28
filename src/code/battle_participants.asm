@@ -122,7 +122,7 @@ MatchCombinationSchool:
     sta.b battleWorkA
     ldx.w #$0000
 MatchCombinationSchoolLoop0A:
-    lda.l $D7E5AA,x
+    lda.l romCombinedMasks,x
     cmp.b battleWorkA
     beq MatchCombinationSchoolAt16
     inx
@@ -130,7 +130,7 @@ MatchCombinationSchoolLoop0A:
     bra MatchCombinationSchoolLoop0A
 MatchCombinationSchoolAt16:
     inx
-    lda.l $D7E5AA,x
+    lda.l romCombinedMasks,x
     sta.b battleWorkA
     lda.w wBattleSchoolMask
     bit.b battleWorkA

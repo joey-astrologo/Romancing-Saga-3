@@ -12,7 +12,7 @@ SelectInstrument:
     mov a,!$2181+y
     mov !$F501+x,a
     ret
-Driver1B82:
+WriteVoiceSampleNumber:
     mov a,!$F201+x
     mov y,a
     mov a,x
@@ -21,7 +21,7 @@ Driver1B82:
     or a,#$04
     mov DspAddress,a
     mov DspData,y
-    bra At1BA1
+    bra CheckEnvelopeBank
 SetAttack:
     and a,#$0F
     mov VoiceByte,a
@@ -30,7 +30,7 @@ SetAttack:
     or a,VoiceByte
     or a,#$80
     mov !$F500+x,a
-At1BA1:
+CheckEnvelopeBank:
     cmp x,#$10
     bcs At1BAC
     mov a,EffectMask
@@ -57,7 +57,7 @@ SetDecay:
     or a,VoiceByte
     or a,#$80
     mov !$F500+x,a
-    bra At1BA1
+    bra CheckEnvelopeBank
 SetSustainLevel:
     and a,#$07
     xcn a
@@ -67,7 +67,7 @@ SetSustainLevel:
     and a,#$1F
     or a,VoiceByte
     mov !$F501+x,a
-    bra At1BA1
+    bra CheckEnvelopeBank
 SetSustainRate:
     and a,#$1F
     mov VoiceByte,a
@@ -75,7 +75,7 @@ SetSustainRate:
     and a,#$E0
     or a,VoiceByte
     mov !$F501+x,a
-    bra At1BA1
+    bra CheckEnvelopeBank
 ReloadEnvelope:
     mov a,!$F201+x
     asl a
@@ -84,7 +84,7 @@ ReloadEnvelope:
     mov !$F500+x,a
     mov a,!$2181+y
     mov !$F501+x,a
-    bra At1BA1
+    bra CheckEnvelopeBank
 DriverOp28:
     mov a,VoiceBit
     cmp x,#$10
@@ -122,15 +122,17 @@ RedirectVoice:
 RedirectAlternate:
     mov y,#$02
 At1C43:
-    call !Driver1C51
+    call !ReadTransferEntryWord
     mov VoiceCursor+x,a
     mov VoiceCursorHi+x,y
     mov a,y
-    bne At1C50
+    bne KeepVoiceActive
     jmp !EndVoice
-At1C50:
+KeepVoiceActive:
     ret
-Driver1C51:
+; A selects a four-byte row at 3100 and Y selects its word offset.
+; Return the little-endian pair in YA through the pointer at 96.
+ReadTransferEntryWord:
     mov $97,#$00
     asl a
     rol $97
@@ -156,7 +158,7 @@ ScanOp26:
     mov a,[ScanPtr]+y
     mov y,#$02
 At1C76:
-    call !Driver1C51
+    call !ReadTransferEntryWord
     movw ScanPtr,ya
     mov a,y
     bne At1C82
@@ -410,17 +412,19 @@ At1E09:
 EndVoice:
     pop a
     pop a
-Driver1E1C:
+; Direct callers arrive here with the normal return intact. EndVoice
+; also discards the inner sequencer return before joining this tail.
+RetireVoice:
     set1 DriverFlags.3
     mov a,VoiceBit
     cmp x,#$10
-    bcs At1E29
+    bcs ClearEffectSlot
     tclr1 !BaseMask
-    bra At1E2F
-At1E29:
+    bra DropVoiceDspFlags
+ClearEffectSlot:
     tclr1 !EffectMask
     tclr1 !$005E
-At1E2F:
+DropVoiceDspFlags:
     call !DisableNoise
     call !DisablePitchMod
     jmp !DisableVoiceEcho

@@ -26,7 +26,7 @@ def clean(python,binaries):
         proofs=[]
         for mode in ("english","english","english-check"):
             subprocess.run(["make",mode,"PYTHON="+python],cwd=root,env=env,check=True)
-            for name in ("rs3.sfc","english/english/rs3.sfc"):
+            for name in ("rs3.sfc","english/english/rs3.sfc","english/english/rs3-en.bps"):
                 output=(root/"build"/name).read_bytes()
                 require(output==(ROOT/"build"/name).read_bytes(),"Independent build differs at "+name)
             folder=root/"build/english/english"

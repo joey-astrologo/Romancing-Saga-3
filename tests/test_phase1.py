@@ -105,7 +105,9 @@ class Guards(unittest.TestCase):
         check_files.check(Path("docs/notes.md"), b"Test evidence")
         for name, data in [("build/out.md", b"local"), ("rom.SFC", b"x"),
                            ("main.asm", b'.incbin "rom"'), ("secret.md", b"PK\x03\x04"),
-                           ("image.py", bytes(15)), ("a.md", b"f" * 1024)]:
+                           ("image.py", bytes(15)), ("a.md", b"f" * 1024),
+                           ("screenshots/battle.png", b"changed"),
+                           ("screenshots/other.png", b"unreviewed")]:
             with self.assertRaises(ValueError):
                 check_files.check(Path(name), data)
 

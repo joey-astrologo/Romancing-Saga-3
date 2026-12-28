@@ -13,7 +13,7 @@ make english
 make english-check
 ```
 
-The second command needs a **private source bundle**. If it is absent, use the import below. Stock maintenance and `make ci test-english` work without English assets. Normal production uses Python 3.9+ with its standard library, Make, WLA-DX and the private sources. The two outputs are `build/rs3.sfc` and `build/english/english/rs3.sfc`. Avoid swapping the files. Each build has a manifest. A stock mismatch always stops the link.
+`make english` needs a **private source bundle**. If it is absent, use the import below. Stock maintenance and `make ci test-english` work without English assets. Normal production uses Python 3.9+ with its standard library, Make, WLA-DX and the private sources. The Japanese ROM is `build/rs3.sfc`. Both `make english` and `make english-fresh` place the English ROM `rs3.sfc` and its verified patch `rs3-en.bps` together in `build/english/english/`. Each build has a manifest. A stock mismatch always stops the link.
 
 | Private input | Validation |
 | --- | --- |
@@ -52,7 +52,7 @@ Only preparation and first-time fixture copies access the sibling. All historica
 
 * `make english` validates and reuses a current result. `make english-fresh english-check` relinks from source and verifies again. Both use a keyed WLA object cache. The comparison target rejects stale output even when a source-only change leaves the bytes identical. A damaged object warrants an isolated build and investigation.
 * `make english-repro` runs clean, warm and comparison links in temporary trees below `local/`, with fresh homes, no historical checkout and no audit code. To repeat on a second toolchain also set `REVIEW_BIN` to the directory of the independent WLA binaries and `REVIEW_PYTHON` to the absolute interpreter path.
-* `make english-patch` writes `build/english/private/rs3-en.bps` and `checks.json`. It encodes twice and independently decodes against the verified source. The patch has source, target and patch CRCs. Verify the SHA-256 too. It targets the original Japanese ROM. Applying it to an expanded or copier-headered image will fail. Keep it private.
+* `make english-patch` regenerates `build/english/english/rs3-en.bps` from a verified English build. All three export paths keep an identical patch and `checks.json` in `build/english/private/` for existing scripts. The exporter encodes twice and independently decodes against the verified source. The patch has source, target and patch CRCs. Verify the SHA-256 too. It targets the original Japanese ROM. Applying it to an expanded or copier-headered image will fail. Keep it private.
 * `make english-board` writes a digest-specific folder below `build/english/board/`. Copy both `manifest.bml` and `program.rom` to a **new private play directory**, then open the manifest for the tested bsnes2014 Accuracy v094 core. Its automatic map for a standalone SFC hides fourteen ROM half-banks and can crash during the first conversation. A new folder also isolates `save.ram`. Mesen and Snes9x use the ordinary SFC.
 
 ## Editing

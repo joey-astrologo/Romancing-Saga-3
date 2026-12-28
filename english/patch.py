@@ -1,5 +1,7 @@
 """Private BPS export. Reuse Japanese source ranges in both halves of the image."""
 from struct import pack,unpack_from
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from zlib import crc32
 import re
 from tools.cartridge import require,sha,fixture
@@ -92,13 +94,22 @@ def release():
     require(source==shared()and sha(target)==read(OUT/"english/manifest.json")["sha256"],"Stale input")
     patch=encode(source,target)
     require(patch==encode(source,target),"Unstable encoding")
-    folder=OUT/"private"
-    folder.mkdir(exist_ok=True)
-    path=folder/"rs3-en.bps"
-    path.write_bytes(patch)
-    require(apply(source,path.read_bytes())==target,"Patch round trip")
     info=dict(japanese=sha(source),english=sha(target),bps=sha(patch),size=len(patch))
-    (folder/"checks.json").write_bytes(encoded(info))
+    # Keep the original private export for existing scripts. Verify even
+    # on warm builds, and replace only missing or stale outputs.
+    require(apply(source,patch)==target,"Patch round trip")
+    private=OUT/"private"
+    private.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=OUT) as tmp:
+        for path,data in ((OUT/"english/rs3-en.bps",patch),
+                          (private/"rs3-en.bps",patch),
+                          (private/"checks.json",encoded(info))):
+            if path.is_file() and path.read_bytes()==data:
+                continue
+            staged=Path(tmp)/path.name
+            staged.write_bytes(data)
+            require(staged.read_bytes()==data,"Patch export failed")
+            staged.replace(path)
     print("Verified private patch",info)
 
 

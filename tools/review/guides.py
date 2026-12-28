@@ -50,7 +50,9 @@ def check(root):
             at = f"{path.relative_to(root)}:{n}"
             if r"|\n|" in line or r"\n\n" in line:
                 bad.append(at+" escaped newline")
-            for ref in re.findall(r"\]\(([^) ]+)\)",line):
+            refs = re.findall(r"\]\(([^) ]+)\)",line)
+            refs.extend(re.findall(r'<(?:img|a)\s+[^>]*?(?:src|href)="([^"]+)"',line))
+            for ref in refs:
                 if ref.startswith(("https://","http://","mailto:")):
                     continue
                 filename,_,anchor = unquote(ref).partition("#")

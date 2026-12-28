@@ -222,9 +222,11 @@ english-resources: english-candidate
 
 english: match
 	@$(PYTHON) -B -m english.build english link
+	@$(PYTHON) -B -m english.patch
 
 english-fresh: match
 	@$(PYTHON) -B -m english.build english fresh
+	@$(PYTHON) -B -m english.patch
 
 english-check: verify
 	@$(PYTHON) -B -m english.build english compare

@@ -44,7 +44,8 @@ def assess():
         entry=get("replays/"+key+"/meta")
         require(entry["cache"]==key and entry["rom"]==rom,"Wrong controller evidence")
 
-    patch=(OUT/"private/rs3-en.bps").read_bytes()
+    patch=(OUT/"english/rs3-en.bps").read_bytes()
+    require(patch==(OUT/"private/rs3-en.bps").read_bytes(),"English patch copies differ")
     require(get("private/checks","english")==dict(english=EN,japanese=source,bps=BPS,size=len(patch))
             and sha(patch)==BPS and sha(apply(stock,patch))==EN,"Unexpected patch")
     digest=sha(encoded(manifest["ledger"]))

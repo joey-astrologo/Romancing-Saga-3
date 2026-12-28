@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = {"roms", "build", "private", "work", "generated", "local", "traces",
          "captures", "__pycache__", ".venv", ".git"}
 TEXT = {".asm", ".md", ".py", ".json", ".lua"}
+# Only the five reviewed README images from the translation project.
+SCREENSHOTS = {
+    "screenshots/army-battle.png": "32b5e5bd1a6edb3ab0496d4c9f856e8f3bba0998092975a4739bf49176182d48",
+    "screenshots/battle.png": "ff972924a5a7b38b453f602f9b9b46b10aeddf888ce5ea0a6a74c7ce3ac44d94",
+    "screenshots/business.png": "fbb90f792541d6e8fcb9f6ff12de51566c242ff968dd0d99ee43ee646d4d8b28",
+    "screenshots/character-select.png": "05619074bff509e7c491a647eee48f4b735164a6f6821c003ff38ca180ffdca1",
+    "screenshots/story-dialogue.png": "896c34484618a40957ac7355930db94e5cf8e0155fd0c693b2eec984c42cf3c4",
+}
 
 
 def literal_count(text):
@@ -32,6 +40,9 @@ def literal_count(text):
 
 def check(name, data):
     require(name.parts[0] not in LOCAL, f"Private directory staged: {name}")
+    if name.as_posix() in SCREENSHOTS:
+        require(sha(data) == SCREENSHOTS[name.as_posix()], f"Unreviewed screenshot: {name}")
+        return
     require(name.suffix in TEXT or str(name) in {".gitignore", "Makefile", "linkfile"},
             f"Unexpected file type: {name}")
     ownership = name == Path("analysis/ownership.json")

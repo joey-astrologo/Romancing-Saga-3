@@ -10,6 +10,12 @@
 
 Read the [English build and editing guide](docs/english.md) before importing anything. `make test-english` is the ROM-free suite. `make english` links the private sources with the verified Japanese build. `make english-check` audits and repeats that link. `make english-regression` exercises the unedited baseline with the additional historical controls and three emulator implementations. Consult the [assessment](docs/phase7-report.md) and [development log](docs/phase7.md) for expected differences. Preserve the historical input archive and separate evidence directories. Do not run reference generators in a sibling checkout.
 
+## Optional Phase 8 research
+
+See the [study and reproduction sequence](docs/phase8.md#repeat-the-study). Run `make test-phase8` without private inputs. After preparing the full private baseline, original research database, emulator fixtures and isolated Python readers, run `PYTHONPATH="$PWD/local/phase8/packages" make phase8-research`. Review [counts](research/baseline.json) and [bank partitions](docs/phase8-banks.md). All detailed results stay under ignored `build/phase8/`. Never add them to the public tree. These are opt-in research checks. Neither link depends on them. [Enhanced architecture](docs/phase8-roadmap.md) is a proposal.
+
+For [8C1 reproduction](docs/phase8c1.md#reproduction), use `make test-phase8c1` without ROMs. The optional `make phase8c1-boards` exercises synthetic media on disposable cartridges. After the full baseline sequence, `make phase8c1` includes those checks, the candidate audit, timing and gameplay comparisons and the [updated budget](docs/phase8c1-banks.md). Treat everything under `build/phase8c1/` as private. Neither production target reads these results.
+
 ## Private inputs
 
 Make reads `private/roms/rs3-jp-v1.1.sfc` by default and checks the [target fingerprint](README.md#target-fingerprint). An explicit `ROM` overrides the default. Set an absolute path for direct Python commands. See [private backups and storage](docs/storage.md) for the English sources, independent reference history and cleanup previews.

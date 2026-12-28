@@ -1,0 +1,309 @@
+{
+  "approved_bytes": 0,
+  "byte_cuts": 8190,
+  "comparison": {
+    "ai": 207,
+    "attacks": {
+      "skill_enemy": 214,
+      "skill_player": 191
+    },
+    "command_sites": 7538,
+    "drops": 64,
+    "encounters": {
+      "False": 16,
+      "None": 109,
+      "True": 131
+    },
+    "enemies": {
+      "ambiguous": 22,
+      "unique": 291,
+      "unmatched": 7
+    },
+    "enemy_delta": {
+      "charm": 7,
+      "dexterity": 6,
+      "endurance": 6,
+      "hp": 6,
+      "intelligence": 6,
+      "primary": 3,
+      "secondary": 2,
+      "spark_level": 5,
+      "speed": 5,
+      "spell_level": 6,
+      "strength": 6,
+      "weapon_b": 1,
+      "weapon_level": 6,
+      "will": 5
+    },
+    "gear": {
+      "added_class_row": 4
+    },
+    "grant_pairs": 23,
+    "growth": 38,
+    "maps": {
+      "chest": [
+        211,
+        211,
+        182
+      ],
+      "edges": {
+        "consistent": 857,
+        "unknown": 198
+      },
+      "links": {
+        "ambiguous": 30,
+        "unique": 489,
+        "unmatched": 196,
+        "unparsed": 11
+      },
+      "parsed": 730,
+      "records": 732,
+      "registry": 726
+    },
+    "maze": {
+      "actors": 209,
+      "attributes": 988972,
+      "backgrounds": 481228,
+      "bosses": 6,
+      "cells": 246784,
+      "enemies": 185,
+      "exits": 80,
+      "fixed": 74,
+      "messages": {
+        "ambiguous": 3,
+        "no_hit": 311,
+        "no_japanese_text": 1,
+        "short": 14,
+        "unique_candidate": 1,
+        "unknown_glyph": 163,
+        "unsupported_control": 41
+      }
+    },
+    "messages": {
+      "ambiguous": 557,
+      "no_hit": 1360,
+      "no_japanese_text": 475,
+      "seed": 4,
+      "short": 222,
+      "unique_candidate": 1666,
+      "unknown_glyph": 1176,
+      "unsupported_control": 537
+    },
+    "missing_source": 42,
+    "names": {
+      "characters": {
+        "ambiguous": 4,
+        "unique": 39,
+        "unmatched": 213
+      },
+      "companies": {
+        "unique": 160,
+        "unmatched": 43
+      },
+      "enemies": {
+        "ambiguous": 64,
+        "unique": 243,
+        "unmatched": 13
+      },
+      "enemy_skills": {
+        "ambiguous": 54,
+        "unique": 176,
+        "unmatched": 26
+      },
+      "formation_skills": {
+        "ambiguous": 24,
+        "unique": 36,
+        "unmatched": 4
+      },
+      "formations": {
+        "ambiguous": 11,
+        "unique": 15,
+        "unmatched": 6
+      },
+      "items": {
+        "ambiguous": 22,
+        "unique": 225,
+        "unmatched": 9
+      },
+      "places": {
+        "ambiguous": 2,
+        "unique": 76,
+        "unmatched": 178
+      },
+      "skills": {
+        "ambiguous": 29,
+        "unique": 190,
+        "unmatched": 37
+      },
+      "teams": {
+        "ambiguous": 2,
+        "unique": 14
+      },
+      "titles": {
+        "ambiguous": 2,
+        "unique": 26
+      }
+    },
+    "no_stock_source": 46,
+    "people": {
+      "ambiguous": 9,
+      "unique": 26,
+      "unmatched": 7
+    },
+    "shops": {
+      "aligned": 39,
+      "full": {
+        "ambiguous": 8,
+        "unique": 31,
+        "unmatched": 1
+      }
+    },
+    "tables": {
+      "PlayerWorkDefault": 42,
+      "formation_base_data": 32,
+      "item_armor_data": 132,
+      "item_basic_data": 256,
+      "item_shield_data": 16,
+      "item_weapon_data": 72,
+      "monster_act_ai_data": 286,
+      "monster_base_data": 320,
+      "monster_drop_item_data": 64,
+      "orders": 80,
+      "player_grow_correction_data": 42,
+      "skill_enemy": 256,
+      "skill_player": 256,
+      "sp_battle_data": 256
+    },
+    "weights": 21
+  },
+  "english": {
+    "mirror": 1917181,
+    "owned": 2285330,
+    "padding": 14862,
+    "replica": 133318,
+    "stock": 4037917
+  },
+  "grid_bytes": 55296,
+  "mirror": {
+    "alias": 1099596,
+    "dictionary": 24576,
+    "hidden": 65536,
+    "mapper": 186318,
+    "protect": 14,
+    "screen": 541141
+  },
+  "narrative_characters": {
+    "en": 45533,
+    "jp": 22087
+  },
+  "packing": {
+    "glyphs": {
+      "CaptainGlyphs": {
+        "dictionary": 28806,
+        "lz": 7715,
+        "raw": 35756
+      },
+      "Help_46": {
+        "dictionary": 11656,
+        "lz": 6721,
+        "raw": 24128
+      },
+      "Help_47": {
+        "dictionary": 12728,
+        "lz": 6996,
+        "raw": 24128
+      },
+      "Help_48": {
+        "dictionary": 15352,
+        "lz": 9185,
+        "raw": 32448
+      },
+      "Help_49": {
+        "dictionary": 14872,
+        "lz": 8721,
+        "raw": 32448
+      },
+      "Help_4A": {
+        "dictionary": 18248,
+        "lz": 10078,
+        "raw": 32448
+      },
+      "Help_4B": {
+        "dictionary": 19736,
+        "lz": 11015,
+        "raw": 32448
+      },
+      "PartyFull": {
+        "dictionary": 10976,
+        "lz": 10083,
+        "raw": 64000
+      }
+    },
+    "rooms": {
+      "128x96": {
+        "median": null,
+        "n": 10,
+        "p90": null,
+        "samples": 0
+      },
+      "32x64": {
+        "median": 415,
+        "n": 1,
+        "p90": 681,
+        "samples": 75
+      },
+      "64x64": {
+        "median": 628,
+        "n": 2,
+        "p90": 1210,
+        "samples": 338
+      },
+      "64x96": {
+        "median": 1297,
+        "n": 4,
+        "p90": 2639,
+        "samples": 43
+      },
+      "96x64": {
+        "median": 1073,
+        "n": 1,
+        "p90": 2088,
+        "samples": 33
+      },
+      "96x96": {
+        "median": 1278,
+        "n": 9,
+        "p90": 1907,
+        "samples": 26
+      }
+    }
+  },
+  "perturbed": 71424,
+  "reserve_wrap": [
+    2,
+    17,
+    17,
+    10,
+    2
+  ],
+  "routes": 8,
+  "saved_slots": 30,
+  "screened": {
+    "1": {
+      "size": 541141,
+      "spans": 1497
+    },
+    "1024": {
+      "size": 419426,
+      "spans": 128
+    },
+    "16384": {
+      "size": 72757,
+      "spans": 3
+    },
+    "8192": {
+      "size": 113217,
+      "spans": 7
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 [Overview](README.md) · [Findings](docs/feasibility.md) · [Development](DEVELOPMENT.md) · [Progress](docs/progress.md)
 
-**Status** — Phases 0 through 7 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. See the [English engineering assessment](docs/phase7-report.md) and [editing guide](docs/english.md). Phase 8 requires separate approval. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
+**Status** — Phases 0 through 7 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. See the [English engineering assessment](docs/phase7-report.md) and [editing guide](docs/english.md). [Phase 8.1](docs/phase8.md) and [8C1](docs/phase8c1.md) cover research and isolated experiments. Enhanced implementation awaits approval. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
 
 ## Phase 0 · Feasibility — complete
 
@@ -145,9 +145,17 @@ Develop on `phase7/english`. Preserve a single source tree with separate stock a
 
 The [storage guide](docs/storage.md) describes the private inputs for each build, the pinned historical reference, independent research database reconstruction, backup and recovery, and optional cleanup previews. Keep the Japanese and English targets independent of the earlier checkout. The backup excludes generated test captures and personal saves stored outside the private tree. Review any cleanup of the earlier project separately.
 
-## Phase 8 · Remaster content and feature backports — proposed
+## Phase 8 · Optional Enhanced edition
 
-Requires successful English integration and separate authorization. Define each SFC behavior and its resource, performance and persistence constraints independently. Preserve both existing build targets. Equal record numbers alone do not establish correspondence.
+- [x] **8A** Compare pinned sources, investigate unfinished-save inheritance, classify additional items, maps, encounters and story changes. See [the investigation](docs/phase8.md), [inheritance](docs/phase8-inheritance.md) and [catalogue](docs/phase8-content.md).
+- [x] **8B** Account for [all banks](docs/phase8-banks.md), test bounded substitutions, native readers, save scenarios and packing. See [constraints and unresolved allocations](docs/phase8-resources.md).
+- [x] **8C1** [Allocation and board proof](docs/phase8c1.md). Reserve an experimental 16 KiB at 4D:1400–53FF against the pinned English build. Keep all production owners. [Reconciled bank table](docs/phase8c1-banks.md).
+- [ ] **8C2** Pending approval, prove recoverable save transactions with generated media and disposable native tests on the proposed separate 32 KiB board.
+- [ ] **8D–E** First playable enhancement, restart from a valid unfinished save, then add the approved character carry rules and test consecutive cycles.
+- [ ] **8F–I** Items and rewards, a playable Maze slice, remaining episodes and encounters, then separately approved story and mechanics changes.
+- [ ] **8J** Independent verification and patch, including recovery and compatibility evidence.
+
+See [the proposed goals, workload and exit tests](docs/phase8-roadmap.md). Preserve both production links and the English BPS byte for byte. Keep additions outside the matching and translation owners. Protect saves and require positive allocation evidence. No game changes are part of 8.1.
 
 ## Cost and decision points
 

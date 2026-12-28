@@ -356,3 +356,35 @@ clean clean-tests clean-all:
 .PHONY: private-research-check
 private-research-check: private-check
 	@$(PYTHON) -B -m english.audit.research
+
+# Optional research only. See docs/phase8.md for prerequisites.
+.PHONY: test-phase8 phase8-research
+test-phase8:
+	@$(PYTHON) -B -m unittest research.test_research
+
+phase8-research: test-phase8
+	@$(PYTHON) -B -m research.compare
+	@$(PYTHON) -B -m research.media
+	@$(PYTHON) -B -m research.probes
+	@$(PYTHON) -B -m research.space
+	@$(PYTHON) -B -m research.stress
+	@$(PYTHON) -B -m research.report
+
+# Opt-in disposable experiments. Run the prerequisites in docs/phase8c1.md first.
+.PHONY: test-phase8c1 phase8c1 phase8c1-boards
+test-phase8c1:
+	@$(PYTHON) -B -m unittest research.c1.test_c1
+
+phase8c1-boards: test-phase8c1
+	@$(PYTHON) -B -m research.c1.pages
+	@$(PYTHON) -B -m research.c1.play
+
+phase8c1: phase8c1-boards
+	@$(PYTHON) -B -m research.c1.references
+	@$(PYTHON) -B -m research.c1.timing
+	@$(PYTHON) -B -m research.c1.planes
+	@$(PYTHON) -B -m research.c1.openings
+	@$(PYTHON) -B -m research.c1.campaign
+	@$(PYTHON) -B -m research.c1.matrix
+	@$(PYTHON) -B -m research.c1.synchrony
+	@$(PYTHON) -B -m research.c1.report

@@ -297,6 +297,9 @@ def check(root, output, image, spans):
             rng = draws(rom, rows)
             callers.update(r["caller"] for r in rng)
             rounds, choices = turns(rom, rows)
+            from .resources.combat_checks import forest
+            initial = next(r for r in rows if r[1]=="phase" and r[2]>1)
+            forest(rom,initial[9].to_bytes(1280,"big"))
             results[case] = dict(coverage=coverage.record(case, rows), fixture=case == "defeat",
                                  rng=rng, rounds=rounds, choices=choices,
                                  **roster(case, rows), **effects(rom, rows, case))

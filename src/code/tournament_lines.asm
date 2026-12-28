@@ -110,7 +110,7 @@ ClearSlotLine:
     sta.w wBracketProgress,y
     bra NextSlotLine
 TestLineMarker:
-    lda.l $C5C681,x
+    lda.l BracketPaths+1,x
     cmp.b #$E0
     bcs ClearSlotLine
     lda.b #$01
@@ -118,7 +118,7 @@ TestLineMarker:
     lda.w wBracketRound
     dec a
     beq StoreLineCursor
-    lda.l $C5C67F,x
+    lda.l BracketPaths-1,x     ; Previous segment length, after the round or cursor test.
     and.b #$0F
     inc a
     sta.w wBracketProgress,y
@@ -176,7 +176,7 @@ StepSlotLine:
     lda.w wBracketProgress,y
     inc a
     sta.w wBracketProgress,y
-    lda.l $C5C67F,x
+    lda.l BracketPaths-1,x     ; Previous segment length, after the round or cursor test.
     and.b #$0F
     inc a
     cmp.w wBracketProgress,y

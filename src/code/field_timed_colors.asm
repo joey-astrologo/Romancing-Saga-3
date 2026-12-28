@@ -381,7 +381,7 @@ ShiftTimedPairsLoop19:
     and.b #$07
     beq AdvanceTimedPair
     plx
-    ldy.w #$A31C
+    ldy.w #HoldTimedPair-1
     phy
     phx
     jmp.w SendTimedThird

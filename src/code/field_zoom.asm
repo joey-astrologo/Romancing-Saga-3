@@ -73,7 +73,7 @@ LoadZoomPattern:
     lda.w #$2000
     sta.w $0F02
     sep #$20
-    jsl.l $C10006
+    jsl.l LoadEnemyPicture
     jsl.l WaitForVBlank
     lda.b #$10
     sta.l TM

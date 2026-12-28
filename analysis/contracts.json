@@ -1,0 +1,308 @@
+[
+  {
+    "name": "ClearFieldVram",
+    "at": "C003A1",
+    "caller": "C001A4",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Clear the three field VRAM regions",
+    "inputs": "D-relative alternate clear selector and copy option",
+    "result": "Dispatch 6000, 5800 and BG3 clears in order",
+    "effects": "Treat A/X/Y and flags as volatile. Helpers write PPU ports or the frame queue and restore DBR on the normal path.",
+    "exit": "rts",
+    "limits": "Boot exercises the direct path. The alternate queue has static evidence."
+  },
+  {
+    "name": "RunTransferFrame",
+    "at": "C00714",
+    "caller": "C004DF",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Run one transfer-only frame",
+    "inputs": "D+8B initially clear and VBlank enabled",
+    "result": "Prepare, wait, finish frame and start scroll update, leaving 8B zero",
+    "effects": "A/X/Y and flags volatile across callees. Updates frame, queue and scroll state.",
+    "exit": "rtl",
+    "limits": "Wait requires a working interrupt. The previous freeze count is not restored."
+  },
+  {
+    "name": "SelectTextSlot",
+    "at": "C00EFA",
+    "caller": "C02169",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Select the dialogue slot and convert its index to a byte displacement",
+    "inputs": "A is the slot byte",
+    "result": "D598 gets the index and D5A5 gets index times 64",
+    "effects": "A holds the scaled value with M back to eight bits. Arithmetic flags change. X and Y preserved.",
+    "exit": "rts",
+    "limits": "No range test here."
+  },
+  {
+    "name": "ReadEventFlag",
+    "at": "C0370D",
+    "caller": "C0278A",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Read a packed event nibble",
+    "inputs": "A is the flag index",
+    "result": "A is the high nibble for an even index and low nibble for an odd index",
+    "effects": "Uses D+EA and EB. Reads 7E:F46A plus half-index. A and flags change. X is saved on stack and Y preserved.",
+    "exit": "rts",
+    "limits": "Carry on return depends on the chosen path."
+  },
+  {
+    "name": "ReadActorParameter",
+    "at": "C0574C",
+    "caller": "C05E1F",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Consume opcode and parameter in an actor program",
+    "inputs": "Y is the record offset and D+8D is the long opcode pointer",
+    "result": "A gets the following byte",
+    "effects": "Advance D9B5+Y by two and the pointer low word by one. Flags change. X and Y unchanged.",
+    "exit": "rts",
+    "limits": "No carry into pointer bank."
+  },
+  {
+    "name": "NormalizeReserveID",
+    "at": "C0D583",
+    "caller": "C0D5B7",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Collapse variant IDs in a party record",
+    "inputs": "A is the record index",
+    "result": "X is index times 128, A the resulting ID",
+    "effects": "Writes F000+X only for IDs 21..28 hex, replacing them with 12. Flags change, Y preserved.",
+    "exit": "rts",
+    "limits": "Direct helper observation does not establish every variant path."
+  },
+  {
+    "name": "ClearEffectScratch",
+    "at": "C104CB",
+    "caller": "C104AB",
+    "mode": [
+      0,
+      32,
+      126,
+      0
+    ],
+    "purpose": "Reset the temporary effect area",
+    "inputs": "No register argument",
+    "result": "X ends at 26 decimal, A width restored to eight",
+    "effects": "Clears 0D80..0D99 with word stores. X and flags change. A value and Y preserved.",
+    "exit": "rts",
+    "limits": "Assumes word indices."
+  },
+  {
+    "name": "MultiplyBattleBytes",
+    "at": "C20227",
+    "caller": "C20163",
+    "mode": [
+      0,
+      32,
+      126,
+      2304
+    ],
+    "purpose": "Multiply two unsigned battle bytes",
+    "inputs": "D+BF and C0",
+    "result": "A and D+C4 hold the word product",
+    "effects": "Writes 4202 and 4203, waits four NOPs and reads 4216. A becomes wide, flags change. X and Y preserved.",
+    "exit": "rts",
+    "limits": "Hardware product requires no intervening device operation."
+  },
+  {
+    "name": "CommanderPageRight",
+    "at": "C22B4B",
+    "caller": "C22A1B",
+    "mode": [
+      0,
+      32,
+      126,
+      2304
+    ],
+    "purpose": "Change the commander page toward the right",
+    "inputs": "Current page state consumed by SwitchCommanderPage",
+    "result": "When Z is set after the switch, slide, redraw and reveal the new rows",
+    "effects": "A/X/Y and flags volatile across calls. Updates battle window and clears D+19 after a redraw.",
+    "exit": "rts",
+    "limits": "A rejected switch returns without drawing."
+  },
+  {
+    "name": "SaveArmyText",
+    "at": "C309CA",
+    "caller": "C309FF",
+    "mode": [
+      0,
+      32,
+      127,
+      768
+    ],
+    "purpose": "Suspend the outer text context for one insertion",
+    "inputs": "Bank D+D8 and words at D6, D9, EB and 2E",
+    "result": "Bank stored at C959 and four words at C95B..C962",
+    "effects": "A, X and status flags change. Y preserved. C95A is skipped.",
+    "exit": "rts",
+    "limits": "Only one saved context."
+  },
+  {
+    "name": "RestoreArmyText",
+    "at": "C309E4",
+    "caller": "C30A05",
+    "mode": [
+      0,
+      32,
+      127,
+      768
+    ],
+    "purpose": "Resume an outer text context",
+    "inputs": "C959 and four words at C95B..C962",
+    "result": "Restore D+D8, D6, D9, EB and 2E from the saved fields",
+    "effects": "A, X and status flags change. Y preserved. Snapshot retained.",
+    "exit": "rts",
+    "limits": "Requires a matching save and no intervening overwrite."
+  },
+  {
+    "name": "DimRegion",
+    "at": "C33D0E",
+    "caller": "C33416",
+    "mode": [
+      0,
+      32,
+      127,
+      768
+    ],
+    "purpose": "Fade the region display in four-unit steps",
+    "inputs": "7F:0000 brightness at least four",
+    "result": "Wait at least one frame and return with A below four",
+    "effects": "Decrements brightness four times per step. Frame wait updates latch and RNG. Treat registers and flags as volatile.",
+    "exit": "rts",
+    "limits": "Values below four initially wrap. The wait can enter pause handling."
+  },
+  {
+    "name": "SetCaptionLoop",
+    "at": "C3C987",
+    "caller": "C3BCA1",
+    "mode": [
+      0,
+      32,
+      127,
+      768
+    ],
+    "purpose": "Set the second caption loop counter",
+    "inputs": "D+C4 supplies a script offset, Y a record offset",
+    "result": "Copy the word at FA:0001+X to 7F:8247+Y",
+    "effects": "X gets the offset. A changes and ends narrow. Flags change. Y preserved.",
+    "exit": "rts",
+    "limits": "Caller is a descriptor slot. The central walker advances the cursor."
+  },
+  {
+    "name": "NextC4Task",
+    "at": "C4000C",
+    "caller": "C440A4",
+    "mode": [
+      0,
+      48,
+      0,
+      2560
+    ],
+    "purpose": "Consume the lowest remaining set bit",
+    "inputs": "D+A4 remaining mask, A6 prior position",
+    "result": "A and X get twice the one-based position, zero if empty",
+    "effects": "Writes shifted mask and position for nonempty input. Flags change. A and indices end narrow.",
+    "exit": "rts",
+    "limits": "The same scanner serves foreground buttons. The interrupt table has twelve slots."
+  },
+  {
+    "name": "TradeTestBit16",
+    "at": "C40022",
+    "caller": "C40424",
+    "mode": [
+      0,
+      0,
+      126,
+      2560
+    ],
+    "purpose": "Read one low-bit-first trade bitmap flag",
+    "inputs": "Y bit number, D+A8 base offset",
+    "result": "A is zero or the selected one-hot mask",
+    "effects": "X gets bit number mod eight and Y the byte index. Reads a word at base plus Y. Flags change. No stores.",
+    "exit": "rts",
+    "limits": "The word read touches an extra byte."
+  },
+  {
+    "name": "ConfigureMenuRepeat",
+    "at": "C5389C",
+    "caller": "C53713",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Select menu pad repeat delays",
+    "inputs": "F544 setting",
+    "result": "06E0 and 06E1 receive 9 and 6 for setting one, 12 and 8 otherwise",
+    "effects": "A and flags change. X and Y preserved.",
+    "exit": "rts",
+    "limits": "Shoulder timing has a separate threshold."
+  },
+  {
+    "name": "StoreSlotWithSum",
+    "at": "C5EE57",
+    "caller": "C5ED20",
+    "mode": [
+      0,
+      32,
+      126,
+      1536
+    ],
+    "purpose": "Store a packed SRAM slot and its check word",
+    "inputs": "D+07 slot index and D+75 source long pointer",
+    "result": "Writes 341 four-word groups then the sum at the slot base, Y ends at 0AAA",
+    "effects": "Changes A, Y, D+3A and D+78..7A. Saves X and P on stack. Writes bank 30.",
+    "exit": "rts",
+    "limits": "Only slots 0..2 are valid. CPY clears carry between groups. The index mask alone allows three."
+  },
+  {
+    "name": "ExchangeApuToken",
+    "at": "C609A7",
+    "caller": "C6029C",
+    "mode": [
+      0,
+      32,
+      0,
+      7168
+    ],
+    "purpose": "Send and wait for a token echo",
+    "inputs": "A low is the handshake token",
+    "result": "A low becomes token plus one masked to seven bits",
+    "effects": "Writes and polls port 2140. Restores P from stack. X and Y preserved.",
+    "exit": "rts",
+    "limits": "No timeout in this loop."
+  }
+]

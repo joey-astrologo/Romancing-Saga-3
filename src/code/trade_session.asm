@@ -148,14 +148,14 @@ OpenTradeReportTab:
     bne PrepareTradeReports
     lda.b #$03
     sta.b $2A
-    jsr.w $9843
+    jsr.w EnterTradeReport
 PrepareTradeReports:
-    jsr.w $0D1C
-    jsr.w $0D7B
-    jsr.w $29A0
-    jsr.w $2AED
+    jsr.w BuildTradeGroups
+    jsr.w BuildTradeTactics
+    jsr.w BuildTradeAreaReport
+    jsr.w BuildTradeProductReport
     stz.b $2A
-    jsr.w $97A0
+    jsr.w HighlightTradeReport
 OpenTradeReportTabEnd:
 .ENDS
 
@@ -186,7 +186,7 @@ OpenTradeThirdTab:
     rep #$30
     sep #$30
     stz.b $28
-    jsr.w $BB04
+    jsr.w HighlightTradeService
 OpenTradeThirdTabEnd:
 .ENDS
 
@@ -215,6 +215,7 @@ PollTradeThirdTabEnd:
 .SECTION "EnterTradeEngine" FORCE
 EnterTradeEngine:
     jsr.w SaveAndInstallC4Handlers
+TradeReturnLong:
     rtl
 EnterTradeEngineEnd:
 .ENDS
@@ -224,7 +225,7 @@ EnterTradeEngineEnd:
 .ORG $0004
 .SECTION "TradeServiceOne" FORCE
 TradeServiceOne:
-    jsr.w $77A1
+    jsr.w InitNegotiationDisplay
     rtl
 TradeServiceOneEnd:
 .ENDS
@@ -234,7 +235,7 @@ TradeServiceOneEnd:
 .ORG $0008
 .SECTION "TradeServiceTwo" FORCE
 TradeServiceTwo:
-    jsr.w $0527
+    jsr.w UnpackSharedStream
     rtl
 TradeServiceTwoEnd:
 .ENDS
@@ -252,7 +253,7 @@ TradeTestBit16:
     lsr a
     lsr a
     tay
-    lda.l $C4C728,x
+    lda.l TradeBitMasks,x
     and.w #$00FF
     and (tradeReadBits),y
     rts
@@ -272,7 +273,7 @@ TradeSetBit16:
     lsr a
     lsr a
     tay
-    lda.l $C4C728,x
+    lda.l TradeBitMasks,x
     and.w #$00FF
     ora (tradeWriteBits),y
     sta (tradeWriteBits),y
@@ -293,7 +294,7 @@ TradeClearBit16:
     lsr a
     lsr a
     tay
-    lda.l $C4C728,x
+    lda.l TradeBitMasks,x
     and.w #$00FF
     eor.w #$FFFF
     and (tradeWriteBits),y
@@ -315,7 +316,7 @@ TradeTestBit8:
     lsr a
     lsr a
     tay
-    lda.l $C4C728,x
+    lda.l TradeBitMasks,x
     and (tradeReadBits),y
     rts
 TradeTestBit8End:
@@ -334,7 +335,7 @@ TradeSetBit8:
     lsr a
     lsr a
     tay
-    lda.l $C4C728,x
+    lda.l TradeBitMasks,x
     ora (tradeWriteBits),y
     sta (tradeWriteBits),y
     rts
@@ -354,7 +355,7 @@ TradeClearBit8:
     lsr a
     lsr a
     tay
-    lda.l $C4C728,x
+    lda.l TradeBitMasks,x
     eor.b #$FF
     and (tradeWriteBits),y
     sta (tradeWriteBits),y
@@ -387,7 +388,7 @@ ReadTradeOwner:
     phx
     pha
     rep #$30
-    jsr.w $0763
+    jsr.w FindTradeOwner
     sep #$30
     ply
     phy
@@ -462,10 +463,10 @@ SizeOwnedFirmListEnd:
 .ORG $BF8A
 .SECTION "BeginTradeSession" FORCE
 BeginTradeSession:
-    jsr.w $4236
+    jsr.w WaitTradeCommand
     lda.b #$70
     ldx.w #$0002
-    jsr.w $3622
+    jsr.w SendTradeCommand
     stz.w wTradeResult
 BeginTradeSessionEnd:
 .ENDS
@@ -478,7 +479,7 @@ CheckTradePeriod:
     rep #$30
     lda.w wTradePeriod
     bne RefreshTradeSession
-    jsr.w $BBD9
+    jsr.w InitTradeVenture
     lda.w wTradePeriod
     bne RefreshTradeSession
     sep #$30
@@ -497,15 +498,15 @@ RefreshTradeSession:
     lda.b #$01
     sta.b $2C
     jsr.w RebuildTradeHoldings
-    jsr.w $10F5
-    jsr.w $1383
-    jsr.w $1C3D
-    jsr.w $2048
+    jsr.w PrepareTradeRatings
+    jsr.w BuildTradeClusters
+    jsr.w BuildTradePrices
+    jsr.w BuildFirmValues
     lda.w wTradeActive
     bne PaintTradeSession
-    jsr.w $2449
-    jsr.w $10F5
-    jsl.l $C40003
+    jsr.w UpdateTradeEconomy
+    jsr.w PrepareTradeRatings
+    jsl.l TradeReturnLong
 RefreshTradeSessionEnd:
 .ENDS
 
@@ -515,15 +516,15 @@ RefreshTradeSessionEnd:
 .ORG $BFD5
 .SECTION "PaintTradeSession" FORCE
 PaintTradeSession:
-    jsr.w $29A0
-    jsr.w $7B70
+    jsr.w BuildTradeAreaReport
+    jsr.w InitTradeDashboard
     rep #$30
     jsr.w BuildTradeRanking
-    jsr.w $0F79
-    jsr.w $0A30
-    jsr.w $0B0D
-    jsr.w $1002
-    jsr.w $0C3F
+    jsr.w ListTradeParticipants
+    jsr.w SumParticipantFunds
+    jsr.w SumParticipantAssets
+    jsr.w ListQualifiedFirms
+    jsr.w SumQualifiedAssets
     lda.w #$2000
     sta.b $CC
     lda.w #$4000
@@ -534,13 +535,13 @@ PaintTradeSession:
     sta.b $C9
     lda.w #$0002
     sta.b $C3
-    jsr.w $C2E2
+    jsr.w DrawTradeSummary
     stz.b $D0
     lda.w #$1F00
     sta.b $D2
     lda.w #$0001
     tsb.b tradeUpdate
-    jsr.w $37BF
+    jsr.w DrainTradePlanes
     lda.w #$0000
     sta.b $CE
     stz.b $D0
@@ -548,7 +549,7 @@ PaintTradeSession:
     sta.b $D2
     lda.w #$0001
     tsb.b tradeUpdate
-    jsr.w $37BF
+    jsr.w DrainTradePlanes
     stz.b $96
     stz.b $98
     stz.b $9A
@@ -577,7 +578,7 @@ ShowTradeIntroduction:
     rep #$30
     lda.w #$0002
     sta.b $C9
-    jsr.w $C278
+    jsr.w ClearTradeSummary
     lda.w #$0200
     sta.b tradeTextX
     stz.b tradeTextY
@@ -585,7 +586,7 @@ ShowTradeIntroduction:
     lda.w $1316
     and.w #$00FF
     adc.w #$011B
-    jsr.w $3AA8
+    jsr.w DrawTradeCaption
     lda.w #$0400
     sta.b $D0
     lda.w #$0800
@@ -593,10 +594,10 @@ ShowTradeIntroduction:
     lda.w #$0001
     tsb.b tradeUpdate
     jsr.w WaitTradeFrame
-    jsr.w $4266
+    jsr.w FadeTradeIn
     lda.w #$003C
-    jsr.w $425B
-    jsr.w $C2BF
+    jsr.w WaitTradeFrames
+    jsr.w DrawTradeSummaryTitle
     lda.w #$0400
     sta.b $D0
     lda.w #$0800
@@ -606,7 +607,7 @@ ShowTradeIntroduction:
     sep #$30
     bra PollTradeSession
 EndTradeIntro:
-    jsr.w $4266
+    jsr.w FadeTradeIn
 ShowTradeIntroductionEnd:
 .ENDS
 
@@ -706,7 +707,7 @@ ResetTradeTabColorsEnd:
 .ORG $C12E
 .SECTION "PreviousTradeTab" FORCE
 PreviousTradeTab:
-    jsr.w $363D
+    jsr.w TradeCue1810
     lda.b tradeTab
     dec a
     bpl StorePreviousTab
@@ -724,7 +725,7 @@ PreviousTradeTabEnd:
 .ORG $C13F
 .SECTION "NextTradeTab" FORCE
 NextTradeTab:
-    jsr.w $363D
+    jsr.w TradeCue1810
     lda.b tradeTab
     inc a
     cmp.b #$03
@@ -744,7 +745,7 @@ NextTradeTabEnd:
 ConfirmTradeTab:
     lda.w wTradeActive
     beq RunTradeTab
-    jsr.w $363D
+    jsr.w TradeCue1810
     lda.b #$18
     trb.w wTradeSelection
     lda.b tradeTab
@@ -754,7 +755,7 @@ ConfirmTradeTab:
     tsb.w wTradeSelection
 RunTradeTab:
     stz.b tradeUpdate
-    jsr.w $C285
+    jsr.w ShowTradeTabLabels
     stz.b $B6
     lda.b tradeTab
     asl a
@@ -774,15 +775,15 @@ RedrawTradeTab:
     lda.b tradeDone
     rep #$30
     beq RefreshTradeTabRegion
-    jsr.w $C2E2
-    jsr.w $C2BF
+    jsr.w DrawTradeSummary
+    jsr.w DrawTradeSummaryTitle
     lda.w #$0400
     sta.b $D0
     lda.w #$1F00
     sta.b $D2
     bra RestoreTabHighlight
 RefreshTradeTabRegion:
-    jsr.w $C2BF
+    jsr.w DrawTradeSummaryTitle
     lda.w #$0400
     sta.b $D0
     lda.w #$0800
@@ -797,7 +798,7 @@ RestoreTabHighlight:
     stz.b $9D
     stz.b $B6
     stz.b tradeDone
-    jsr.w $3659
+    jsr.w TradeCue1802
     rts
 RedrawTradeTabEnd:
 .ENDS
@@ -807,7 +808,7 @@ RedrawTradeTabEnd:
 .ORG $C1BC
 .SECTION "TryTradeNegotiation" FORCE
 TryTradeNegotiation:
-    jsr.w $9A62
+    jsr.w OpenLocalMarket
     lda.b tradeDone
     bne AdvanceTradeSession
     rts
@@ -825,20 +826,20 @@ AdvanceTradeSession:
     pla
     pla
     jsr.w SnapshotTradeNotices
-    jsr.w $77A1
-    jsr.w $C467
-    jsr.w $A836
+    jsr.w InitNegotiationDisplay
+    jsr.w AdvanceTradeCalendar
+    jsr.w CheckTradeChallenge
     lda.w wTradeFirm
     cmp.b #$FF
     beq FinishTradePeriod
-    jsr.w $77A1
-    jsr.w $10F5
-    jsr.w $7B70
+    jsr.w InitNegotiationDisplay
+    jsr.w PrepareTradeRatings
+    jsr.w InitTradeDashboard
     rep #$30
     jsr.w BuildTradeRanking
-    jsr.w $0F79
-    jsr.w $1002
-    jsr.w $C5BE
+    jsr.w ListTradeParticipants
+    jsr.w ListQualifiedFirms
+    jsr.w DrawPeriodSummary
     lda.w #$03FE
     ldx.w #$2400
     ldy.w #$2401
@@ -849,13 +850,13 @@ AdvanceTradeSession:
     sta.b tradeTextX
     stz.b tradeTextY
     lda.w #$0145
-    jsr.w $3AA8
+    jsr.w DrawTradeCaption
     stz.b $D0
     lda.w #$1F00
     sta.b $D2
     lda.w #$0001
     tsb.b tradeUpdate
-    jsr.w $37BF
+    jsr.w DrainTradePlanes
     lda.w #$40B8
     sta.w $1824
     sep #$30
@@ -864,12 +865,12 @@ AdvanceTradeSession:
     lda.b #$81
     sta.l NMITIMEN
     jsr.w WaitTradeFrame
-    jsr.w $4266
-    jsr.w $3667
+    jsr.w FadeTradeIn
+    jsr.w TradeCue1804
     lda.b #$00
     xba
     lda.b #$80
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
 AdvanceTradeSessionEnd:
 .ENDS
 
@@ -880,7 +881,7 @@ AdvanceTradeSessionEnd:
 .SECTION "FinishTradePeriod" FORCE
 FinishTradePeriod:
     jsr.w ProcessTradePeriodEvents
-    jsr.w $230C
+    jsr.w ShowTradeParticipantChanges
     jsr.w ShowNewTradeNotices
     lda.b #$81
     sta.l NMITIMEN
@@ -894,7 +895,7 @@ FinishTradePeriod:
 ResumeTradeAudio:
     tax
     lda.b #$10
-    jsr.w $3622
+    jsr.w SendTradeCommand
     lda.b #$00
     sta.l NMITIMEN
     sta.l MDMAEN
@@ -911,10 +912,11 @@ FinishTradePeriodEnd:
 ExitTradeSession:
     pla
     pla
-    jsr.w $4279
-    jsr.w $4236
+FadeAndRestoreTrade:
+    jsr.w FadeTradeOut
+    jsr.w WaitTradeCommand
     lda.b #$70
     ldx.b #$00
-    jsr.w $3622
+    jsr.w SendTradeCommand
 ExitTradeSessionEnd:
 .ENDS

@@ -4,6 +4,8 @@ from pathlib import Path
 import struct
 
 from .cartridge import bus, require, sha, verify
+from . import spc
+from .resources import archive as resources
 from .events import event_rebuild as events, windows
 from .events.sfc import BANKS, TABLE
 
@@ -145,10 +147,12 @@ def produce(rom, archive):
     return blocks, stats
 
 
-ARTIFACTS = ("archive.json", "pilot.json", "data.json")
+ARTIFACTS = ("spc-report.json", "archive.json", "pilot.json", "data.json", "resources.json", "resource-report.json")
 
 
 def generate(stage, spans, rom):
+    spc.generate(stage, spans, rom)
+    resources.generate(stage, spans, rom)
     path = stage / "archive.json"
     path.write_text(json.dumps(extract(rom), ensure_ascii=False, sort_keys=True,
                                separators=(",", ":"))+"\n", encoding="utf-8")
@@ -165,9 +169,11 @@ def generate(stage, spans, rom):
 
 
 def audit(folder, spans, image):
+    resources.audit(folder, spans, image)
     actual = {s.start: (s.kind, s.size) for s in spans if s.source == "data.asm"}
     require(actual == LAYOUT, "Data owners disagree with codec boundaries")
     receipt = json.loads((folder / "data.json").read_text())
     require(receipt["archive"] == ARCHIVE_SHA == sha((folder / "archive.json").read_bytes()) and
             receipt["products"] == {bus(p): sha(image[p:p+n]) for p, (_, n) in LAYOUT.items()},
             "Archive or producer hash mismatch")
+    return spc.audit(folder, spans, image)

@@ -11,14 +11,14 @@ NextTradePeriodRecord:
     cmp.w #$001F
     bne CheckTradePeriodRecord
     pha
-    jsr.w $1002
+    jsr.w ListQualifiedFirms
     pla
 CheckTradePeriodRecord:
     asl a
     asl a
     tax
     lda.l $EF0900,x
-    jsr.w $06E0
+    jsr.w EvaluateTradeCondition
     beq AdvanceTradePeriodRecord
     lda.b $08
     asl a
@@ -34,7 +34,7 @@ AdvanceTradePeriodRecord:
     inc a
     cmp.w #$0020
     bne NextTradePeriodRecord
-    jsr.w $0F79
+    jsr.w ListTradeParticipants
     sep #$30
     rts
 ProcessTradePeriodEventsEnd:
@@ -58,7 +58,7 @@ SnapshotTradeNotices:
 ScanPriorNotice:
     phx
     lda.l $EF0980,x
-    jsr.w $06E0
+    jsr.w EvaluateTradeCondition
     beq NextPriorNotice
     ply
     phy
@@ -106,7 +106,7 @@ ScanNewNotice:
     plx
     phx
     lda.l $EF0980,x
-    jsr.w $06E0
+    jsr.w EvaluateTradeCondition
     beq NextTradeNotice
     lda.w #$03FE
     ldx.w #$2400
@@ -120,24 +120,24 @@ ScanNewNotice:
     lda.l $EF0A00,x
     and.w #$00FF
     adc.w #$0145
-    jsr.w $3AA8
+    jsr.w DrawTradeCaption
     lda.w #$0400
     sta.b $D0
     lda.w #$0800
     sta.b $D2
     lda.w #$0001
     tsb.b tradeUpdate
-    jsr.w $4240
-    jsr.w $3667
+    jsr.w WaitTradePlane
+    jsr.w TradeCue1804
     lda.w #$0080
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
 NextTradeNotice:
     ply
     iny
     cpy.w #$0080
     bne ScanNewNotice
     sep #$30
-    jsr.w $4279
+    jsr.w FadeTradeOut
     lda.b #$00
     sta.l NMITIMEN
     sta.l MDMAEN
@@ -158,9 +158,9 @@ SettleTradeBid:
     ldx.b #$49
 PlayTradeResult:
     lda.b #$10
-    jsr.w $3622
+    jsr.w SendTradeCommand
     lda.b #$06
-    jsr.w $4728
+    jsr.w ShowTradeNotice
     rep #$30
     lda.w #$FA49
     sta.b tradeWriteBits
@@ -206,7 +206,7 @@ CopyResultRow:
     sta.b tradeDestination
     lda.w #$1000
     sta.b tradeLength
-    jsr.w $4240
+    jsr.w WaitTradePlane
     lda.w #$0FFE
     ldx.w #$2000
     ldy.w #$2001
@@ -234,12 +234,12 @@ PrepareTradeResultEnd:
 .SECTION "SettleLostBid" FORCE
 SettleLostBid:
     lda.w #$0080
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
     lda.w wTradeCashHigh
     bmi AddLostBidTotal
     ldx.w #$AAC2
     ldy.w #$0004
-    jsr.w $024D
+    jsr.w ParseTradeAmount
     lda.b $00
     sta.w wTradeCash
     lda.b $02
@@ -283,7 +283,7 @@ SettleWonBid:
     bmi AddWonBidTotal
     ldx.w #$AABA
     ldy.w #$0004
-    jsr.w $024D
+    jsr.w ParseTradeAmount
     lda.b $00
     sta.w wTradeCash
     lda.b $02
@@ -345,7 +345,7 @@ AdjustTradeDebt:
     bpl RefreshAfterBid
     ldx.w #$AABA
     ldy.w #$0004
-    jsr.w $024D
+    jsr.w ParseTradeAmount
     clc
     lda.b $00
     adc.w wTradeCash
@@ -389,21 +389,21 @@ AcquireTargetFirm:
     and.w #$00FF
     beq DisplayPurchasedFirm
     lda.w #$0080
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
     pla
     rts
 DisplayPurchasedFirm:
-    jsr.w $3667
+    jsr.w TradeCue1804
     pla
     jsr.w ShowAcquiredFirm
-    jsr.w $4240
+    jsr.w WaitTradePlane
     lda.w #$0003
     tsb.b tradeTransfer
     jsr.w WaitTradeTransfer
     lda.w #$0004
     tsb.b $A3
     lda.w #$0080
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
     lda.w wTradeFirm
     and.w #$00FF
     tay
@@ -443,7 +443,7 @@ CheckRelatedFirm:
     phy
     cmp.w wTradeOwners,y
     bne NextRelatedFirm
-    jsr.w $044D
+    jsr.w AdvanceTradeSeed
     and.b #$03
     beq NextRelatedFirm
     ply
@@ -460,12 +460,12 @@ StoreRelatedRating:
     phy
     rep #$30
     phy
-    jsr.w $3667
+    jsr.w TradeCue1804
     pla
     jsr.w ShowAcquiredFirm
-    jsr.w $4240
+    jsr.w WaitTradePlane
     lda.w #$0080
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
     sep #$30
 NextRelatedFirm:
     ply
@@ -492,7 +492,7 @@ ScanTradeUnlocks:
     asl a
     tax
     lda.l $EF1CD0,x
-    jsr.w $06E0
+    jsr.w EvaluateTradeCondition
     beq NextTradeUnlock
     lda.w #$FA9D
     sta.b tradeReadBits
@@ -504,18 +504,18 @@ ScanTradeUnlocks:
     ply
     phy
     jsr.w TradeSetBit16
-    jsr.w $3667
+    jsr.w TradeCue1804
     pla
     pha
     jsr.w ShowTradeUnlock
-    jsr.w $4240
+    jsr.w WaitTradePlane
     lda.w #$0003
     tsb.b tradeTransfer
     jsr.w WaitTradeTransfer
     lda.w #$0004
     tsb.b $A3
     lda.w #$0080
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
 NextTradeUnlock:
     pla
     inc a
@@ -539,8 +539,8 @@ UpdateRivalRecord:
     rep #$30
     ldx.w #$0B14
     ldy.w #$0004
-    jsr.w $024D
-    jsr.w $037E
+    jsr.w ParseTradeAmount
+    jsr.w UpdateRivalRelation
     sep #$30
 EndRivalRecord:
     rts
@@ -558,10 +558,10 @@ ShowAcquiredFirm:
     sta.b tradeTextX
     stz.b tradeTextY
     pla
-    jsr.w $3A89
+    jsr.w DrawTradeFirmName
     stz.b tradeTextX
     lda.w #$0052
-    jsr.w $3AA8
+    jsr.w DrawTradeCaption
     stz.b $D0
     lda.w #$0400
     sta.b $D2
@@ -583,11 +583,11 @@ ShowTradeUnlock:
     clc
     pla
     adc.w #$0055
-    jsr.w $3AA8
+    jsr.w DrawTradeCaption
     lda.w #$00A0
     sta.b tradeTextX
     lda.w #$0054
-    jsr.w $3AA8
+    jsr.w DrawTradeCaption
     stz.b $D0
     lda.w #$0400
     sta.b $D2
@@ -602,7 +602,7 @@ ShowTradeUnlockEnd:
 .ORG $7791
 .SECTION "ClearTradeResult" FORCE
 ClearTradeResult:
-    jsr.w $4240
+    jsr.w WaitTradePlane
     lda.w #$03FE
     ldx.w #$2000
     ldy.w #$2001

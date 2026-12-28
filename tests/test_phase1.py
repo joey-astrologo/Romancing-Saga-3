@@ -47,8 +47,15 @@ class Ownership(unittest.TestCase):
         from tools.tables import LAYOUTS, extent
         table_size = sum(extent(name) for name in LAYOUTS)
         self.assertEqual(sum(s.size for s in spans if s.kind == "table"), table_size)
+        assets = [s for s in spans if s.kind == "resource"]
+        driver = [s for s in spans if s.kind in ("spc","spc_table")]
+        self.assertEqual(sum(s.size for s in driver), 6912+630)
+        copies = [s for s in spans if s.kind=="replica"]
+        self.assertEqual(sum(s.size for s in copies),17675)
+        self.assertEqual(binary_source(spans,"resources.asm").count(".INCBIN"), len(assets+driver+copies))
+        self.assertGreaterEqual(sum(s.size for s in assets), 190374)
         self.assertEqual(sum(s.size for s in spans if s.kind == "cpu"),
-                         cart.SIZE - sum(s.size for s in raw) - 147799 - table_size)
+                         cart.SIZE - sum(s.size for s in raw+assets+driver+copies) - 147799 - table_size)
         for n in range(64):
             self.assertEqual(sum(s.size for s in spans if s.start // cart.BANK == n), cart.BANK)
 
@@ -101,6 +108,15 @@ class Guards(unittest.TestCase):
                            ("image.py", bytes(15)), ("a.md", b"f" * 1024)]:
             with self.assertRaises(ValueError):
                 check_files.check(Path(name), data)
+
+    def test_instruction_operands_and_literal_dumps(self):
+        path = Path("src/code/probe.asm")
+        code = b"    lda.b #$01\n    sta.b $02\n"*300
+        check_files.check(path, code)
+        for extra in (b".DB $02\n"*512, b"    lda.b #$01, $02\n"*512,
+                      b"; $01\n"*512, b'.incbin "a"'):
+            with self.assertRaises(ValueError):
+                check_files.check(path, code+extra)
 
     def test_status_comparison_is_narrow(self):
         def row(frame, flags):

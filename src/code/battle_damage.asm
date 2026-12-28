@@ -231,7 +231,7 @@ SubtractNonlethalDamage:
     lda (battleTarget),y
     bit.b #$08
     beq CheckHitStatusClear
-    jsr.w $A11B
+    jsr.w ReplaceBattleCondition
 CheckHitStatusClear:
     lda.b battlePhase
     cmp.b #$05
@@ -420,7 +420,7 @@ ClearActorConditions:
     lda (battleActor),y
     and.b #$F8
     sta (battleActor),y
-    jsr.w $11BA
+    jsr.w ChooseBattleArmorClass
     rts
 ClearActorConditionsEnd:
 .ENDS
@@ -488,12 +488,12 @@ CheckEnemyLifeException:
     lda.w wBattleMode
     cmp.b #$0D
     bne CheckFlaggedEnemy
-    jsr.w $F55F
+    jsr.w AdvanceDuelScore
 NoLifeException:
     lda.b #$00
     bra EndLifeException
 CheckFlaggedEnemy:
-    jsr.w $F1F9
+    jsr.w TryEnemyTransformation
 EndLifeException:
     rts
 CheckEnemyLifeExceptionEnd:
@@ -527,9 +527,9 @@ InvalidateTargetWorkEnd:
 .ORG $9D8A
 .SECTION "CheckBattleEnd" FORCE
 CheckBattleEnd:
-    jsl.l $FEDD52
+    jsl.l CheckLeaderLoss
     bne MarkBattleExit
-    jsl.l $FEDD96
+    jsl.l CheckPartyRemoval
     bne MarkBattleExit
     jsl.l CountStandingParty
     bne TestEnemySurvivors
@@ -547,9 +547,9 @@ TestEnemySurvivors:
     sta.b battleOutcomeSide
     bra MarkBattleExit
 CheckOtherOutcomes:
-    jsl.l $FEDDC0
+    jsl.l ResolveScriptedBattle
     bne MarkBattleExit
-    jsl.l $FEE558
+    jsl.l UpdateBattleFrontLine
     bra DoneBattleEndCheck
 MarkBattleExit:
     lda.b battleFlags
@@ -574,7 +574,7 @@ HealActingCombatant:
     inc.w $0F1C
     ldx.b battleActor
     stx.b battleTarget
-    jsl.l $FEDCFD
+    jsl.l CopyTargetDamageFlags
     jsr.w RestoreCombatHP
     plx
     stx.b battleTarget
@@ -630,7 +630,7 @@ StoreRestoredHP:
     lda (battleTarget),y
     and.b #$7F
     sta (battleTarget),y
-    jsr.w $A46A
+    jsr.w RestoreArmorFlag
 DoneRestoringHP:
     rts
 RestoreCombatHPEnd:

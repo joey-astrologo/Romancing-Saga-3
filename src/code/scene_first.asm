@@ -122,7 +122,7 @@ LoadFirstSceneObjects:
     stx.w $0F00
     ldx.w #$52B6
     stx.w $0F02
-    jsl.l $C10006
+    jsl.l LoadEnemyPicture
     ldx.w #$532C
     stx.b eaPacket
     lda.b #$7E

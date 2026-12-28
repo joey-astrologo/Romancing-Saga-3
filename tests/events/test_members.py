@@ -18,3 +18,17 @@ class Templates(unittest.TestCase):
                 b = m.restore(m.pack(a, bytes(48), progress), row, progress)
                 self.assertEqual(a[37:49], b[37:49])
                 self.assertEqual(a[55:79], b[55:79])
+
+    def test_formation_cross_references(self):
+        from tools.resources import party
+        rom = fixture()
+        partners,actions = set(),set()
+        for source in (party.extract,party.views):
+            for r in source(rom):
+                self.assertEqual(r.pack(r.fields),rom[r.start:r.end])
+                if r.family=="SchoolPairs":
+                    partners.update(v["action"] for v in r.fields["options"] if v["action"]!=255)
+                elif r.family=="CombinedSchools":
+                    self.assertEqual(r.fields["action"],r.slot)
+                    actions.add(r.slot)
+        self.assertEqual(partners,actions)

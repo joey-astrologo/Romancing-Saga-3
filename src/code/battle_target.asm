@@ -158,7 +158,7 @@ RetryCommandTarget:
     lda (battleCommand),y
     bit.b #$80
     bne ChooseEnemyTarget
-    jsl.l $FEE4A5
+    jsl.l CompareHiddenParty
     beq ClearInvalidTarget
     jsr.w SelectPartyTarget
     bra CheckChosenTarget
@@ -445,7 +445,7 @@ CheckTurnDisabled:
     lda (battleActor),y
     bit.b #$40
     bne SkipActorAction
-    jsl.l $FEE520
+    jsl.l TestBattleOriginLock
     bne SkipActorAction
     ldy.w #$0005
     lda (battleActor),y
@@ -539,7 +539,7 @@ LocateBattleActor:
     lda.b battleCommandSide
     rep #$20
     and.w #$007F
-    jsr.w $0404
+    jsr.w ScaleBattleIndex128
     tax
     sep #$20
     lda.b battleCommandSide

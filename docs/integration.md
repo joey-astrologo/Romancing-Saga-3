@@ -1,6 +1,8 @@
 # Phase 4N · Native integration
 
-[Phase 4](phase4.md) · [Progress](progress.md) · [Plan](../PLAN.md)
+[Phase 4](phase4.md) · [Progress](progress.md) · [Coverage](coverage.md) · [Plan](../PLAN.md)
+
+This is the historical 4N review. The linked coverage tables now use the [Phase 5](phase5.md) ledger. The 65816 observations are unchanged. The current `report.json` additionally lists observed section entries for the resource join.
 
 ## Evidence and reproducibility
 
@@ -11,6 +13,7 @@ Run `make regression` with the verified JP image and Mesen to populate all paire
 * `report.json` tracks hashes of input reports, scenario groups, unique observations, current source coverage and all 64 physical banks. Counts overlap between groups. Tables are separate from CPU instructions.
 * `work.json` merges outstanding physical destinations and observed starts. Each row includes its sources and the observed E, P & 30, DBR and D contexts when available. Only a runtime start has a measured size here. The byte following a call is a candidate pending a return contract.
 * `gaps.json` retains every opaque range, even those without observations or incoming transfers. This keeps unvisited islands visible. A missing reference proves neither data nor padding.
+* `coverage.md` is the reproducible public summary. Use `report.json` for per-subsystem totals and `catalog.json` for the contributing source paths.
 * `catalog.json` records direct references, reviewed dispatch slots, indirect sites, table bindings and measured indices, long address bases, PER targets, block moves, call targets and conflicts. Long bases and block moves are leads. An indexed operand alone cannot prove the effective address or that transferred data is executable.
 
 The additional [range hooks](../tests/mesen/reach.lua) instrument existing army victory, normal forest battle and two-member ending routes. The normal encounter restores a controller seed. The two other scenarios use their documented fixtures. Watch full banks 7E and 7F plus low 8 KiB of 00 and 80. A non-hit here says nothing about uninstrumented aliases or scenarios. For 7C and FC, sample each distinct PC and X. Reconstruct the slot from the current program bank and index, wrap within that bank, then require the destination among the observations. These are witnessed targets, not inferred table lengths.
@@ -23,7 +26,7 @@ The normal copy first stores 7E54 at direct 0A, then 6BDA plus the five-bit sele
 
 ## C6 CPU protocol
 
-C6:0000 and 0004 enter the [bootstrap and mailbox](../src/code/sound_io.asm). The jumps at 0008 and 000C also point to intermediate routines but lack a demonstrated caller. Keep the stub area separate while checking alternate entry. [Dispatch words](../src/data/apu_handlers.asm) select the common set operation and optional cache invalidation for requests 10..17. Two D+05 roles share one byte. The status byte gates the operation. During a transfer the same location holds the remapped set number and returns to E0 on success.
+C6:0000 and 0004 enter the [bootstrap and mailbox](../src/code/sound_io.asm). The [jumps at 0008 and 000C](../src/code/apu_alternates.asm) point into the two existing cache workers. The four aligned entries each occupy three bytes before a separate EA byte. The latter two have no demonstrated caller and skip the normal register save. Preserve the caller-frame question and leave the separators opaque. [Dispatch words](../src/data/apu_handlers.asm) select the common set operation and optional cache invalidation for requests 10..17. Two D+05 roles share one byte. The status byte gates the operation. During a transfer the same location holds the remapped set number and returns to E0 on success.
 
 [Cache](../src/code/apu_cache.asm) uses D=1C00 and DBR=00. Sixteen ID words at +20, lengths at +40 and boundaries at +60 describe resident blocks. The boundary after a slot is its exclusive limit. Requested and missing lists are at 1D00 and 1D20. Command 07 compacts the resident list. If rejected, the CPU requests all blocks again. The upload directory at 1D80 holds start and adjusted pointers. The directory search scans 40 hex bytes, twice the ID array size. Preserve this behavior even though the adjacent entries are lengths.
 
@@ -168,3 +171,224 @@ All **9,544 observed starts** now agree with reviewed source. All five indexed s
 * **Correction to 4M.** The apparent second RTS at 650B begins tile 0960. The [alternate title transfer](../src/code/title_alternates.asm) references 650B and 6521 with length 0016 and a destination pitch of 32 words. Both rows end exactly at 6537. The old extra instruction is excluded. [Tests](../tests/test_field.py) reject changes to the pitch between sources, count, order and ownership.
 
 [Outstanding investigations](../analysis/queue.json) include the marker upload, alternate stack tails, secondary movement curves, palette limits and unsampled branches. Runtime observations and static contracts are distinct throughout this section.
+
+## C5 · Atlas and menu services
+
+At the C5 checkpoint, 27,622 reviewed starts cover 59,960 bytes. All 19,587 observed starts and the recorded incoming destinations resolve. The bank has 1,578 typed table bytes. Of 3,998 remaining opaque bytes, 3,654 are two FF runs at 285E and F95C. The rest includes short rendering sequences, classification maps and isolated instructions with no proven entry. The 274 bytes of atlas selection records live in F9. Preserve the [open questions](../analysis/queue.json) when adding callers.
+
+### Map service
+
+C5:0000 skips the menu entry at 0003. The [atlas](../src/code/atlas.asm) saves the old NMI, sets D to 0600 and installs C5:1D85. DBR switches from 7E to zero for hardware setup and back to 7E. Bank 7E addresses in the 2100 range are sprite storage in this context. The common graphics use D8 tiles, F9 maps, D9 palettes and compressed planes through C4:0008. A low nibble of four at F4E8 adds two more decompressions before the timed path clears 2220.
+
+| Storage | Lifetime and interpretation |
+| --- | --- |
+| 0600..0601 | Service mode and duration, preserved over initialization |
+| 0603..0605 | Held controller word and frame notification |
+| 068A..06BC | Display, scroll, window, color, affine and DMA shadows |
+| 06D2..06D5 | Two logical cursor words |
+| 1311..1313, 1318 | Selection with cancel bit, event word and timed interruption flag |
+| 2000..221F | OAM, including marker at 2060 and packed sky attributes |
+| 2220..2228 | Overlay, timed mode, countdown, subcounter and lighting phases |
+| 223F + 10 × slot | 128 particles with lifetime, positions at +2,+4 and velocities at +6,+8 |
+| 273F, 2740 | Fade group and 32 × 30 intensity buffer |
+| 2B18..2B26 | Saved NMI vector, signed deltas, perspective transition accumulators |
+| 2B27..2B2E | Event word, center, rectangle bounds |
+| 2B38..2B47 | Current and prior hits, page, bias, channel setup, RGB and clock |
+| 3350, 374A, 38DA | Left/right scanline bytes, blend control and BG2 line descriptors |
+| 3B4A, 3BE0, 3D10 | Pixel packet, color triples, decompression scratch reused for edges |
+
+[Placement and selection](../src/code/atlas_view.asm) share two [directories](../src/data/atlas_tables.asm). Indexing at 0665 and 066D uses a zero-based ID. The scan at 1359 and 1361 counts from one with zero for a miss. FF in the first byte ends the scan. Six FE coordinates leave an index in place. Entry 15 in the shorter layout has FF coordinates followed by a plausible word, but only its first byte is needed to stop the scan. The remaining seven bytes and the following FF are unclaimed. [Tests](../tests/test_atlas.py) distinguish malformed placeholders, bounds, the terminal byte and OAM limits.
+
+Manual mode moves twice per frame. Each step can advance one or three logical units and [projection](../src/code/atlas_view.asm) scales X around 120 using Y. Selection draws two edges. Confirmation uses four rotating edges, converting the 7 × 7 tile crop one 8 × 8 tile at a time. [Window conversion](../src/code/atlas_edges.asm) uses eight-bit indexes when splitting edges at horizontal bounds, then 16-bit indexes for output. Slopes are signed 8.8. [Affine math](../src/code/atlas_math.asm) folds 512 angle units into four quadrants. [Lighting](../src/code/atlas_sky.asm) adds four to its clock and wraps at 8C5C. The optional overlay consumes one low-nibble count on exit in the interval 55F0 through 865F.
+
+### Paired menu probes
+
+[Five additional cases](../tests/mesen/extra_menus.lua) restore each image's own controller-derived room checkpoint. [Checks](../tools/reach.py) compare selected snapshots, ordering and outcomes. The CPU hook samples first visits in C5. The service fixtures do not prove natural reachability.
+
+| Case | Input | Required evidence |
+| --- | --- | --- |
+| arts | Controller only | [Techniques](../src/code/menu_techniques.asm) on layer three, [spells](../src/code/menu_magic.asm) on four, one [journal](../src/code/menu_journal.asm) entry and room restored |
+| options | Controller only | Wrap to command six. Toggle F545 then F544, restoring both preferences and the field |
+| vault | Stage service seven, item 11 hex × 3 and empty storage | [Deposit and withdraw](../src/code/menu_storage.asm) change quantities (3,0) → (2,1) → (3,0). At A06D and A195 the receiving count already increased and the source still has the old value |
+| atlas | Stage field action 14, index zero | Logical coordinates (44,24) → (44,16) → (52,16). B sets 1311 to 80. C0:B874 receives 1716 even on cancel. The subsequent synthetic field state loses map 025F, so the check ends at service return |
+| auto_atlas | Stage action 17/64, EF00 = 1 and F4E8 low nibble four | Fixed-target sequence begins at clock 56A0, low nibble becomes three, return word 0016 at C0:B8D7. Both atlas cases restore FF:00B1 |
+
+[Technique candidates](../src/code/menu_art_list.asm) require the corresponding MSB-first flag in F50A and exclude equipped IDs. Stable compaction uses eight bytes at 4F0C. Eight active slots start at F037 plus member offset, spells at F03F. [School offers](../src/code/menu_schools.asm) derive six groups from eight labels. The price routine has different accumulator widths on success and failure. No fixture yet proves a failed lookup can return to the word-sized immediate.
+
+[Battle preparation](../src/code/tactics_menu.asm) selects two formations at FAEE and six orders at FAF0. The first order is fixed. [Drawing and filtering](../src/code/tactics_draw.asm) use the 16 formation bits, 48 order candidates and 22-byte layouts. Guest previews copy and restore ten bytes. The help stream uses FD:B000 offsets relative to B094, consistent with the translation project's tactics reader. The [page validator](../tools/menu_tables.py) checks both FD string pools against their directories, following the 24 and 14 entries identified in the sibling's Japanese discovery tool. It also checks bracket rounds, portraits, mirrored poses and icon pairs. [Negative cases](../tests/test_menu_tables.py) exercise short rows, invalid IDs, impossible spans and misplaced terminators.
+
+## FE · Battle services
+
+The reviewed CPU region between A000 and EF5E has 9,338 instructions occupying 20,002 bytes. All 6,484 observed starts have source. The only remaining opaque bytes inside this region are an RTS at A031 after a long jump and the width changes at B887 before the B88B entry. No independent caller has been established for either fragment. Animation payloads and the two large action directories retain their previous ownership. The 161 bytes beginning at EF5F are FF. FE:F000 is a source for eight-row tile copies.
+
+### Interrupt and text pipeline
+
+[FE:A032](../src/code/alternate_irq.asm) replaces the interrupt return with B859. The [VBlank worker](../src/code/battle_vblank.asm) uses D=0900 and DBR=7E. It copies 544 bytes from CC00 to OAM and normally 480 bytes from CA20 to color 16. Bit 08 at 091B requests all 512 bytes. With bit 04, 0981 indexes four [map and pixel strips](../src/data/battle_display.asm). Each transfers 448 bytes to VRAM 1800 + 224 × index and 3,584 bytes to 2000 + 1,792 × index. The four strips cover 28 tile rows. The independent live mode transfers 1,024 bytes at a time. The controller chord requires exactly 3030 with both inhibit bits clear.
+
+[WaitBattleFrame](../src/code/battle_timing.asm) ticks the shared play clock through C5 service 0C, advances the 10-bit random cursor, waits for a fresh NMI flag and tests for demo interruption. An interrupted demo can reach [LeaveBattleBank](../src/code/battle_exit.asm) without unwinding the intermediate calls. The restore code reinstates vectors, D and DBR and loads the original stack pointer at 7E:1917.
+
+| D offsets | Text use |
+| --- | --- |
+| 1D, 1E | Cache flags, upper and lower tile selection, frame and text rendering mode |
+| 62..65 | Glyph index and page, token count, message ID |
+| 66..6F | Pixel and map pointers, font and shift offsets, tile flags |
+| 72..79 | Drawing column and row, three cached addresses |
+| 7A..81 | Box origin, dimensions, current text position, requested width, upload part |
+| A8..AF | Destination, long text pointer, long shift descriptor pointer |
+
+[Frames](../src/code/battle_frames.asm) draw corners, caps and fill from FE:F000. [Font expansion](../src/code/battle_glyphs.asm) constructs the outline from both immediate neighbors and adjacent quadrants. Each 16 × 16 glyph uses four EC reads of eight rows each. The [ink compositor](../src/code/battle_ink.asm) dispatches at B02F and B285. Phase is (column / 2) modulo four. A D7:E618 word and a two-byte adjustment for the right quadrant select shifts for adjacent destination tiles. FF skips a tile. Only 0, 2, 4 and 6 are legal counts in the stored pairs. Each step in the unrolled code occupies 48 bytes. The three interleaved FFFF words per [jump table](../src/data/battle_shifts.asm) are excluded from native references.
+
+The [forest observer](../tests/mesen/battle_slots.lua) checks every distinct index at the two readers and records the first font and destination offsets for all eight descriptor positions. Both images reached every live shift, including the case where a right shift of two has no spill. [Negative tests](../tests/test_battle_tables.py) cover odd shifts, damaged pads, wrong split lengths and incorrect transfer strides. Source boundaries for the fixed string reader agree with the sibling's `tools/bluebell_battle.py` and `tools/brunnera.py`. The [message loop](../src/code/battle_messages.asm) also supports offset-bounded control streams. Controls 24..29 insert a line break, wait, or select one of four substitutions. Only 25 takes an argument. Frames used for the shift checks do not prove every control.
+
+### Combat setup and results
+
+* [Setup](../src/code/battle_setup.asm) resets direct-page flags and the command area. The F0..F3 demo search expects one of four 21-byte records. F323 maps each field member to a battle slot. Slot five identifies a possible reserve at 2500. [Copy and return](../src/code/battle_mirror.asm) use that placement at stride 128. [RestoreBattleMembers](../src/code/battle_return.asm) reverses the pointer roles. The per-member option packer skips FF entries.
+* [Defense](../src/code/battle_armor.asm) reads nine-byte armor records. Four physical and four magical contributions can be individually scaled. The scale vector selects unchanged, zero, half, one and a half, double, triple, unchanged and 128. The channel sums saturate at 255. The snapshot directory selects +1E..24, +47..4A and +5B..62, saved at +67..79. The post-battle whitelist therefore reads weapon IDs at +6E..71.
+* [Bounds](../src/code/battle_bounds.asm) use 164B and 1681 with nine-byte entries. Byte zero holds flags, +1 the ID, +3..6 the inclusive top, left, bottom and right and +7..8 the dimensions. [Reach](../src/code/battle_reach.asm) tests overlap against enemies extending farther to the right. The C1 packet at 0F00 uses six-byte sprite records during setup. The same region later holds fourteen-byte result records at 0F1D. 2740 provides a single packet backup.
+* [Round setup](../src/code/battle_commands.asm) ANDs eleven direct-page masks and resets 153D..164A. [Initiative helpers](../src/code/battle_plan.asm) at D8AE and D8DE only store FD when a provisional addition of five would exceed FD. They do not increase the lower scores. Reordering preserves the prefix including the current turn.
+* [Bonuses](../src/code/battle_boosts.asm), [resource recovery](../src/code/battle_environment.asm) and [weapon consumption](../src/code/battle_specialties.asm) share overlapping equipment and action state. The [record parser](../tools/battle_rules.py) verifies the two 256-ID alternate action formats separately from their byte ownership. FE:0F46, 14F6 and 183E coincide with the first byte of 14-byte records 05, 6D and A9. The apparent stores in the vector scan have a concrete data interpretation. Five low categories exceed ten. Track caller constraints before extending the field bonus or class masks.
+* [Scripted modes](../src/data/battle_modes.asm) use seven end slots with four distinct handlers. [Rule data](../src/data/battle_rules.asm) includes six result exceptions keyed by encounter mask and actor, and nine end animations keyed by mask and outcome. [Tests](../tests/test_battle_rules.py) check sentinels, trigger masks, placement permutations and equipment properties. The alternate action field changes have three low and four high choices. The high reader E99D begins at the fourth word of the same table. The environment checks do not establish the reachability of every row.
+
+## C2 · Battle logic and the C1 interface
+
+C2 has 29,774 reviewed starts, including all 10,577 observed. Its 64,718 instruction bytes and 670 table bytes leave 148 opaque bytes. At 0959 a word resembles an address of the RNG routine after three proven substitution entries. No fourth caller is known. FF6E..FFFF contains 116 FF bytes and a 30-byte programmer credit.
+
+### Inputs and outputs
+
+* C2:0000 runs the encounter. C2:0003 invokes a [field status service](../src/code/battle_panel.asm) that temporarily uses the combat direct page. Operation zero averages eligible weapon estimates plus action zero. The estimate forces one hit. Some formulas explicitly check bit 80 at direct offset 21 to omit the random term. Operation one compares the two adjusted point pools in both directions. C2:0006 enters the staff roll.
+* Two [21-entry arrays](../src/data/battle_openers.asm) use the same encounter mode. The first extracts optional parameters. The second populates enemies, except for a direct scenario 18 override. [Party setup](../src/code/battle_roster.asm) and [return](../src/code/battle_restore.asm) have paired paths for a guest, a duel or incremental membership. A guest can be expanded from enemy data in a party slot. The F323 placement map is separate from the actor array.
+* [Enemy generation](../src/code/battle_groups.asm) uses the low group nibble and a rank to read FE:77BB pairs. FE:756B supplies capacity, dimensions and coordinates. A D7 navigation row is 15 bytes. The [formation editor](../src/code/battle_placement.asm) swaps placement indices, rebuilds combat actors and rectangles, then posts a sprite refresh. It does not directly swap field records.
+* The two [round-end damage and healing passes](../src/code/battle_periodic.asm) sweep party then enemies and emit only applicable records. Condition damage uses maximum HP divided by eight plus FE:3175 minus twice adjusted endurance, clamped to 0..999. Passive recovery is capped at one tenth of maximum HP. [Rewards](../src/code/battle_rewards.asm) try item columns in order. Conditional on an eligible nonempty item, the zero tests have denominators 1, 16, 32 and 64. The prize cap is 1,000 and the wallet cap is 10,000. A total of exactly 10,000 uses the ordinary message.
+
+### Command lifetime and effects
+
+D is 0900 and DBR is 7E for the ordinary C2 logic. Each pointer below is relative to D. Scratch is reused even within a command. Preserve the distinction between a temporary slot pointer and the saved actor.
+
+| Phase | Locations | Interpretation |
+| --- | --- | --- |
+| Page input | 29..2A, A2, 14A5..14EC | Page and row, counted list pointer, six twelve-byte pages for four weapons, basic techniques and spells |
+| Cursor persistence | 1402, 140E | Two bytes per actor for persistent and volatile selections. Action byte 0D bit 80 suppresses the first update |
+| Turn | 9E, B8, B6, BA | Command, actor, target and subject. Individual commands use 153D or 1597 plus 15 times the low actor index. 1588 and 15E2 serve side commands |
+| Action data | B0..B2, AD..AF | Current and alternate long pointers. The party, enemy and shared formats use strides 14, 16 and 14 at FE:0F00, 1D00 and 6EAB |
+| Participants | 1637, 163C, 1641, 1647 | Five party and five enemy slots, three deferred command pointers and the final pointer. Offset 55 holds the pending mask |
+| Resolution | A0, 0F1C, 0F1D | Result pointer, count and first fourteen-byte result. Offset zero is the tagged actor. Words at +1 and +3 carry effect and presentation flags |
+| Stage replay | 1B04, 1B0E, 1B0F, 1B10 | Five pose words, command byte six, stage and 113 packet bytes. Mode 12 checks outcome before the finishing copy and has a separate nested copy |
+
+[Effect routing](../src/code/battle_dispatch.asm) uses action byte 0A. The [setup table](../src/data/battle_effects.asm) has 47 live destinations among 52 words. The five FFFF words exclude setup but their execution slots still have code. Two setup readers check the sentinel explicitly. The call at 7E46 instead follows weapon selection. [Checks](../tools/battle_rules.py) verify all 32 default groups after the FF-to-zero conversion for the player records. The actual command domain may be narrower. For combinations, 6DE6 reads one of 64 D7:E52A words, stores it at 0A00 and checks FFFF before an indirect jump. The seven live handlers run in C2. Six slots are disabled.
+
+All five exceptional low categories in the player action table correspond to weapon defaults. They are 08, 0A, 0B, 0C and A7. ID 08 uses the direct item path. The others can reach damage modifiers. [Manual input](../src/code/battle_member_menu.asm) sets command type one only on page five. Enemy automatic tagging uses AA..D3. Both observations narrow the field bonus question, but they do not prove the entire spell and nested action domain. The private catalog includes the class and effect correspondence.
+
+The [parameter audit](../tools/battle_parameters.py) validates role pointers against indices, opposing bit orders, list terminators, secondary reads and the four delayed action IDs against their effect records. [Regression cases](../tests/test_battle_parameters.py) reject mismatched pointers and malformed masks and retain legitimate symbols ending in `End`. Unobserved counter, AI and scenario behaviors remain static interpretations. In particular, the unused high-HP selector at 5915 has a word-sized tie path and only the low-HP variant appears in the five-slot dispatch.
+
+## C1 · Combat presentation
+
+**22,293 instructions** occupy 50,472 bytes. All 11,879 distinct observed starts match the current listing. There are 3,035 bytes of reviewed native tables and 12,029 opaque bytes. The 4N checkpoint after C1 has no remaining direct CPU destinations here.
+
+[Three long entries](../src/code/battle_presentation.asm) have different interfaces. C2 calls 0000 with the current 0F00 message. FE calls 0003 to refresh status and scenery. EA and FF call 0006 with an image ID at 0F00 and a 7E destination offset at 0F02. That [standalone image](../src/code/enemy_picture.asm) uses a 76-byte header followed by 2800 bytes of tile storage, all sizes hexadecimal. Gameplay rendering uses D=0 and DB=7E with long hardware accesses. Tile streams temporarily place D at 1000 for the long source at 1047. Entry masks NMI while exchanging the C1 and caller handlers. The 1B setup tail has a long return.
+
+### From battle packet to sprites
+
+* Messages 00 and 01 prepare [the background](../src/code/battle_backdrop.asm) and both arrays. [Enemy records](../src/code/enemy_graphics.asm) at 106F have stride 36, five slots. Width and height at +3,+4 count 32-pixel blocks. The tile list at +15 decimal has twenty entries, with global availability at 1123. Three image keys map to palettes 5..7. [Party records](../src/code/battle_sprites.asm) at 113E have stride 19, six slots. Pose at +13 decimal selects a 4 by 4 tile layout. The entry sequence can borrow slot six and restore it afterward. Packet byte four in an incoming-member packet is a slot index. A normal setup record uses a status word at that offset.
+* Messages 02, 03 and 05 schedule single actions. 04 schedules a combination. [The scheduler](../src/code/effect_tracks.asm) clears sixty 31-byte slots at AD9E and reserves the first ten for party and enemy reactions. AD9C holds used **bytes**. Five-byte E9 or EA action entries select the actor and equipment through byte four. A value of FF in the selected actor suppresses insertion. Other effect groups contain a count followed by four-byte entries.
+* For 06 and 07 the [result pass](../src/code/effect_results.asm) walks fourteen-byte records at 0F1D. Bits in 0F28 select number and symbol passes. 0F29 supplies the amount for division by 1000, 100 and 10. The leading-zero filter retains a units digit. [Actor refresh](../src/code/effect_status.asm) applies participant statuses before target status updates. Enemy removal saves the outgoing map before releasing its blocks.
+* [Sprite composition](../src/code/effect_sprites.asm) reserves seventeen OAM entries ahead of the actor pass. The ordinary loop descends through four priorities, composing tracks, party and enemies. Display mode can bypass sorting or leave the list alone. Status symbols start at OAM byte eight. [The frame wait](../src/code/presentation_io.asm) sets 103B and waits for the interrupt side to clear it. A transfer also sets 103C bit 7. The return includes a C5 call, an interruption check and palette rotation.
+
+### Track contract
+
+| Offset in hex | Interpretation while executing |
+| --- | --- |
+| 00..03 | Script PC, control, attributes. Control bit 7 marks active and bit 4 selects EA over E9. |
+| 04..0B | Tile or source word, then two three-byte positions with the fractional byte first. |
+| 0C..12 | Pivot X/Y, direction or angle, radius. The words also serve as arc phase and increment. |
+| 13..16 | Fractional X/Y step words. Phase operations can reuse the first. |
+| 17..1E | Actor, target, timer, loop count, single return PC, weapon class, result and orientation bits. |
+
+[Descriptors](../src/data/effect_tables.asm) at B2CB have four bytes each. All 256 slot words point to 239 unique handlers. 3A66 prefetches four operand bytes, then checks side bits 0 and 1, transfer synchronization bit 6 and dispatches via 11B0. [The handler](../src/code/effect_control.asm) can change the pointer, increment or flags. The walker adds the resulting increment before testing yield bit 7. Six zero increments are intentional, including [wait, stop, jump, call and return](../src/code/effect_position.asm). Calls reuse a single return field. Movement includes [fixed-point steps](../src/code/effect_motion.asm), [trajectory setup](../src/code/effect_trajectory.asm) and [quadrant and palette arithmetic](../src/code/effect_math.asm).
+
+AA and AB select word directories at 65AF and 662B using the upper six operand bits. The low two bits index a shorter method list. The [table audit](../tools/effect_tables.py) models 62 plus 13 physical group words and 174 method words. Only the method words name executable code. AA selectors 62 and 63 would overlap the beginning of AB. No claim is made that scripts exercise every combination. Group AA 09 starts with its second method in physical order. AA 12 method three at 721C follows AA 13's entries. The [paired probe](../tests/mesen/presentation.lua) checks each first observed selector at the jump and the following handler. [Validation](../tools/presentation.py) independently reads the script and descriptor or nested directory. The normal combat probe covers 81 distinct primary selectors and six distinct nested slots on both sides.
+
+[Scanline curves](../src/code/window_curves.asm) and [triangle edges](../src/code/window_polygons.asm) share 8600 and 8E00 buffers, with X offsets zero or two for two simultaneous windows. Coordinate bias by 256 allows the high byte to select clipping. [Matrix effects](../src/code/effect_matrices.asm) reuse the buffer space. AF3E is a third user of 11B0. B153 supplies one of four immediate handler words from the upper angle bits. Its destination is independent of the command and method tables. [Parameter checks](../tools/effect_parameters.py) cover the native settings, signed offsets, frame masks and secondary readers. The picture dissolve adds exactly four pixels per eight-row mask. [The transition](../src/code/picture_transition.asm) applies it across four planes.
+
+### Remaining evidence
+
+The selector at 373A returns after case six. 37D2..37D6 resembles a further case with no demonstrated path. Keep those five bytes opaque. The [three static helpers at C45E..C4AC](../src/code/presentation_waits.asm) share an option byte at 1037 cleared during setup. Bit zero gates restoring the 1000 shadow or dimming to eight. Bit one enables a B-button bypass and an A-button frame advance, with the same two 103B handshakes as the frame service. There is no confirmed enabling write or live entry. D108..D3FF is 760 bytes of FF. The two palette regions starting at D400 and FC00 have readers in both image paths and remain private. See the [queue](../analysis/queue.json) for unresolved selectors and the distinction between arithmetic reach and measured transfers.
+
+## C4 · Trade and shared services
+
+**22,538 instructions** occupy 49,100 bytes, plus 2,465 bytes of native tables. The remaining 13,971 bytes are opaque. All 12,984 observed starts in the main listing reconcile. A second execution mode at 67BB has its own small listing described below. The usual trade context is D=0A00 and DBR=7E. The [shared unpacker](../src/code/trade_unpack.asm) uses D=1200 and accepts the source and destination banks in A, source offset in X and destination in Y. The caller passes 7EED for ED to WRAM.
+
+### One accounting period
+
+1. [Valuation](../src/code/trade_valuation.asm) reads eight-byte records at EF:0080. The owner can come from a condition and owner list at EF:5500. The location directory starts at EF:0880 and the weights at EF:0A80. Owner FF has special paths for held firms and player cash. The [arithmetic helpers](../src/code/trade_math.asm) convert the three-word binary amount Y:X:A to four packed words at direct 06:04:02:00 and back. Check decimal mode above each call. The signed six-byte calculation and the packed display cannot be interchanged.
+2. [Ratings](../src/code/trade_ratings.asm) unpack FA6A..FA76 into 26 levels at CCE0. B800 contains owner and holding information, B900 the weights, C900 the owner × 32 + area ratings. [Connected areas](../src/code/trade_clusters.asm) use 64 edge bits at CDC0 and endpoint pairs at EF:2320. CD20 maps areas to components. CD40 contains component totals and CDCC the count. The [four edge handlers](../src/code/trade_links.asm) join two components, attach either new endpoint or create a new pair.
+3. Product IDs 1..61 use EF:3080 records and EF:3480 coefficients. Firm output has four slots per firm at BA00. Series in the 4000 buffer can be aggregated by area or component. [Special products](../src/code/trade_products.asm) combine selected prior series. At 1C3D the [price pass](../src/code/trade_prices.asm) reuses 8000, preserves selected inputs before overwriting them and applies a sensitivity-adjusted ratio centered on 128. Results are clipped to 1..3FFF hex.
+4. The signed result for each firm occupies six bytes at C200 + 6 × ID. The held total is at CDD8. [Settlement](../src/code/trade_settlement.asm) again borrows 8000. The area scan at 25C4 retries the same firm after changing areas. Firm FE has area 26, beyond the 26 regular areas numbered 0..25. Each full 32 units of pooled growth triggers a selection among the regular areas. The resulting levels are clamped to 1..15, even area in the low nibble. The cash limit is ten trillion in either direction.
+5. [Calendar](../src/code/trade_period.asm) at C467 increments F54E and wraps 20,000 to 10,000. C4B0 rebuilds holdings, clears active flag CDCA for the simulation, settles and refreshes the reports including [participants](../src/code/trade_participants.asm) and [qualifying firms](../src/code/trade_qualified.asm). The displayed prior period uses a temporary decrement. CDD0 is the working rank. Distinguish the saved rank and the pre-settlement snapshot when comparing results.
+
+[Predicate dispatch](../src/code/trade_predicates.asm) starts at 06E0. The 256 offsets at EF:5300 bound 255 rules from EF:4900 to 528B exclusive. There are 213 populated rules, 42 empty intervals and 615 clauses including 141 nested references. Maximum nesting including the outer rule is four. Every clause has a trailing byte. Bit 7 negates the result and bit zero chooses AND over OR. The [parser](../tools/trade_rules.py) verifies field widths, both boundary readers, combine codes, recursion and referenced IDs. The [paired buy probe](../tests/mesen/trade_slots.lua) checked all eleven predicate types, 519 distinct clauses and 114 indexed transfers across 26 C4 sites. Those are individual observed selections, not full scenario coverage.
+
+### Bidding
+
+The two side records at AA43 and AA9E have stride 5B hex. Offsets below are hexadecimal.
+
+| Offset | Live meaning |
+| --- | --- |
+| 00..03 | Timer, delay, current action and power |
+| 04, 0C, 14 | Four packed words each for committed, pending and step amounts |
+| 1C, 24 | Funds and reserve |
+| 34..4B | 24 coin lane heights |
+| 4C..4F | Lane state, progress within a five-step group and sprite cursor |
+| 50, 52, 54, 56 | Steps, goal, shown and landed counts |
+| 5A | Selected tactic or group |
+
+[Decision logic](../src/code/trade_strategy.asm) selects a 32-byte plan by owner, then one of three sets of six bytes by gauge. It checks cost and support risk before choosing a bid. [Challenges](../src/code/trade_challenge.asm) reverse who initiates the transaction. [Tactics](../src/code/trade_tactics.asm) have 24 effect words. [Notices](../src/code/trade_notice_queue.asm) use an eight-word ring at AAF9. The [coin update](../src/code/trade_coins.asm) converts the combined packed amounts to a target count. [Falling coins](../src/code/trade_piles.asm) use fractional motion and a pile map at 6000 for VRAM 6800. Do not equate displayed coin counts with the cash fields.
+
+**One physical range, two instruction streams.** [Grid input](../src/code/trade_bid_grid.asm) dispatches through C4:659B. The first word is at 65A0 and the base bias is minus ten decimal. The A button uses X=10 hex and enters 6740. The branch at 67AA reaches 67BB wide. The B button uses X=20 hex and enters 67BB directly with both width flags set.
+
+| Path | Interpretation of 67BB..67C0 | Next |
+| --- | --- | --- |
+| Confirm | `lda.w #$1404`, `lda.w $30C2,x` | 67C1 wide |
+| Cancel | `lda.b #$04`, `trb.b $BD`, `rep #$30` | 67C1 wide |
+
+The common PLA removes the indexed call return word 659D. The [buy and bid_back cases](../tests/mesen/commerce.lua) use the same staged negotiation and opposite inputs at frame 9073. [Validation](../tools/trade_exit.py) compares recorded PCs, mode, stack and popped word, then independently traverses both interpretations and reassembles the narrow one with WLA. Keep the wide listing as the sole physical owner. The alternate three starts live in `reach/report.json` under `bid_exit` and contribute no extra bytes. This exception is confined to the six verified bytes. The ordinary join still rejects any inconsistent boundary.
+
+### Drawing and interrupts
+
+[Report dispatch](../src/code/trade_reports_tab.asm) uses six parallel directory entries for holdings, groups, tactics, standings, areas and products. Each report reads its own count byte. [Panel checks](../tools/trade_panels.py) verify eight pairs of scroll arrays with text offsets half the plane offsets, five three-column cursor sets, report bank pairs, and the source, destination and length of low OAM template moves. Both the normal and ranking lists use Y from the normal template at C878. The ranking template has deliberate blank entries. [Grid checks](../tools/trade_grid.py) validate 12 firm cells and four cash records with a stride of three cells. [Alignment](../src/code/trade_alignment.asm) invokes a printing function twice to measure then draw. The X argument points to a word, usually immediately before the function. [48 callback words](../tools/trade_print.py) include 14 reached through a separate phrase directory.
+
+The [interrupt](../src/code/alternate_irq.asm) saves foreground bit scanning state, loads the mask at D+BD and calls through [C4TaskWords](../src/data/transfers.asm) with twice the one-based bit number. The dashboard requests 0580, enabling palette, full OAM and scroll transfers. Negotiation and reports update individual bits. The paired buy run saw bits 0..10. Bit 11 has a static producer in [DimTradePanel](../src/code/trade_negotiation.asm), which disables the gauge and sets bit 3 of BE until Start. Its table entry returns immediately. The interrupt tail also checks BE bit 3 before updating time. No additional task slots are inferred from foreground button masks.
+
+## Closing the native inventory
+
+The [reconciliation pass](../tools/reconcile.py) indexes **34,851 references**, including 2,740 dispatch words and the generated call. This is a static count across all banks. Conditional fall-through into an already reviewed instruction contributes no separate entry. The [public coverage report](coverage.md) lists each module group, probe group and bank separately.
+
+### Indirect transfers
+
+| Mechanism | Sites | Evidence |
+| --- | ---: | --- |
+| JMP or JSR indexed by X | 144 | Audited local words, including computed bases, columns, aliases, blank entries and biased button tables |
+| C1 primary and nested tracks | 2 | Descriptor or method word through 11B0 |
+| C2 combinations and EA scene motion | 2 | Check the intervening WRAM store at 0A00 or D+7B, including the FFFF guard on combinations |
+| C1 matrix selection | 1 | Check each immediate word and 11B0 store against the four distinct handler boundaries |
+| Native interrupt stubs | 2 | Inspect candidate slots and require all fourteen RTI sites to match the handler inventory |
+| FE foreground continuation | 1 | Verify a stack-derived destination on paired combat runs |
+
+The 148 table-backed sites and four other transfers all have contracts. Of 152 sites, 87 executed at least once. The extended probes record 404 distinct selections at 63 sites. One index can be shared across several dispatches and a dispatch can use only part of a table. The site count includes static branches. Eleven handler entry addresses were observed. The three IRQ-only entries C0:CF98, C4:4165 and FE:A0B2 were not observed. A shared NMI and IRQ target executing does not establish IRQ delivery.
+
+The [FE return observer](../tests/mesen/resume.lua) reads the original CPU frame at A032, the substituted frame at A0B1, the registers at B859, the saved pointer at B884 and the next cartridge instruction. [Checks](../tools/resume.py) require the same interrupted PC in 09FA and at the landing, a four-byte stack difference after RTI, and restoration of status, A/X/Y, D and DBR. They verify the landing opcode and its width against the listing. Both normal battle runs checked 1,062 returns. There were 132 distinct resumed PCs on the input and 130 on the rebuild, all in C2, C6 and FE. For example FE:C16C received 425 versus 420 returns. Interrupt timing can change which instruction gets interrupted. Preserve separate histograms in `reach/report.json` and check each against its own CPU frame.
+
+Three reviewed LDY/PHY sequences synthesize return addresses. [Window tails](../src/code/windows.asm) use C0:1610 to resume at 160C. [Timed jobs](../src/code/field_timed_tiles.asm) use FF:9D1B to resume at 9D30. [Paired colors](../src/code/field_timed_colors.asm) use FF:A315 to resume at A31D. Each pushes one less than the target for RTS. No PEA, PEI or PER instruction appears in this listing. Other software stack manipulation may still exist.
+
+### Memory moves and operand bases
+
+There are 137 physical block-move sites. Of those, 118 are within 7E, two within 7F and two within bank zero for trade color rotation. The fifteen cross-bank moves all write 7E. Ten use C4, three ED and one each EC and EF. The audit identifies their roles individually. The WRAM-generated MVN in trade is separate. No further executable destination was observed under the extended hooks.
+
+Of 6,478 long operand bases, 4,110 address non-cartridge space, 1,548 fall within 68 opaque spans, 802 within structured data and 18 within CPU bytes. The 18 are indexed. Eight C1 bases refer to waves, method offsets or window points. Six C4 operands use coin descriptors or side-specific X coordinates. Two C5 operands use a rotation vector. Two more use `BracketPaths-1,x`. The first path byte is at C680. The setup bypasses the lookbehind for round one. The stepper advances through the stream before looking back. Keep these as base references and require effective-address evidence before declaring overlapping owners.
+
+### Islands and exceptions
+
+* Two [EA mailbox adapters](../src/code/scene_planes.asm) at B20E and B22D match C5:F391 and F3B0 exactly. B24A references four adjacent words at B242. Each stream ends with zero. The low seven bits plus one give run length and the high bit selects literals over repetition. The eight-row stride and the four offsets 0, 1, 16, 17 explain the destination geometry. These sections have internally consistent control flow, bounds and returns. No caller or live input is claimed. B42F is a separate static transfer bypassed by the branch at B42D.
+* C4:3F8E..3F9D contains two repeated eight-byte fragments near the portrait builder. C4:BBBF..BBC9 resembles a word clear with no established entry. The short data area C730..C81E includes the coin, pointer and scanline inputs. C977..CE56 contains the private portrait layout region. CF57..FFFF is FF. Keep all five regions opaque.
+* The 94 entries in `isolated_sections` exclude the reset and interrupt handoffs, explicit calls and jumps, table and quadrant destinations, synthetic returns and physical fall-through. None of these section starts executed on the sampled routes. Alternate entries inside a section can still execute. For example C2:D1AE enters FE:C0A0 after the initial width change at C09E. An isolated section can contain verified instructions even when the original caller remains unknown.
+* The 182 opaque ranges total 3,587,199 bytes. Nine whole ranges containing only FF total 24,376 bytes. A separate scan over opaque intervals finds 408 sequences shaped like JSL or JML to a canonical C0..FF reviewed address. Only 21 point at an existing long-call entry. FE records repeatedly mimic calls to FF:0000. ED:4217 falls inside a repeated word sequence and F1:F543 within a four-byte pattern. No shape is promoted to an edge. The scan excludes mirrors, partial intervals and indirect addresses. Its output is a set of leads.
+* The lists of unresolved direct destinations and pending observations are empty. This says nothing about paths outside the current evidence. The [investigation queue](../analysis/queue.json) retains untested branches, possible orphan instructions, producer ranges, timing differences and incomplete semantic evidence.

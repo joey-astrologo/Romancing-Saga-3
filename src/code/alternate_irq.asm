@@ -634,12 +634,12 @@ C4TaskVBlankEnd:
 .ORG $40C6
 .SECTION "FinishC4Tasks" FORCE
 FinishC4Tasks:
-    jsr.w $371D
-    jsr.w $3438
+    jsr.w UpdateTradePlane
+    jsr.w RunTradeDma
     lda.b $CB
     ora.b $DB
     bne CheckC4Blink
-    jsr.w $33F0
+    jsr.w ReadTradeButtons
 CheckC4Blink:
     lda.b c4FrameCount
     bit.b #$0F
@@ -1023,7 +1023,7 @@ TestC5VideoPacket:
     lda.b #$FF
     sta.w wC5VideoPacket
 CommitC5PacketRegisters:
-    jsr.w $216F
+    jsr.w WriteAtlasRegisters
     rep #$20
     lda.w wC5ChannelSetup
     sta.l DMAP0
@@ -1384,7 +1384,7 @@ FeRedirectVBlank:
     sta.l MDMAEN
     lda.b #$00
     sta.l MDMAEN
-    jsr.w $A0C9
+    jsr.w ServiceBattleVBlank
     lda.b $1B
     ora.b #$02
     sta.b $1B
@@ -1457,7 +1457,7 @@ ResumeAfterFeVBlank:
     lda.b $25
     bit.b #$20
     bne RestoreFeForeground
-    jsl.l $C10003
+    jsl.l RefreshBattlePicture
 RestoreFeForeground:
     rep #$20
     rep #$10

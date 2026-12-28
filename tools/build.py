@@ -16,7 +16,7 @@ from .cartridge import BANK, SHA256, SIZE, compare, input_path, ledger, require,
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "build"
-PINS = {"wla-65816": "10.7a", "wlalink": "5.22a"}
+PINS = {"wla-spc700": "10.7a", "wla-65816": "10.7a", "wlalink": "5.22a"}
 
 
 def dump(data):
@@ -38,13 +38,17 @@ def toolchain():
 
 def inputs():
     paths = [ROOT / "analysis/ownership.json", ROOT / "linkfile",
-             ROOT / "analysis/pilot-glyphs.json", *sorted((ROOT / "src").rglob("*.asm")),
+             ROOT / "analysis/pilot-glyphs.json", ROOT / "analysis/japanese.json", *sorted((ROOT / "src").rglob("*.asm")),
              *sorted((ROOT / "tools").rglob("*.py"))]
     return {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in paths}
 
 
 def binary_source(spans, source):
     lines = ['.INCLUDE "rominfo.asm"']
+    if source == "data.asm":
+        lines.append('.INCLUDE "resources.asm"')
+    if source == "resources.asm":
+        lines.clear()
     for s in spans:
         if s.source == source:
             lines.extend([f".BANK {s.start // BANK} SLOT 0", f".ORG ${s.start % BANK:04X}",
@@ -67,7 +71,8 @@ def assemble(stage, spans, rom, meta, previous):
         source = name + ".asm"
         obj = name + ".o"
         depends = {p: h for p, h in files.items()
-                   if not p.startswith("src/") or name == "main" or p == "src/rominfo.asm"}
+                   if not p.startswith("src/") or name == "main" or p == "src/rominfo.asm"
+                   or (name == "data" and p.startswith("src/spc/"))}
         key = sha(dump([SHA256, meta["tools"], depends, sha((stage / source).read_bytes())]).encode())
         keys[obj] = key
         cached = [obj, *data.ARTIFACTS] if name == "data" else [obj]
@@ -96,7 +101,7 @@ def reports(stage, report):
     c = report["bytes"]
     print(f"PASS {SIZE:,} bytes, {len(report['owners'])} owners, 64 banks, SHA-256 {SHA256}")
     print(f"  VM {c['events']:,} | event ends {c['ends']:,} | names {c['names']:,} | teams {c['teams']} | battle index {c['battle']}")
-    print(f"  65816 {c['cpu']:,} bytes, {report['instructions']:,} starts | tables {c['table']:,} | header {c['header']} | vectors {c['vectors']} | opaque {c['opaque']:,}")
+    print(f"  65816 {c['cpu']:,} bytes, {report['instructions']:,} starts | tables {c['table']:,} | header {c['header']} | vectors {c['vectors']} | SPC {c['spc']:,} + {c['spc_table']:,} | resources {c['resource']:,} | replicas {c['replica']:,} | opaque {c['opaque']:,}")
 
 
 def read_manifest():
@@ -128,7 +133,7 @@ def match(rom, meta, spans):
             target = stage / source.relative_to(ROOT / "src")
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
-        for source in ("opaque.asm", "data.asm"):
+        for source in ("opaque.asm", "data.asm", "resources.asm"):
             (stage / source).write_text(binary_source(spans, source))
         shutil.copyfile(ROOT / "linkfile", stage / "linkfile")
         assemble(stage, spans, rom, meta, read_manifest())
@@ -139,8 +144,8 @@ def match(rom, meta, spans):
         result = audit(stage, spans)
         require(inputs() == meta["inputs"], "Source changed during build")
         # Ignore WLA's timestamp only for reproducible reports. Listings remain verbatim.
-        artifacts = ["main.o", "opaque.o", "data.o", "data.asm", *data.ARTIFACTS, "rs3.sfc", "rs3.sym", "opaque.asm"]
-        for s in sorted({s.source for s in spans if s.source not in ("opaque.asm", "data.asm")}):
+        artifacts = ["main.o", "opaque.o", "data.o", "data.asm", "resources.asm", *data.ARTIFACTS, "rs3.sfc", "rs3.sym", "opaque.asm"]
+        for s in sorted({s.source for s in spans if s.source not in ("opaque.asm", "data.asm", "resources.asm")}):
             artifacts.extend([s, str(Path(s).with_suffix(".lst"))])
         meta["artifacts"] = {p: sha((stage / p).read_bytes()) for p in artifacts}
         (stage / "manifest.json").write_text(dump(meta))
@@ -155,7 +160,7 @@ def match(rom, meta, spans):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["verify", "match", "progress", "smoke", "analyze", "edit-proof", "survey", "opening", "interrupts", "controls", "actions", "vm", "dialogue", "menus", "field", "characters", "combat", "persistence", "special", "story", "reach", "integration", "regression"])
+    parser.add_argument("action", choices=["verify", "match", "progress", "smoke", "analyze", "edit-proof", "survey", "opening", "interrupts", "controls", "actions", "vm", "dialogue", "menus", "field", "characters", "combat", "persistence", "special", "story", "reach", "integration", "discover", "accounting", "regression"])
     action = parser.parse_args().action
     start = time.perf_counter()
     if action != "progress":
@@ -178,7 +183,7 @@ def main():
     if action in ("opening", "regression"):
         from .survey import opening
         opening(ROOT, OUTPUT, rom, spans)
-    if action in ("interrupts", "regression"):
+    if action in ("interrupts", "discover", "regression"):
         from .interrupts import check
         check(ROOT, OUTPUT, rom, spans, refresh=action == "regression")
     if action in ("controls", "regression"):
@@ -217,9 +222,18 @@ def main():
     if action in ("reach", "regression"):
         from .reach import check
         check(ROOT, OUTPUT, rom, spans)
+    if action == "regression":
+        from .resources.runtime import check_all
+        check_all(rom, OUTPUT, refresh=True)
+    if action in ("discover", "regression"):
+        from .resources import discovery
+        discovery.check(ROOT, OUTPUT, rom, spans)
     if action in ("integration", "regression"):
         from .integration import check
-        check(ROOT, OUTPUT, rom, spans)
+        check(ROOT, OUTPUT, rom, spans, strict=action == "regression")
+    if action in ("accounting", "regression"):
+        from .resources import accounting
+        accounting.check(ROOT, OUTPUT, rom, spans, fresh=action == "regression")
     if action in ("smoke", "regression"):
         from .smoke import boot
         boot(rom, OUTPUT, ROOT / "tests/mesen/boot.lua")

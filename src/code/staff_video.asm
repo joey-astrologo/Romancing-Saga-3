@@ -199,18 +199,18 @@ SaveStaffColorsEnd:
 .ORG $F135
 .SECTION "LoadEndScreen" FORCE
 LoadEndScreen:
-    jsl.l $FEEE93
+    jsl.l BlankBattleDisplay
     jsl.l EnterTitleService
     sep #$20
     rep #$10
-    jsl.l $FEE34E
+    jsl.l ClearBattlePacket
     lda.b #$33
     sta.w wBattleBackdrop
     ldx.w #$0800
     stx.b staffSceneMode
     lda.b #$1B
     sta.w wBattleMessage
-    jsl.l $C10000
+    jsl.l PresentBattle
     jsr.w ConfigureEndScreen
     jsr.w SetEndColors
     jsr.w TransferEndGraphics
@@ -223,7 +223,7 @@ LoadEndScreen:
     sta.l NMITIMEN
     lda.b #$01
     sta.b staffLight
-    jsl.l $FEC1CB
+    jsl.l FadeBattleIn
     rtl
 LoadEndScreenEnd:
 .ENDS

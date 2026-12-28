@@ -60,7 +60,7 @@ def main():
             check(invoke(path, rom).count(".o assembled") == 3, "Expected cold assembly")
             check((path / "build/rs3.sfc").read_bytes() == data, "Cold build differs")
         check(invoke(first, rom).count(".o reused") == 3, "Expected warm cache")
-        for artifact in ("rs3.sfc", "rs3.sym", "archive.json", "data.json", "pilot.json", "progress.json", "progress.md"):
+        for artifact in ("rs3.sfc", "rs3.sym", "archive.json", "data.json", "resources.json", "resource-report.json", "pilot.json", "progress.json", "progress.md"):
             check((out / artifact).read_bytes() == (other / "build" / artifact).read_bytes(),
                   f"Unstable output {artifact}")
         invoke(first, rom, "progress")

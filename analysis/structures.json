@@ -1,0 +1,67 @@
+{
+  "ConditionalLz": {
+    "operations": "Ordered literals and dictionary reads, including reads from prior WRAM.",
+    "unused": "Unconsumed flag bits in the final group."
+  },
+  "JapaneseFont": {
+    "glyphs": "Glyph pixel rows in stored slot order. Character selection is a separate mapping."
+  },
+  "MenuStrings": {
+    "tokens": "Ordered glyph and control tokens. Retain the original encoded length."
+  },
+  "FieldPalettes": {
+    "rgb5": "Red, green and blue intensities with five bits per component."
+  },
+  "MapCells": {
+    "flags": "Rectangles with a mask and either compact or extended dimensions.",
+    "fill": "Initial terrain fill value.",
+    "alternate": "Second terrain value before any explicit changes.",
+    "start_skip": "An extra copy of fill precedes the alternate value.",
+    "runs": "Ordered terrain counts and value changes. Wide counts follow FF."
+  },
+  "Enemies": {
+    "hp": "Base hit points for the battle actor.",
+    "pattern": "AI selection mode, including specialized handlers after the probability modes.",
+    "weapon_a": "First equipped weapon, also an indirect reward source.",
+    "weapon_b": "Second equipped weapon, also an indirect reward source.",
+    "drop": "Reward row selector."
+  },
+  "Armor": {
+    "physical": "Physical defense base and channel adjustments.",
+    "magic": "Magical defense base and channel adjustments.",
+    "resistance": "Resistance bits combined across equipped pieces.",
+    "equip_mask": "Eligibility bits used during equipment checks."
+  },
+  "MemberTemplates": {
+    "hp": "Starting hit points before progress adjustment.",
+    "scale_hp": "Enable an increase of fifteen HP per eight progress units.",
+    "strength": "Starting strength before star and specialty changes.",
+    "weapons": "Initial weapon slot contents.",
+    "armor": "Initial armor slot contents."
+  },
+  "Firms": {
+    "area": "Location selector for local firm lists.",
+    "rule": "Index into the trade condition directory.",
+    "rating_delta": "Adjustment to the company rating.",
+    "portrait": "Display portrait selector."
+  },
+  "Troops": {
+    "attack": "Offensive troop parameter.",
+    "defense": "Defensive troop parameter.",
+    "sprite": "Troop graphics selector."
+  },
+  "StaffPositions": {
+    "y": "Vertical line coordinate, stored first.",
+    "x": "Horizontal line coordinate."
+  },
+  "ApuRequirements": {
+    "slots": "Sixteen one-based sample IDs per set. Zero starts the unused suffix."
+  },
+  "EffectStamps": {
+    "repeat_x": "Number of horizontal copies of the shared grid.",
+    "repeat_y": "Number of vertical copies of the shared grid.",
+    "width": "Columns per grid, from one to 32.",
+    "height": "Rows per grid, from one to 32.",
+    "lines": "Rows of six-bit tile indices with horizontal and vertical flip flags."
+  }
+}

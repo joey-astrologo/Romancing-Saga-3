@@ -64,7 +64,7 @@ WidenStrikeTerms:
     sbc.b $98
     sta.b battleDividend
     lda.b $90
-    jsr.w $0408
+    jsr.w ScaleBattleIndex8
     clc
     adc.b battleDividend
     sta.b battleDividend
@@ -72,7 +72,7 @@ WidenStrikeTerms:
     sta.b battleDivisor
     jsr.w MultiplyBattleWords
     lda.b battleQuotient
-    jsr.w $0411
+    jsr.w ShiftBattleRightFive
     sta.b battleDividend
     lda.b $8E
     sta.b battleDivisor
@@ -288,18 +288,18 @@ ReduceBattleDamageEnd:
 .ORG $9DC9
 .SECTION "ModifyBattleDamage" FORCE
 ModifyBattleDamage:
-    jsr.w $C550
+    jsr.w RollScenarioDamageProgress
     jsr.w LocateBattleAction
     jsr.w ScaleScenarioDamage
-    jsl.l $FEDBA7
+    jsl.l ApplyBattlePowerReserve
     jsr.w ApplySubjectBonus
     jsr.w ReduceMatchingAttribute
-    jsl.l $FEDBC8
-    jsl.l $FEDC13
-    jsl.l $FEDC5C
-    jsl.l $FEDC79
-    jsl.l $FEDC96
-    jsl.l $FEDCA6
+    jsl.l ApplyBattleTypeBonus
+    jsl.l ApplyBattleFieldBonus
+    jsl.l ApplyBattleEquipmentBonus
+    jsl.l DoubleBasicDamage
+    jsl.l DoubleMarkedDamage
+    jsl.l CheckBattleMaximum
     rts
 ModifyBattleDamageEnd:
 .ENDS
@@ -450,12 +450,12 @@ ApplySubjectBonusEnd:
 .ORG $9EDA
 .SECTION "ApplyDamageGuards" FORCE
 ApplyDamageGuards:
-    jsl.l $FEDCD1
+    jsl.l ConsumeTargetBarrier
     bne EndDamageGuards
-    jsl.l $FEDCFD
-    jsl.l $FEDD2C
+    jsl.l CopyTargetDamageFlags
+    jsl.l CopyTargetIncapacity
     jsr.w CheckDefendingCommand
-    jsl.l $FEDD44
+    jsl.l CapBattleDamage
     lda.b #$00
 EndDamageGuards:
     rts

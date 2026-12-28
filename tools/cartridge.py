@@ -83,7 +83,7 @@ def partition(rows):
         kind = row["kind"]
         require(start == cursor, f"Gap or overlap at {cursor:06X}, got {start:06X}")
         require(start < end <= SIZE, f"Invalid end {end:06X}")
-        require(kind in ("cpu", "table", "header", "vectors", "opaque", "events", "ends", "names", "teams", "battle"), f"Invalid producer {kind}")
+        require(kind in ("cpu", "table", "header", "vectors", "opaque", "events", "ends", "names", "teams", "battle", "resource", "spc", "spc_table", "replica"), f"Invalid producer {kind}")
         while start < end:
             stop = min(end, (start // BANK + 1) * BANK)
             if kind == "opaque":
@@ -93,7 +93,7 @@ def partition(rows):
                 require(stop == end, "Split reviewed sections at bank boundaries")
                 require(set(row) == {"start", "end", "kind", "name", "source"}, "Unexpected owner fields")
                 name, source = row["name"], row["source"]
-                require(source != "opaque.asm" and
+                require(source != "opaque.asm" and (source == "resources.asm") == (kind in ("resource","spc","spc_table","replica")) and
                         (source == "data.asm") == (kind in ("events", "ends", "names", "teams", "battle")),
                         "Wrong producer source")
                 require(name.isidentifier() and source.endswith(".asm") and

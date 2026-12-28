@@ -129,7 +129,7 @@ ReversePortraitPlanes:
     iny
     phx
     tax
-    lda.l $C4CE57,x
+    lda.l TradeReverseBits,x
     plx
     sta.w $0000,x
     inx
@@ -184,7 +184,7 @@ CycleTradePortraits:
     lda.b tradePortraitPhase
     and.w #$0003
     tax
-    lda.l $C44076,x
+    lda.l TradePortraitPoses,x
     pha
     lda.b tradeFrame
     and.w #$000F

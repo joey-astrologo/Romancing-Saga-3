@@ -237,10 +237,11 @@ def reviewed(output, spans):
                                          path.read_text().splitlines()).items():
             if not token.startswith("."):
                 refs[p] = len(block)
+    end_labels = {s.name+"End" for s in spans if s.kind != "opaque"}
     for line in (output / "rs3.sym").read_text().split("[labels]\n")[1].split("[")[0].splitlines():
         if line.strip():
             address, symbol = line.split()
-            if not symbol.endswith("End"):
+            if symbol not in end_labels:
                 names[physical(int(address.replace(":", ""), 16))] = symbol
     return refs, names
 

@@ -2,7 +2,7 @@
 
 [Study notebook](docs/experiments.md) · [Evidence inventory](docs/inventory.md) · [Progress rules](docs/progress.md) · [Milestones](PLAN.md)
 
-**Current status** — [Phase 1](docs/phase1.md) has a working matching build, byte audit, negative tests and paired Mesen boot test. [Phase 2](docs/phase2.md) adds a bounded context-aware traversal and a controller-only route through Julian’s first dialogue. [Phase 3](docs/phase3.md) adds the Japanese event archive, two FD tables and an isolated in-game edit proof. [Phase 4](docs/phase4.md) expands the native source using static and observed control flow.
+**Current status** — [Phase 1](docs/phase1.md) has a working matching build, byte audit, negative tests and paired Mesen boot test. [Phase 2](docs/phase2.md) adds a bounded context-aware traversal and a controller-only route through Julian’s first dialogue. [Phase 3](docs/phase3.md) adds the Japanese event archive, two FD tables and an isolated in-game edit proof. [Phase 4](docs/phase4.md) completed the [native integration review](docs/integration.md) and [subsystem coverage report](docs/coverage.md). [Phase 5](docs/phase5.md) adds private resource reconstruction, a separate SPC700 link and a [bank and family audit](docs/resource-coverage.md).
 
 ## Private inputs
 
@@ -16,7 +16,7 @@ shasum -a 256 "$ROM"
 
 Never invoke a sibling build or test runner in its checkout. Some commands write databases, captures or release artifacts. For experiments export only the needed tracked files to temporary storage. Copy the verified input there for any emulator or third-party tool. Use a new home, working directory and SRAM for each session. Verify the input hash again after use.
 
-Keep original games, reconstructed images, per-bank slices, extracted assets, generated script archives, remaster data, save files, traces and emulator state local. The [ignore rules](.gitignore) cover common names and output trees. They cannot detect renamed files or protect tracked files. Review staged paths, sizes and content. Run `make check-files` after staging. It inspects the Git index when a checkout has a local .git entry, or the source tree outside local directories in a standalone workspace. It allows only known text source types, rejects known image hashes and catches common archive signatures, large payloads, NUL bytes, long encoded runs and assembly dumps. This is a heuristic check. Review staged content manually as well. Run ROM-dependent checks privately. Public automation can use invented fixtures.
+Keep original games, reconstructed images, per-bank slices, extracted assets, generated script archives, remaster data, save files, traces and emulator state local. The [ignore rules](.gitignore) cover common names and output trees. They cannot detect renamed files or protect tracked files. Review staged paths, sizes and content. Run `make check-files` after staging. It inspects the source tree outside local directories and also the staged Git blobs when a local .git entry exists. The literal limit counts data directives and comments while discounting simple single-byte CPU operands. It allows only known text source types, rejects known image hashes and catches common archive signatures, large payloads, NUL bytes, long encoded runs and assembly dumps. This is a heuristic check. Review staged content manually as well. Run ROM-dependent checks privately. Public automation can use invented fixtures.
 
 ## Build and analysis commands
 
@@ -53,14 +53,14 @@ make regression
 | Command | Behavior |
 | --- | --- |
 | `make test` | Source checks and ROM-free unit tests. No assembler or emulator required. |
-| `make verify` | Require exact size, digest, decoded header, checksum, vectors, partition and tool banners for wla-65816 10.7a and wlalink 5.22a. No extraction. |
+| `make verify` | Require exact size, digest, decoded header, checksum, vectors, partition and tool banners for wla-65816 and wla-spc700 10.7a and wlalink 5.22a. No extraction. |
 | `make match` | Verify, assemble changed objects and always relink. Check all bytes, output SHA-256, sections, labels and listings. Publish verified artifacts. |
 | `make progress` | Revalidate local artifacts and input fingerprints against the current source and tools. Regenerate JSON and Markdown. No private input path required. |
 | `make smoke` | Match, then boot original and rebuilt copies with fresh isolated homes for 180 frames each. |
 | `make survey` | Match and compare 65-frame startup runs. Reassemble candidates and index transitions and operand bases. See [Phase 4](docs/phase4.md). |
 | `make controls` | Compare hardware reads with the foreground repeat model and replay the held A+B experiment. |
 | `make integration` | Join existing private observations against the current 64-bank listing and emit the [work queue](docs/integration.md). Run the full regression first in a clean workspace. |
-| `make reach` | Check extended army, encounter, ending and generated trade code probes. |
+| `make reach` | Check extended army, encounter, interrupt return, ending, generated trade code, dual-width bid exit, region map, atlas and menu probes. |
 | `make story` | Verify the eight openings, automatic presentation, two assisted ending branches and all staff cards in 15 paired runs. See [4M](docs/phase4.md#4m--story-and-presentation). |
 | `make special` | Verify 31 paired scenarios and independently derive army, government, trade and tournament results. See [4L](docs/phase4.md#4l--special-systems). |
 | `make persistence` | Verify all three slots and restart on clean, damaged and blank disposable SRAM. See [4K](docs/phase4.md#4k--persistence). |
@@ -76,7 +76,7 @@ make regression
 | `make analyze` | Match, obtain paired controller-only traces, compare the traversal to execution and WLA listings, and independently reassemble a candidate. Reuse intact captures for the same input, emulator and Lua recipe. |
 | `make test-data` | Run the private Japanese archive, menu, FD and reversible edit checks using Python and the verified ROM only. |
 | `make edit-proof` | Match, verify the isolated event 846 variant and compare the opening replay with the stock capture. Reuse only a verified stock capture. |
-| `make regression` | Run ROM-free and private tests, the full synthetic opcode matrix, match, paired startup and opening surveys, fresh interrupt, controller and queue probes, paired startup, validated dialogue, menu, field, character, combat, persistence, special, story and extended captures, native integration, the variant proof, the analysis comparison, two clean-room builds, warm rebuild and negative controls. |
+| `make regression` | Run ROM-free and private tests, the full synthetic opcode matrix, match, paired startup and opening surveys, fresh interrupt, controller and queue probes, validated dialogue, menu, field, character, combat, persistence, special, story and extended captures, native integration, resource and SPC probes, discovery, accounting, the variant proof, the analysis comparison, two clean-room builds, warm rebuild and negative controls. |
 
 For emulator runs set `MESEN_BIN` to an executable path if Mesen is outside `/Applications/Mesen.app/Contents/MacOS/Mesen`. Mesen 2 must support Lua and `--testrunner`. The baseline comes from the measured macOS build. A missing emulator or timeout fails the requested smoke test. Use the logs and compare both traces before changing the expected observations.
 
@@ -93,12 +93,22 @@ For emulator runs set `MESEN_BIN` to an executable path if Mesen is outside `/Ap
 | [tools/events](tools/events), [tools/data.py](tools/data.py) | Event reader, typed encoders, FD tables, private archive and producer audit. |
 | [tools/edit.py](tools/edit.py), [tools/proof.py](tools/proof.py) | Guarded experimental glyph edits, rollback and [visual evidence](docs/phase3.md#one-observed-edit). |
 | [tools/build.py](tools/build.py), [tools/audit.py](tools/audit.py) | Input provenance, object cache, fixed opaque sections, link, span reconciliation and progress. |
+| [tools/integration.py](tools/integration.py), [tools/reconcile.py](tools/reconcile.py), [tools/native_report.py](tools/native_report.py) | Physical observations, transfer contracts, hidden-entry leads and per-module coverage. |
 | [tests](tests), [tools/smoke.py](tools/smoke.py) | Synthetic tests, isolated negative builds, Lua cold-boot observations and validation. |
 | `build/` | Ignored private outputs. ROM, symbols, listings under code/ and data/, cached objects, manifest, progress reports, emulator traces and logs. |
 
 Temporary staging holds private input slices for `opaque.asm` and independently encoded products for `data.asm`. Both generated assembly files remain for review. The binary inputs expire after linking. The archive, readable pilot view and data hashes stay under `build/`. A cached `data.o` requires all three artifacts to pass their digest checks. The build reuses a cached object only when the tool, input and dependency key and the object's digest agree. Every link gets a fresh output. A failed comparison or audit leaves the last verified ROM in place. Check command exit status. Never use the presence of an old file as evidence that the latest build passed.
 
 To investigate a failure, use the first reported offset, owner and bus address. Compare the corresponding listing with the section and explicit end labels in `build/rs3.sym`. A mismatch in an experimental source edit requires correcting the source or classification. Never modify linked bytes to conceal a difference. If progress detects stale inputs, rerun `make match`. The regression command builds in two fresh directories without touching the normal cache.
+
+### Refresh the native checkpoint
+
+1. Use `make regression` for the first run or after changing the capture logic. It verifies the private input and capture keys, runs the paired routes and joins all ten groups. Individual probes can reuse validated captures. The clean-room builds use fresh assembler outputs. The ordinary matching build never depends on these observations.
+2. After a source-only change, use `make integration` to rejoin existing reports against the current listing. Check `build/integration/work.json`, `gaps.json` and `catalog.json`. A new module needs a primary reporting role in `tools/reconcile.py`. Add transfer readers, sentinels and offset checks to the relevant table module. A newly discovered path needs independent evidence and an owner before closure.
+3. Review the local `coverage.md` against [the checked-in snapshot](docs/coverage.md). Use `diff -u docs/coverage.md build/integration/coverage.md`. Regenerate the public file from the local Markdown after reviewing differences. Keep private JSON, emulator state and build products ignored. Avoid assuming that independent runs interrupt the exact same instruction.
+4. The full regression rejects unresolved starts, missing destinations, transfer conflicts, unresolved slots, unclassified WRAM executions and unnamed entries. The ordinary integration command retains work in progress for investigation. Both enforce recognized indirect transfer mechanisms and fail on contradictory instruction evidence.
+
+[Routine contracts](analysis/contracts.json) use canonical bus addresses. `caller` names a direct site or a dispatch word. `mode` is the observed tuple `[E, P & 0x30, DBR, D]` as decimal integers. For instance `[0,32,126,2304]` is native A8/X16 with DBR=7E and D=0900. The checked mode is a witnessed entry, not an exhaustive caller restriction. The audit requires a named, nonduplicate CPU section, the caller or slot, matching mode, reviewed boundaries and the documented return opcode. It checks the presence of the semantic fields. Human review of purpose, memory effects, clobbers and preconditions is still essential. The current register counts only self-contained sections. Preserve shared tails separately when extending it.
 
 ## Address and naming conventions
 
@@ -139,3 +149,50 @@ Aggregate hits by PC and context in memory with counts, first occurrence and obs
 - [ ] New behavior claims have a reproducible trace or static justification. Forced paths are labeled. Unobserved alternatives remain open.
 - [ ] [Progress delta](docs/progress.md) reconciles to 4 MiB. Follow-up questions and test limits are visible.
 - [ ] Staged content contains only intended source and documentation. No private inputs or generated payloads. Sibling checkout unchanged.
+
+## Private resources · Phase 5
+
+Use the existing ROM and toolchain setup. All of these rebuild and verify the link first. Keep the value of `ROM` outside `build/`.
+
+| Command | Purpose |
+| --- | --- |
+| `make discover` | Index the reviewed listing, unresolved intervals and matching Julian DMA traffic. Requires Mesen. |
+| `make inspect` | Print counts by family. Add `FAMILY=SharedLz` for that private JSON view. |
+| `make extract` | Export one JSON file per family below `build/resources/extract/<archive SHA-256>-<view digest>/`. Preserve existing exports and reject a changed file. Copy it elsewhere under `build/` for experiments. |
+| `make repack` | Verify those exports, run independent encoding and compare each result with Rev 1. Also check the serialized archive digest after regenerating. |
+| `make resource-proof` | Run isolated native decoder comparisons and reversible resource experiments. Requires Mesen. |
+
+`tools/resources/archive.py` is the registration point. A Unit has a family, original selector or offset, file range, fields, encoder, reader symbols and owning milestone. Use one unit for shared storage and keep aliases in the referring directory. Prove the reader and add malformed and private population tests before extracting more bytes. Developer-only `python3 -B -m tools.resources.archive` reruns all codecs then updates the ledger for new disjoint sections within opaque owners. Check the diff. It refuses to resize or remove existing sections. No automatic claiming during a build.
+
+On a cold build `resources.json` is serialized, read back and fed to encoders without supplying them ROM bytes. Products must match before assembly. Adjacent units from the same family share a named bank-bounded section in generated `resources.asm`, included by `data.asm`. `resource-report.json` gives per-record readers, size and SHA-256, physical totals by family and bank, and hashes of assembled products. Cached data objects require matching artifacts. WLALINK output goes through the existing comparison and ownership audit without modification.
+
+Tests in `tests/test_packing.py` use invented bytes. Private tests use `tests/events/`, the existing data-only discovery root. `tests/mesen/resource_probe.lua` runs only on disposable test harnesses. `tools/resources/probe.py` uses WLA-DX to put test calls in the specified bank in a 16 KiB window selected by `window(bank)` and redirect the reset jump in a separate temporary image. Keep all accessed readers and resources outside those windows. Run each in an isolated home and compare WRAM with the Python model. A synthetic call proves decoder behavior on the chosen input. Keep it separate from gameplay reachability.
+
+`make inspect` also lists secondary views of existing typed assembly under `asm`. `make extract` and `make repack` include these checked views in a directory identified by the physical archive digest and a suffix for the secondary schema and values. Edit only copies under ignored private output.
+
+Use `make scripts` for the three private Japanese event files and the incoming-reference and flag index. Each script ID is `Event_` plus three uppercase hex digits. Exported locations are bus addresses. The context metadata inherited from the archival decoder uses file offsets. Keep edits private and fixed in length. `tools.events.symbolic.pack` accepts a view, original file offset, command/action reverse maps and supplemental formats. `make scripts` verifies all fields against canonical views before packing. The separate `make edit-proof` remains the authorized example for runtime edits. Resource probes use bank-specific windows in `tools/resources/probe.py`. C0 and C2 use 6800..A7FF, C1 uses 4000..7FFF, C5 uses 0000..3FFF. Unlisted banks default to 8000..BFFF.
+
+`make resource-proof` also runs the trade, army and cinematic checks. The C3 and EA shims occupy C000..FFFF to keep the army constructors and scene patch reader intact. These harnesses exercise original routines in isolation. The paired game routes in `make special` and `make story` remain separate. For combat choreography, inspect `TrackLists` alongside `TrackPrograms`. Their keys use file offsets. Script PCs are bank-local. The two coupled B8 packet selectors and two overlong append operations described in [5L](docs/phase5.md#5l--presentation-and-endings) must retain their overlaps.
+
+### Separate SPC700 link
+
+Install `wla-spc700` 10.7a alongside `wla-65816`. `make match` stages `src/spc/driver.asm` with its includes in the temporary tree. A separate 64 KiB ARAM link emits ten products for `resources.asm`. Source, opcode, byte length, static flow, listing, ownership and linked bytes must agree. The data object cache includes every SPC source and `spc-report.json`. `make spc` exercises a separate emulator test, also included in `make resource-proof` and `make regression`. Its report under `build/resources/spc/` includes only driver and transport observations, lengths, positions and hashes. Preserve the underlying private audio ranges. Changing a pointer or length requires reviewing both the CPU and ARAM allocation first.
+
+### Reproducing the Phase 5 audit
+
+Run `make regression` first. This runs the probes with separate temporary cartridges, checks the inventory against the link and compares the native and resource evidence. Follow with `make repack` to verify the individual family exports, then `make accounting` for a repeat check of the current reports. Missing or changed evidence requires a fresh regression. Compare the two public summaries locally.
+
+```sh
+make regression
+make repack
+make accounting
+cmp "$ROM" build/rs3.sfc
+cmp docs/coverage.md build/integration/coverage.md
+cmp docs/resource-coverage.md build/resources/coverage.md
+make check-files
+```
+
+* [Accounting](tools/resources/accounting.py) joins bank ownership, assembly consumers, distinct observed entry points, edit IDs and field definitions. `build/resources/accounting.json` carries the full family lists and separate exception, CPU and SPC totals. `build/resource-report.json` has the physical record locations. For the native cross-reference use `build/integration/catalog.json`. Only the two Markdown summaries above are intended for the public documentation.
+* Update [dispositions](analysis/dispositions.json) whenever splitting or claiming an opaque interval. A row has canonical bank and address, decimal byte count, rule and optional private block key. The rule supplies status, evidence and next check. A split block retains its logical ID across banks. The rows must agree in order and size with the bank-bounded ledger, native gap audit and discovery report. Keep [resource issues](analysis/resource-issues.json) for open questions spanning multiple owners. The ranked discovery queue contains leads and may still include already assessed private data.
+* Use the [glossary](analysis/structures.json) for documented family fields. It is a conservative subset of the schema commentary in the modules and [milestone report](docs/phase5.md). A declared key alone earns no documentation credit. Keep views in the original assembly owner. For a duplicate, [replicas](tools/resources/replicas.py) must identify an exact slice of a verified encoded product and prove its extent and equality on every build.
+* For a private experiment use a deep copy of the decoded fields, `Unit.pack` and [differences](tools/resources/runtime.py) with an exact allowlist of file offsets. Recheck shared ranges, dependency fields and the destination before adding a new probe. For example, [the E8 flip test](tools/resources/residual_checks.py) changes one cell, requires one byte at +4 and checks the rendered tile attributes. Restore every changed byte in memory, verify the input and stock encoding, and keep all emulator harnesses outside the canonical link. The normal match and export targets reject edits.

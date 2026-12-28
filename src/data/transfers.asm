@@ -5,9 +5,9 @@
 .ORG $40AE
 .SECTION "C4TaskWords" FORCE
 C4TaskWords:
-    .DW $592A,$58B3,$5913,UpdateBidGauge
-    .DW $721F,$3E43,$3506,$332F
-    .DW $335C,$3385,$33AE,EmptyC4Task
+    .DW RollTradeBands,ToggleTradeBands,UploadTradeGrid,UpdateBidGauge
+    .DW RotateTradeColors,AnimateTradePointer,StepTradeScroll,SendTradePalette
+    .DW SendTradeOam,SendTradeShortOam,SendTradeScroll,EmptyC4Task
 C4TaskWordsEnd:
 .ENDS
 

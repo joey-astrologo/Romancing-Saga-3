@@ -4,7 +4,8 @@
 .SECTION "BattleServices" FORCE
 BattleServices:
     jmp.w EnterBattle
-    jmp.w $0064
+BattlePanelService:
+    jmp.w RunBattlePanel
 StaffService:
     jmp.w RunStaffRoll
 BattleServicesEnd:
@@ -20,8 +21,8 @@ EnterBattle:
     tsc
     sta.l wBattleSavedSP
     sep #$20
-    jsl.l $FEC373
-    jsl.l $FEEE93
+    jsl.l EnterBattleBank
+    jsl.l BlankBattleDisplay
     lda.w wBattleRequest
     bit.b #$80
     bne ReturnFromBattle
@@ -53,7 +54,7 @@ DispatchBattlePhase:
     bit.b #$01
     beq DispatchBattlePhase
     jsr.w DispatchBattleResult
-    jsl.l $FEC38B
+    jsl.l PublishBattleOutcome
 DispatchBattlePhaseEnd:
 .ENDS
 
@@ -64,7 +65,7 @@ DispatchBattlePhaseEnd:
 ReturnFromBattle:
     lda.b #$00
     sta.w $1318
-    jml.l $FEEE58
+    jml.l LeaveBattleBank
 ReturnFromBattleEnd:
 .ENDS
 
@@ -123,14 +124,14 @@ TestVictoryModeC:
     inc.b battlePartySize
     lda.b #$0C
     sta.b battleFormation
-    jsr.w $FA99
+    jsr.w RefreshGuestPositions
     dec.b battlePartySize
     lda.b #$04
 SetVictoryMessage:
     sta.w $0F1B
     lda.b #$13
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
     bra FinishVictoryPresentation
 TestVictoryWindow:
     lda.b battleWindowFlags
@@ -138,9 +139,9 @@ TestVictoryWindow:
     bne FinishVictoryPresentation
     and.b #$FB
     sta.b battleWindowFlags
-    jsl.l $FEC194
+    jsl.l AwaitBattlePress
 FinishVictoryPresentation:
-    jsl.l $FEC1E5
+    jsl.l FadeBattleOut
     rts
 PresentVictoryEnd:
 .ENDS
@@ -153,21 +154,21 @@ PresentResultOne:
     lda.w wBattleMode
     cmp.b #$12
     bne CheckResultOneMessage
-    jsl.l $FEEDE6
+    jsl.l PlayScriptedBattleEnd
     bra EndResultOne
 CheckResultOneMessage:
     lda.b #$0A
     sta.b $3F
-    jsl.l $FEEEFC
-    jsl.l $FEEDE6
+    jsl.l RestoreBattleAudio
+    jsl.l PlayScriptedBattleEnd
     beq WaitResultOne
     lda.b #$0F
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
 WaitResultOne:
-    jsl.l $FEC194
+    jsl.l AwaitBattlePress
 EndResultOne:
-    jsl.l $FEC1E5
+    jsl.l FadeBattleOut
     rts
 PresentResultOneEnd:
 .ENDS
@@ -180,21 +181,21 @@ PresentDefeat:
     lda.w wBattleMode
     cmp.b #$12
     bne CheckDefeatMessage
-    jsl.l $FEEDE6
+    jsl.l PlayScriptedBattleEnd
     bra FinishDefeat
 CheckDefeatMessage:
     lda.b #$0A
     sta.w $093F
-    jsl.l $FEEEFC
-    jsl.l $FEEDE6
+    jsl.l RestoreBattleAudio
+    jsl.l PlayScriptedBattleEnd
     beq ShowDefeatWindow
     lda.b #$0E
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
 ShowDefeatWindow:
-    jsr.w $CE54
+    jsr.w ShowBattleCompletion
 FinishDefeat:
-    jsl.l $FEC1E5
+    jsl.l FadeBattleOut
     rts
 PresentDefeatEnd:
 .ENDS
@@ -209,14 +210,14 @@ PresentEscape:
     bit.w #$0001
     sep #$20
     bne EndEscapePresentation
-    jsl.l $FEE34E
+    jsl.l ClearBattlePacket
     lda.b #$08
     sta.b $52
     lda.b #$09
     sta.w wBattleMessage
-    jsl.l $FEEB70
+    jsl.l AnimateStandingParty
 EndEscapePresentation:
-    jsl.l $FEC1E5
+    jsl.l FadeBattleOut
     rts
 PresentEscapeEnd:
 .ENDS
@@ -240,7 +241,7 @@ NormalizeToEscape:
     lda.b #$00
     sta.b battleOutcomeSide
 FinishNormalizedResult:
-    jsl.l $FEC1E5
+    jsl.l FadeBattleOut
     rts
 NormalizeModeResultEnd:
 .ENDS
@@ -251,29 +252,29 @@ NormalizeModeResultEnd:
 .ORG $0978
 .SECTION "InitializeEncounter" FORCE
 InitializeEncounter:
-    jsl.l $FEC3C6
-    jsl.l $FEC4DE
-    jsl.l $FEC5DB
-    jsl.l $FEC73B
-    jsl.l $FEC785
-    jsl.l $FEC7D8
-    jsl.l $FEC46C
-    jsl.l $FEC482
-    jsl.l $FEE34E
-    jsl.l $FEBE76
-    jsl.l $FEBEBB
+    jsl.l ApplyDemoRoster
+    jsl.l ResetBattleState
+    jsl.l ResetPartyForBattle
+    jsl.l NormalizeBattlePlacement
+    jsl.l CountBattlePlacement
+    jsl.l SetBattleFormationMode
+    jsl.l ClampBattleProgress
+    jsl.l ClampBattleMembers
+    jsl.l ClearBattlePacket
+    jsl.l ClearBattleWorkspace
+    jsl.l PrepareBattleScroll
     lda.w wBattleRequest
     bit.b #$0C
     beq StartCountedBattle
     lda.b #$00
     sta.b battlePhase
-    jsl.l $FEC808
-    jsr.w $0C9C
-    jsr.w $E441
-    jsl.l $FEC7D8
+    jsl.l ApplyBackdropOverride
+    jsr.w AssembleBattleParty
+    jsr.w ChooseBattleFormation
+    jsl.l SetBattleFormationMode
     jsr.w FinishBattleMode
-    jsl.l $FEC1E5
-    jml.l $FEEE58
+    jsl.l FadeBattleOut
+    jml.l LeaveBattleBank
 InitializeEncounterEnd:
 .ENDS
 
@@ -289,13 +290,13 @@ StartCountedBattle:
     stx.w wBattleCount
 BeginEncounterSetup:
     jsr.w ReadEncounterHeader
-    jsl.l $FEC5F9
-    jsl.l $FEC60B
-    jsl.l $FEC6BF
-    jsr.w $0C9C
-    jsr.w $1371
+    jsl.l CheckBattleWindowOption
+    jsl.l ResolveBattleAdvantage
+    jsl.l PrepareBattleMode12
+    jsr.w AssembleBattleParty
+    jsr.w AssembleEnemyGroup
     jsr.w PresentEncounter
-    jsr.w $F346
+    jsr.w ShowEncounterIntroduction
     lda.b #$00
     sta.b battlePhase
     rts
@@ -332,7 +333,7 @@ ReadEncounterOverride:
     beq ReadEncounterNibbles
     rep #$20
     and.w #$00FF
-    jsr.w $0408
+    jsr.w ScaleBattleIndex8
     clc
     adc.w #$915B
     sta.w $1438
@@ -344,7 +345,7 @@ ReadEncounterNibbles:
     and.b #$0F
     sta.w $1422
     pla
-    jsr.w $0412
+    jsr.w ShiftBattleRightFour
     sta.w $1423
     rep #$20
     ldy.w #$0003
@@ -362,7 +363,7 @@ ReadEncounterNibbles:
     asl a
     tax
     sep #$20
-    jmp ($0A6C,x)
+    jmp (EncounterParameterHandlers,x)
 DoneEncounterHeader:
     rts
 ReadEncounterHeaderEnd:
@@ -374,8 +375,8 @@ ReadEncounterHeaderEnd:
 .SECTION "PresentEncounter" FORCE
 PresentEncounter:
     jsl.l SaveAndInstallFeHandlers
-    jsl.l $FEEEAA
-    jsr.w $0C35
+    jsl.l RequestBattleAudio
+    jsr.w SendEncounterOpening
     lda.w wBattleMessage
     cmp.b #$1A
     bne ShowEncounterMessage
@@ -386,13 +387,13 @@ PresentEncounter:
     sta.b battleOutcome
     lda.b #$00
     sta.b battleOutcomeSide
-    jsl.l $FEC194
+    jsl.l AwaitBattlePress
     bra DoneEncounterIntro
 ShowEncounterMessage:
     lda.b #$16
     sta.w wBattleMessage
-    jsl.l $FEB839
-    jsl.l $FEBD28
+    jsl.l RunBattleAnimation
+    jsl.l ResetBattleMarkers
     jsr.w ComparePartyInitiative
 DoneEncounterIntro:
     rts
@@ -458,7 +459,7 @@ CheckPlayerAdvantage:
     lda.b #$27
 ShowAdvantageNotice:
     sta.b battleTextID
-    jsr.w $CCA5
+    jsr.w WaitBattleMessage
 EndAdvantage:
     rts
 ComparePartyInitiativeEnd:
@@ -474,8 +475,8 @@ StartBattleRound:
     beq BeginRoundWork
     inc.b battleRound
 BeginRoundWork:
-    jsl.l $FED352
-    jsr.w $6568
+    jsl.l ResetBattleRound
+    jsr.w RefreshBattleFormation
     lda.b #$01
     sta.b battlePhase
     rts
@@ -488,9 +489,9 @@ StartBattleRoundEnd:
 .ORG $1E08
 .SECTION "CollectBattleCommands" FORCE
 CollectBattleCommands:
-    jsl.l $FEB8F4
-    jsl.l $FEBD28
-    jsl.l $FEE558
+    jsl.l ResetBattleLayer
+    jsl.l ResetBattleMarkers
+    jsl.l UpdateBattleFrontLine
     lda.w wBattleFormation
     cmp.b #$00
     bne BeginActorInput
@@ -499,20 +500,20 @@ CollectBattleCommands:
 BeginActorInput:
     stz.b battleInputIndex
 CollectActorInput:
-    jsr.w $1FD6
+    jsr.w ReadMemberCommand
     lda.b battleFlags
     bit.b #$01
     bne FinalizeBattleCommands
     lda.b battleInputIndex
     cmp.b battlePartySize
     bne CollectActorInput
-    jsr.w $2556
-    jsr.w $2600
-    jsl.l $FED729
+    jsr.w RollPartyInitiative
+    jsr.w CountPartyCommands
+    jsl.l MarkDefendingActors
 FinalizeBattleCommands:
     lda.b #$E4
     sta.w $CC05
-    jsl.l $FEB8F4
+    jsl.l ResetBattleLayer
     lda.b #$03
     sta.b battlePhase
     rts
@@ -528,21 +529,21 @@ TryBattleEscape:
     lda.w wBattleRequest
     bit.b #$01
     beq CheckEscapeConfirm
-    jsr.w $3C90
-    jsr.w $396F
-    jsr.w $366E
-    jsr.w $36A7
-    jsr.w $377F
+    jsr.w ShowEscapeBlocked
+    jsr.w LocateMemberPage
+    jsr.w DrawMemberWindow
+    jsr.w DrawMemberCost
+    jsr.w DrawMemberHeading
     bra RestoreEscapeInput
 CheckEscapeConfirm:
-    jsr.w $3C5F
+    jsr.w PromptMemberEscape
     ldx.b battleConfirm
     cpx.w #$0080
     bne CancelBattleEscape
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
-    jsr.w $3A4C
+    jsl.l TryBattleSound
+    jsr.w SaveMemberCursor
     lda.b #$03
     sta.b battleOutcome
     lda.b #$00
@@ -555,9 +556,9 @@ CheckEscapeConfirm:
 CancelBattleEscape:
     lda.b #$02
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
 RestoreEscapeInput:
-    jsr.w $3CFE
+    jsr.w RestoreMemberLabel
     lda.b #$FF
 EndEscapeInput:
     rts
@@ -575,22 +576,22 @@ PreparePartyTurn:
     jsr.w LocateSideCommand
     ldx.b battleSlot
     stx.b battleCommand
-    jsr.w $52A0
+    jsr.w AppendScenarioTurn
     lda.w wBattleFormation
     cmp.b #$00
     bne RequestEnemyPhase
-    jsr.w $452D
-    jsr.w $49AA
-    jsr.w $4872
-    jsr.w $50F1
-    jsr.w $514E
-    jsr.w $4EA4
-    jsr.w $4632
-    jsr.w $4777
-    jsr.w $5256
+    jsr.w PrepareCommanderAction
+    jsr.w IssuePartyOrders
+    jsr.w FillCombinationWeapons
+    jsr.w AssignPhysicalPartners
+    jsr.w AssignSpellPartners
+    jsr.w SendOrderCues
+    jsr.w RollCommanderInitiative
+    jsr.w ScoreCombination
+    jsr.w ConsumeCommanderItem
     ldx.b battleCommand
     phx
-    jsr.w $2600
+    jsr.w CountPartyCommands
     plx
     stx.b battleCommand
 RequestEnemyPhase:
@@ -609,36 +610,36 @@ EndBattleRound:
     jsr.w TryBackdropEvent
     jsr.w TickBattleConditions
     bne RequestNextRound
-    jsr.w $D464
+    jsr.w ProcessPeriodicDamage
     bne RequestNextRound
-    jsr.w $D5A3
+    jsr.w ProcessPeriodicRecovery
     bne RequestNextRound
-    jsr.w $D886
-    jsl.l $FEEA6C
-    jsl.l $FEEAAA
-    jsr.w $D979
-    jsl.l $FEE919
-    jsr.w $F57F
-    jsr.w $F67C
-    jsr.w $F7A9
-    jsr.w $FA5A
+    jsr.w UpdateEncounterStage
+    jsl.l AdvanceBattleCounter
+    jsl.l RecoverBattleResources
+    jsr.w ShowEightPositions
+    jsl.l ExpireBattleLock
+    jsr.w TryWaveRefill
+    jsr.w InstallScriptedWave
+    jsr.w CheckMemberArrival
+    jsr.w CheckGuestFormation
     ldx.b battleConfirm
     bne ShowNextRound
     ldx.w #$FC20
     stx.w $1919
-    jsl.l $FEBD77
+    jsl.l LoadBattlePanelColors
     lda.b battleFlags
     ora.b #$08
     sta.b battleFlags
-    jsr.w $3DDF
-    jsl.l $FEC194
+    jsr.w ShowPartyResources
+    jsl.l AwaitBattlePress
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
 ShowNextRound:
     lda.b #$16
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
 RequestNextRound:
     lda.b #$00
     sta.b battlePhase
@@ -666,8 +667,8 @@ TryBackdropEvent:
     beq EndBackdropEvent
     and.b #$7F
     sta.b battleWorkA
-    jsl.l $FEE979
-    jsr.w $FB47
+    jsl.l ChangeBattleEnvironment
+    jsr.w ResumeBattleStage
 EndBackdropEvent:
     rts
 TryBackdropEventEnd:
@@ -684,7 +685,7 @@ ResolveBattleAwards:
     lda.b $25
     bit.b #$01
     beq CheckVictoryRewards
-    jsr.w $F40F
+    jsr.w ShowEncounterExitText
     bra EndVictoryRewards
 CheckVictoryRewards:
     lda.b battleOutcome
@@ -697,14 +698,14 @@ CheckVictoryRewards:
     cmp.b #$12
     beq EndVictoryRewards
     jsr.w PrepareBattleRewards
-    jsl.l $FEEB47
+    jsl.l PlayBattleWinPose
     lda.w wBattleMode
     cmp.b #$0D
     beq EndVictoryRewards
     jsr.w AwardBattleGrowth
-    jsr.w $DFEB
-    jsr.w $E088
-    jsr.w $E230
+    jsr.w AwardSubjectLevel
+    jsr.w AwardItemsAndMoney
+    jsr.w CommitTechniqueMastery
 EndVictoryRewards:
     rts
 ResolveBattleAwardsEnd:
@@ -715,12 +716,12 @@ ResolveBattleAwardsEnd:
 .ORG $DA6B
 .SECTION "PrepareBattleRewards" FORCE
 PrepareBattleRewards:
-    jsr.w $DB4C
-    jsr.w $DA7C
+    jsr.w CompareBattleRanks
+    jsr.w RaiseGlobalBattleRank
     lda.w wBattleScenario
     cmp.b #$19
     beq EndRewardSetup
-    jsr.w $DAD8
+    jsr.w RaiseLocalBattleRank
 EndRewardSetup:
     rts
 PrepareBattleRewardsEnd:
@@ -734,40 +735,40 @@ PrepareBattleRewardsEnd:
 FinishBattleMode:
     lda.b #$07
     sta.b battlePhase
-    jsl.l $FEECFE
-    jsl.l $FEED0C
+    jsl.l RestoreBattleFormation
+    jsl.l RestoreBattleWeapons
     lda.w wBattleRequest
     bit.b #$0C
     bne DefaultBattleExit
     lda.w wBattleMode
     cmp.b #$0B
     bne TestExitModeC
-    jsr.w $E2D6
+    jsr.w RestorePairedMember
     bra RestoreBattleContext
 TestExitModeC:
     cmp.b #$0C
     bne TestExitModeD
-    jsr.w $E303
+    jsr.w DropGuestAndRestore
     bra RestoreBattleContext
 TestExitModeD:
     cmp.b #$0D
     bne TestExitMode10
-    jsr.w $E309
+    jsr.w FinishDuelMember
     bra RestoreBattleContext
 TestExitMode10:
     cmp.b #$10
     bne DefaultBattleExit
-    jsr.w $E3E5
+    jsr.w RestorePlacedMembers
     bra RestoreBattleContext
 DefaultBattleExit:
-    jsl.l $FEEC2F
-    jsl.l $FEEC6E
+    jsl.l RestoreBattleMembers
+    jsl.l StoreBattleOptions
 RestoreBattleContext:
-    jsl.l $FEC5DB
-    jsr.w $1022
-    jsl.l $FEC46C
-    jsl.l $FEC482
-    jsl.l $FEED6B
+    jsl.l ResetPartyForBattle
+    jsr.w RestoreFieldCombatStats
+    jsl.l ClampBattleProgress
+    jsl.l ClampBattleMembers
+    jsl.l ClearEscapeState
     rts
 FinishBattleModeEnd:
 .ENDS

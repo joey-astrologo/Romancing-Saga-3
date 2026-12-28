@@ -349,7 +349,7 @@ RevealStaffCard:
     lda.w wStaffScaleHi
     sta.l M7D
 AnimateStaffScale:
-    jsl.l $FEC14E
+    jsl.l WaitBattleFrame
     lda.b staffLight
     cmp.b #$0F
     beq AdvanceStaffScale

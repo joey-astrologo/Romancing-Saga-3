@@ -1,10 +1,74 @@
 """Typed native tables. Admit only explicitly reviewed consumers and layouts."""
-from . import army_tables, credits, field_tables, legend_tables, menu_tables
+from . import army_tables, atlas_tables, battle_parameters, battle_rules, battle_tables, credits, effect_parameters, effect_tables, field_tables, legend_tables, menu_tables, trade_grid, trade_panels, trade_print, trade_rules
 from .cartridge import BASE, bus, physical, require
 
 # File start, slot count, consumer file offset, opcode, address bias, type.
 LAYOUTS = {
     **credits.LAYOUTS,
+    "ParticipantButtons": (0x4AFFC, 12, 0x4AFF7, 0xFC, -10, "bank-local calls"),
+    "QualifiedButtons": (0x4B49A, 12, 0x4B495, 0xFC, -10, "bank-local calls"),
+    "TradeServices": (0x4BBAC, 3, 0x4BB9C, 0xFC, 0, "bank-local calls"),
+    "TradeTabLabels": (0x4C2A5, 3, 0x4C291, 0xFC, 0, "bank-local calls"),
+    "TradePeriodButtons": (0x4C528, 12, 0x4C523, 0xFC, -10, "bank-local calls"),
+    "TradeTargetButtons": (0x49BA2, 12, 0x49B9D, 0xFC, -10, "bank-local calls"),
+    "HoldingsButtons": (0x47EA8, 12, 0x47EA3, 0xFC, -10, "bank-local calls"),
+    "GroupReportButtons": (0x483B6, 12, 0x483B1, 0xFC, -10, "bank-local calls"),
+    "TacticIndexButtons": (0x4889B, 12, 0x48896, 0xFC, -10, "bank-local calls"),
+    "StandingsButtons": (0x48AFB, 12, 0x48AF6, 0xFC, -10, "bank-local calls"),
+    "TradeAreaButtons": (0x49059, 12, 0x49054, 0xFC, -10, "bank-local calls"),
+    "ProductButtons": (0x494A6, 12, 0x494A1, 0xFC, -10, "bank-local calls"),
+    "TradeReportScreens": (0x498D4, 6, 0x4988D, 0xFC, 0, "bank-local calls"),
+    "TradeReportHeaders": (0x49981, 6, 0x49971, 0xFC, 0, "bank-local calls"),
+    "TradeAnimationButtons": (0x47AD9, 12, 0x47AD4, 0xFC, -10, "bank-local calls"),
+    "TradeGridHandlers": (0x4599D, 25, 0x45999, 0xFC, 0, "bank-local calls"),
+    "TradeGridButtons": (0x465A0, 12, 0x4659B, 0xFC, -10, "bank-local calls"),
+    "TradeNoticeHandlers": (0x4477C, 18, 0x44753, 0xFC, 0, "bank-local calls"),
+    "TradePixelLayouts": (0x43857, 2, 0x43853, 0xFC, 0, "bank-local calls"),
+    "TradeRowModes": (0x43923, 2, 0x4391E, 0xFC, 0, "bank-local calls"),
+    "TradeGlyphModes": (0x439EE, 3, 0x439E8, 0xFC, 0, "bank-local calls"),
+    "TradeTacticEffects": (0x43179, 24, 0x43175, 0xFC, 0, "bank-local calls"),
+    "TradeTacticModes": (0x43206, 4, 0x43202, 0xFC, 0, "bank-local calls"),
+    "TradeDmaModes": (0x43470, 8, 0x43460, 0xFC, 0, "bank-local calls"),
+    "TradeProductHandlers": (0x416B9, 5, 0x416AA, 0xFC, 0, "bank-local calls"),
+    "TradeClusterHandlers": (0x417D5, 4, 0x4142C, 0xFC, 0, "bank-local calls"),
+    **trade_rules.LAYOUTS,
+    **trade_print.LAYOUTS,
+    **trade_grid.LAYOUTS,
+    **trade_panels.LAYOUTS,
+    "TradePortraitPoses": (0x44076, 4, 0x43FD1, 0xBF, 0, "portrait poses"),
+    "TradeLabelPositions": (0x43AF3, 49, 0x43AD2, 0xBF, 0, "trade label coordinates"),
+    "TradeConditions": (0x40738, 11, 0x40704, 0xFC, 0, "bank-local calls"),
+    **effect_tables.LAYOUTS,
+    **effect_parameters.LAYOUTS,
+    "ActionPrimaryExtras": (0x2C627, 8, 0x2C611, 0xFC, 0, "bank-local calls"),
+    "ActionSecondaryExtras": (0x2C677, 8, 0x2C661, 0xFC, 0, "bank-local calls"),
+    "PeriodicDamageHandlers": (0x2D554, 2, 0x2D49C, 0xFC, 0, "bank-local calls"),
+    "PeriodicRecoveryHandlers": (0x2D693, 2, 0x2D5DB, 0xFC, 0, "bank-local calls"),
+    "PartnerClassHandlers": (0x2B547, 3, 0x2B53D, 0xFC, 0, "bank-local calls"),
+    "EffectStatHandlers": (0x269DF, 52, 0x26AA1, 0xFC, 0, "bank-local calls"),
+    "EffectHandlers": (0x26E85, 52, 0x26E82, 0x7C, 0, "bank-local jumps"),
+    "BattleSpecialtyOrders": (0x24A92, 9, 0x24A8F, 0x7C, 0, "bank-local jumps"),
+    "ScenarioEnemyPatterns": (0x25533, 10, 0x25527, 0xFC, 0, "bank-local calls"),
+    "EnemyTargetRules": (0x257AA, 5, 0x25796, 0xFC, 0, "bank-local calls"),
+    "ActorPatternHandlers": (0x25E0C, 28, 0x25E09, 0x7C, 0, "bank-local jumps"),
+    "PanelOperations": (0x200A7, 2, 0x20088, 0xFC, 0, "bank-local calls"),
+    "PanelStatHandlers": (0x201E5, 4, 0x201CC, 0xFC, 0, "bank-local calls"),
+    "PanelPowerHandlers": (0x201ED, 4, 0x201D0, 0xFC, 0, "bank-local calls"),
+    "BattleSubstitutions": (0x20953, 3, 0x2094F, 0xFC, 0, "bank-local calls"),
+    "EncounterParameterHandlers": (0x20A6C, 21, 0x20A68, 0x7C, 0, "bank-local jumps"),
+    "EnemyGroupHandlers": (0x213C0, 21, 0x21399, 0xFC, 0, "bank-local calls"),
+    "ScriptedBattleEnds": (0x3EDDF3, 7, 0x3EDDE2, 0xFC, 0, "bank-local calls"),
+    "BattlePropertyChecks": (0x3EE136, 2, 0x3EE111, 0xFC, 0, "bank-local calls"),
+    "BattleEnvironmentChanges": (0x3EE9A1, 7, 0x3EE987, 0xFC, 0, "bank-local calls"),
+    "BattleDefenseScales": (0x3ECAFF, 8, 0x3ECAFB, 0x7C, 0, "bank-local jumps"),
+    "BattleInkShifts": (0x3EB4BE, 7, 0x3EB02F, 0x7C, 0, "bank-local jumps"),
+    "BattleSpillShifts": (0x3EB4CC, 7, 0x3EB285, 0x7C, 0, "bank-local jumps"),
+    "BattleTextControls": (0x3EB796, 6, 0x3EB793, 0x7C, 0, "bank-local jumps"),
+    **battle_parameters.LAYOUTS,
+    **battle_rules.LAYOUTS,
+    "CombinationHandlers": (0x17E52A, 64, 0x26DE6, 0xBF, 0, "bank-local jumps"),
+    **battle_tables.LAYOUTS,
+    **atlas_tables.LAYOUTS,
     **menu_tables.LAYOUTS,
     "GrayActorChannels": (0x3FBAF2, 16, 0x3FBB82, 0xBF, 0, "gray actor channels"),
     "TimedJobPrograms": (0x3FA6CF, 104, 0x3F9981, 0xBF, 0, "timed field directory"),
@@ -54,6 +118,7 @@ LAYOUTS = {
     "HeroRoster": (0x3E961B, 8, 0x58A85, 0xBF, 0, "grid roles"),
     "HeroSchools": (0x3E96EE, 6, 0x596A6, 0xBF, 0, "initial schools"),
     "HeroSpecialties": (0x3E9706, 9, 0x59658, 0xBF, 0, "initial specialty"),
+    "ScenePlaneOffsets": (0x2AB242, 4, 0x2AB25B, 0xBF, 0, "scene bitplanes"),
     "SceneMotionHandlers": (0x2A8630, 6, 0x2A8651, 0xBF, 0, "bank-local jumps"),
     "TournamentOpenSlots": (0x5C256, 8, 0x5C31E, 0xBF, 0, "open positions"),
     "TournamentSeedSlots": (0x5C25E, 4, 0x5C36A, 0xBF, 0, "seeded positions"),
@@ -103,6 +168,28 @@ LAYOUTS = {
 
 
 def stride(name):
+    if name in trade_panels.FIELDS:
+        return trade_panels.FIELDS[name][0]
+    if name in trade_grid.SIZES:
+        return trade_grid.SIZES[name]
+    if name == "TradePortraitPoses":
+        return 1
+    if name == "TradeLabelPositions":
+        return 4
+    if name == "MarketRules":
+        return 0x98B
+    if name in effect_parameters.ROWS:
+        return effect_parameters.stride(name)
+    if name == effect_tables.COMMANDS:
+        return 4
+    if name in battle_parameters.ROWS:
+        return battle_parameters.ROWS[name][2]
+    if name in battle_rules.ROWS:
+        return battle_rules.ROWS[name][4]
+    if name in battle_tables.LAYOUTS:
+        return battle_tables.stride(name)
+    if name in atlas_tables.LAYOUTS:
+        return atlas_tables.stride(name)
     if name in menu_tables.LAYOUTS:
         return menu_tables.stride(name)
     if name == "GrayActorChannels":
@@ -133,12 +220,20 @@ def stride(name):
 
 
 def extent(name):
+    if name in effect_parameters.ROWS:
+        return effect_parameters.extent(name)
+    if name in battle_parameters.ROWS:
+        return battle_parameters.extent(name)
+    if name in battle_rules.ROWS:
+        return battle_rules.extent(name)
     if name == "SmallFramePeriods":
         return 131
     if name == "ArmyBonusChecks":
         return 13
     if name == "StaffCards":
         return 81
+    if name in atlas_tables.LISTS:
+        return 8*LAYOUTS[name][1]+1
     return 67 if name == "TournamentPairs" else stride(name)*LAYOUTS[name][1]
 
 
@@ -216,6 +311,24 @@ def inspect(span, image, instructions):
     require(instructions.get(reader) == width+1 and image[reader] == opcode and
             pointer == ref % (1 << (8*width)), "Table reader or base changed")
     record = dict(name=span.name, reader=bus(reader), type=kind, slots=count)
+    if span.name in trade_panels.LAYOUTS:
+        return dict(record, rows=trade_panels.inspect(span.name, image, instructions, image[start:span.end]))
+    if span.name in trade_grid.LAYOUTS:
+        return dict(record, rows=trade_grid.inspect(span.name, image, instructions, image[start:span.end]))
+    if span.name in trade_rules.LAYOUTS:
+        return dict(record, rows=trade_rules.inspect(span.name, image, instructions))
+    if span.name in effect_parameters.LAYOUTS:
+        return dict(record, rows=effect_parameters.inspect(span.name, image, instructions, image[start:span.end]))
+    if span.name in effect_tables.LAYOUTS:
+        return dict(record, rows=effect_tables.inspect(span.name, image, instructions, image[start:span.end]))
+    if span.name in battle_parameters.LAYOUTS:
+        return dict(record, rows=battle_parameters.inspect(span.name, image, instructions, image[start:span.end]))
+    if span.name in battle_rules.LAYOUTS:
+        return dict(record, rows=battle_rules.inspect(span.name, image, instructions, image[start:span.end]))
+    if span.name in battle_tables.LAYOUTS:
+        return dict(record, rows=battle_tables.inspect(span.name, image, instructions, image[start:span.end]))
+    if span.name in atlas_tables.LAYOUTS:
+        return dict(record, rows=atlas_tables.inspect(span.name, image, instructions, image[start:span.end]))
     if span.name in menu_tables.LAYOUTS:
         return dict(record, rows=menu_tables.inspect(span.name, image, instructions, image[start:span.end]))
     if span.name == "GrayActorChannels":
@@ -353,6 +466,22 @@ def inspect(span, image, instructions):
         record["shops"] = [offers(image[p:p+10]) for p in range(start, span.end, 10)]
         return record
     values = [int.from_bytes(image[i:i+2], "little") for i in range(start, span.end, 2)]
+    if span.name in trade_print.LAYOUTS:
+        return dict(record, **trade_print.inspect(span.name, image, instructions, values))
+    if kind == "scene bitplanes":
+        require(values == [0, 1, 16, 17] and instructions.get(0x2AB2D9) == 2
+                and image[0x2AB2D9:0x2AB2DB] == bytes((0xC9, 4)), "Scene plane offsets or bound")
+        return dict(record, offsets=values)
+    if kind == "portrait poses":
+        poses = list(image[start:span.end])
+        require(poses == [0, 1, 2, 1], "Invalid portrait cycle")
+        return dict(record, poses=poses)
+    if kind == "trade label coordinates":
+        require(instructions.get(0x43AD8) == 4 and image[0x43AD8:0x43ADC] == bytes.fromhex("bff53ac4"),
+                "Missing label Y reader")
+        require(all(x < 1024 and y <= 112 and y % 16 == 0 for x, y in zip(values[::2], values[1::2])),
+                "Invalid trade label position")
+        return dict(record, coordinates=list(zip(values[::2], values[1::2])))
     if kind == "trade tabs":
         require(values == [base+5*i for base in (137, 105) for i in range(3)]
                 and instructions.get(0x4C113) == 4 and image[0x4C113:0x4C117] == image[reader:reader+4],
@@ -400,6 +529,16 @@ def inspect(span, image, instructions):
         require(values[-1] == 65535 and all(0 < v <= 10000 for v in values[:-1]), "Shop price bounds")
         record["prices"] = [dict(buy=v, sell=v//2) for v in values[:-1]]
     elif kind in ("bank-local calls", "bank-local jumps"):
+        if span.name in battle_rules.UNUSED:
+            values = battle_rules.dispatch(span.name, values, image, instructions)
+            record["unused"] = list(battle_rules.UNUSED[span.name])
+        if span.name in battle_tables.SHIFT_TABLES:
+            values = battle_tables.shifts(values, battle_tables.SHIFT_TABLES[span.name])
+            require(all(0x3E0000+v in instructions for v in values), "Missing shift entry")
+            record["unused"] = [1, 3, 5]
+        if span.name == "BattleEnvironmentChanges":
+            require(instructions.get(0x3EE99D) == 3 and image[0x3EE99D:0x3EE9A0] == bytes.fromhex("FCA7E9"),
+                    "Battle high-field reader")
         if span.name == "ActorStartHandlers":
             require(instructions.get(0x53FF) == 3 and image[0x53FF:0x5402] == image[reader:reader+3],
                     "Lead task reader")
@@ -411,6 +550,11 @@ def inspect(span, image, instructions):
                     "Explicit heading reader")
         targets = [physical(((BASE+reader) & 0xFF0000) | v) for v in values]
         require(all(not span.start <= v < span.end for v in targets), "Target inside table")
+        if span.name in ("ScriptedBattleEnds", "BattleDefenseScales", "BattlePropertyChecks",
+                         "BattleEnvironmentChanges"):
+            expected = {"ScriptedBattleEnds": 4, "BattleDefenseScales": 7}.get(span.name, count)
+            require(len(set(targets)) == expected and all(v in instructions for v in targets),
+                    "Battle dispatch targets")
         if span.name in ("ArmyPartyMetrics", "ArmyEnemyMetrics"):
             # Both metric handlers use party defense. Contact uses the defender's own modifier.
             for at, entry in ((0x363EF, 0x6B80), (0x36503, 0x6B80),
@@ -436,7 +580,7 @@ def inspect(span, image, instructions):
         if span.name in ("ArmyPartyMetrics", "ArmyEnemyMetrics", "ArmyTerrainEffects",
                          "ArmyLeaderPlacements", "ArmyPartyRanks", "ArmyEnemyRanks"):
             require(all(t in instructions for t in targets), "Unresolved army dispatch")
-        if span.name.startswith("Region") or span.name in ("ArmyPanelCommands", "ArmyTextControls", "ArmyScriptHandlers", "ArmyPropertyHandlers", "SceneMotionHandlers"):
+        if span.name.startswith("Region") or span.name in ("BattleTextControls", "ArmyPanelCommands", "ArmyTextControls", "ArmyScriptHandlers", "ArmyPropertyHandlers", "SceneMotionHandlers"):
             require(len(set(targets)) == count and all(t in instructions for t in targets),
                     "Dispatch needs distinct reviewed entries")
         record["targets"] = [{"address": bus(t), "reviewed": t in instructions} for t in targets]

@@ -72,6 +72,7 @@ def reviewed(token, data):
 def classify(span, rows, image):
     cursor = span.start
     result = Counter()
+    fields = tables.trade_rules.field_map(tables.trade_rules.rules(image)) if span.name == "MarketRules" else {}
     while cursor < span.end:
         require(cursor in rows, f"Listing gap at {cursor:06X}")
         token, data = rows.pop(cursor)
@@ -92,6 +93,33 @@ def classify(span, rows, image):
                 require(expected.get((cursor-span.start) % 8) == (token, len(data)), "Caption fields")
             elif span.name.startswith("Hero"):
                 require(token == ".db" and len(data) == tables.stride(span.name), "Hero table row")
+            elif span.name in tables.trade_panels.LAYOUTS:
+                require(tables.trade_panels.field(span.name, token, len(data)), "Trade panel row")
+            elif span.name in tables.trade_grid.LAYOUTS:
+                require(tables.trade_grid.field(span.name, cursor-span.start, token, len(data)),
+                        "Bid grid field boundary")
+            elif span.name == "MarketRules":
+                require(fields.get(cursor) == (token, len(data)), "Market clause field boundary")
+            elif span.name == "MarketRuleOffsets":
+                require(token == ".dw" and len(data) == 8, "Market directory row")
+            elif span.name in tables.effect_parameters.LAYOUTS:
+                require(tables.effect_parameters.field(span.name, cursor-span.start, token, len(data)),
+                        "Effect parameter field boundary")
+            elif span.name in tables.effect_tables.LAYOUTS:
+                require(tables.effect_tables.field(span.name, cursor-span.start, token, len(data)),
+                        "Effect table field boundary")
+            elif span.name in tables.battle_parameters.LAYOUTS:
+                require(tables.battle_parameters.field(span.name, cursor-span.start, token, len(data)),
+                        "Battle parameter fields")
+            elif span.name in tables.battle_rules.LAYOUTS:
+                require(tables.battle_rules.field(span.name, cursor-span.start, token, len(data)),
+                        "Battle rule field boundary")
+            elif span.name in tables.battle_tables.LAYOUTS:
+                require(tables.battle_tables.field(span.name, cursor-span.start, token, len(data)),
+                        "Battle table field boundary")
+            elif span.name in tables.atlas_tables.LAYOUTS:
+                require(tables.atlas_tables.field(span.name, cursor-span.start, token, len(data)),
+                        "Atlas table field boundary")
             elif span.name in tables.menu_tables.LAYOUTS:
                 require(tables.menu_tables.field(span.name, cursor-span.start, token, len(data)),
                         "Menu table field boundary")
@@ -127,6 +155,10 @@ def classify(span, rows, image):
                 require(token == ".db" and len(data) == length.get(cursor-span.start), "Tournament round")
             elif span.name == "FixedColorWave":
                 require(token == ".db" and len(data) == 8, "Fixed color half-wave")
+            elif span.name == "TradeLabelPositions":
+                require(token == ".dw" and len(data) == 4, "Trade label row")
+            elif span.name == "TradePortraitPoses":
+                require(token == ".db" and len(data) == 4, "Trade portrait poses")
             elif span.name == "ActorTurns":
                 require(token == ".db" and len(data) == 4, "Expected four facings")
             elif span.name == "ShopStock":
@@ -148,9 +180,9 @@ def audit(folder, spans):
     image = (folder / "rs3.sfc").read_bytes()
     verify(image)
     check_symbols((folder / "rs3.sym").read_text(), spans)
-    data.audit(folder, spans, image)
+    driver = data.audit(folder, spans, image)
     by_source = {}
-    for source in sorted({s.source for s in spans if s.source not in ("opaque.asm", "data.asm")}):
+    for source in sorted({s.source for s in spans if s.source not in ("opaque.asm", "data.asm", "resources.asm")}):
         by_source[source] = listing((folder / Path(source).with_suffix(".lst")).read_text(),
                                     (folder / source).read_text().splitlines())
     instructions = {p: len(block) for rows in by_source.values()
@@ -166,7 +198,7 @@ def audit(folder, spans):
             starts[bus(span.start)[:2]] += sum(
                 span.start <= pc < span.end and not token.startswith(".")
                 for pc, (token, _) in by_source[span.source].items())
-        counts = (Counter({span.kind: span.size}) if span.source in ("opaque.asm", "data.asm") else
+        counts = (Counter({span.kind: span.size}) if span.source in ("opaque.asm", "data.asm", "resources.asm") else
                   classify(span, by_source[span.source], image))
         banks[bus(span.start)[:2]].update(counts)
         total.update(counts)
@@ -175,7 +207,7 @@ def audit(folder, spans):
     require(all(sum(v.values()) == BANK for v in banks.values()) and sum(total.values()) == SIZE,
             "Incomplete ownership")
     return dict(sha256=SHA256, size=SIZE, bytes=total, banks=banks, owners=owners,
-                tables=typed, instructions=sum(starts.values()), instructions_by_bank=starts,
+                tables=typed, spc=driver, instructions=sum(starts.values()), instructions_by_bank=starts,
                 widths=widths.inspect(image, instructions))
 
 
@@ -191,9 +223,10 @@ def summary(report):
                     for key, name in (("cpu", "65816 mnemonics"), ("table", "Native tables"), ("header", "Header"),
                                       ("vectors", "Vectors"), ("ends", "Event end words"),
                                       ("events", "Event VM"), ("names", "Character names"),
-                                      ("teams", "Tournament names"), ("battle", "Battle directory"), ("opaque", "Opaque"))) +
+                                      ("teams", "Tournament names"), ("battle", "Battle directory"), ("resource", "Re-encoded resources"), ("spc", "SPC700 mnemonics"), ("spc_table", "SPC700 tables"), ("replica", "Verified copies"), ("opaque", "Opaque"))) +
             "| Unassigned | 0 | 0 |\n\n"
-            f"Reviewed instruction starts {report['instructions']:,} "
+            f"SPC700 starts {report['spc']['starts']:,}, including {len(report['spc']['alternate'])} alternate readings. "
+            f"Reviewed 65816 instruction starts {report['instructions']:,} "
             f"({report['instructions']-75:+,} since Phase 3). "
             "The total native code size is unknown. "
             "Runtime evidence is reported separately.\n")

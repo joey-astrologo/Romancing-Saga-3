@@ -4,7 +4,7 @@
 .ORG $29AA
 .SECTION "ReadCommanderInput" FORCE
 ReadCommanderInput:
-    jsl.l $FEB8C9
+    jsl.l ReadBattleRepeat
     bne ReadCommanderInput
     ldx.b battleConfirm
     cpx.w #$0080
@@ -13,13 +13,13 @@ ReadCommanderInput:
     beq AcceptCommanderOrder
     lda.b #$01
     sta.b battleSound
-    jsl.l $FEEF22
-    jsl.l $FEC19D
+    jsl.l TryBattleSound
+    jsl.l AwaitBattleRelease
     jmp.w RefreshCommanderCursor
 AcceptCommanderOrder:
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
     lda.b #$E4
     sta.w $CC05
     jsr.w ConfirmCommanderChoice
@@ -76,9 +76,9 @@ TestCommanderX:
     bne TestCommanderY
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
-    jsr.w $3DDF
-    jsl.l $FEC19D
+    jsl.l TryBattleSound
+    jsr.w ShowPartyResources
+    jsl.l AwaitBattleRelease
     bra RepaintCommander
 TestCommanderY:
     cpx.w #$4000
@@ -101,10 +101,10 @@ DispatchCommanderKeyEnd:
 .ORG $2A50
 .SECTION "RefreshCommanderCursor" FORCE
 RefreshCommanderCursor:
-    jsl.l $FEBE5E
-    jsl.l $FEB8A3
+    jsl.l PlaceBattleRowMarker
+    jsl.l QueueBattleTextUpload
 ResumeCommanderCursor:
-    jsl.l $FEBE5E
+    jsl.l PlaceBattleRowMarker
     jmp.w ReadCommanderInput
 RefreshCommanderCursorEnd:
 .ENDS
@@ -157,7 +157,7 @@ TargetCommanderMove:
     lda (battleCommand),y
     cmp.b #$2B
     beq AcceptCommanderMove
-    jsr.w $4606
+    jsr.w TestFormationOrder
     bne AcceptCommanderMove
 PickCommanderTarget:
     ldy.w #$0008
@@ -165,10 +165,10 @@ PickCommanderTarget:
     pha
     lda.b battleActionID
     sta (battleCommand),y
-    jsr.w $3297
+    jsr.w SendCombinationHighlights
     ldx.b battleSubject
     stx.b battleActor
-    jsr.w $3F35
+    jsr.w ChooseMemberTarget
     pla
     ldy.w #$0008
     sta (battleCommand),y
@@ -177,7 +177,7 @@ PickCommanderTarget:
     beq AcceptCommanderMove
     and.b #$F7
     sta.b battleEffectFlags
-    jsr.w $331D
+    jsr.w SendPartyResultPreview
     lda.b #$FF
     bra ReturnCommanderMove
 AcceptCommanderMove:
@@ -199,7 +199,7 @@ TargetCommanderItem:
     sta (battleCommand),y
     ldx.b battleSubject
     stx.b battleActor
-    jsr.w $3F35
+    jsr.w ChooseMemberTarget
     pla
     ldy.w #$0000
     sta (battleCommand),y
@@ -222,7 +222,7 @@ PreviousCommanderRow:
     jsr.w RestoreCommanderRowColor
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
     lda.b commanderRow
     beq WrapCommanderUp
     dec.b commanderRow
@@ -248,7 +248,7 @@ NextCommanderRow:
     jsr.w RestoreCommanderRowColor
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
     ldy.w #$0000
     lda (commanderList),y
     dec a
@@ -273,11 +273,11 @@ NextCommanderRowEnd:
 CommanderPageLeft:
     jsr.w SwitchCommanderPage
     bne EndCommanderLeft
-    jsl.l $FEBF26
+    jsl.l SlideBattleRowsLeft
     jsr.w DrawCommanderWindow
     jsr.w DrawCommanderHeader
     jsr.w RefreshCommanderDetail
-    jsl.l $FEBF6B
+    jsl.l RevealBattleRowsLeft
     stz.b $19
 EndCommanderLeft:
     rts
@@ -291,11 +291,11 @@ CommanderPageLeftEnd:
 CommanderPageRight:
     jsr.w SwitchCommanderPage
     bne EndCommanderRight
-    jsl.l $FEBF9F
+    jsl.l SlideBattleRowsRight
     jsr.w DrawCommanderWindow
     jsr.w DrawCommanderHeader
     jsr.w RefreshCommanderDetail
-    jsl.l $FEBFE2
+    jsl.l RevealBattleRowsRight
     stz.b $19
 EndCommanderRight:
     rts
@@ -329,12 +329,12 @@ TestCommanderList:
     bne CheckCommanderRow
     lda.b #$01
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
     lda.b battleWorkA
     sta.b commanderPage
     ldx.b commanderPreviousList
     stx.b commanderList
-    jsl.l $FEC19D
+    jsl.l AwaitBattleRelease
     lda.b #$FF
     bra EndCommanderPage
 CheckCommanderRow:
@@ -345,7 +345,7 @@ CheckCommanderRow:
 AcceptCommanderPage:
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
     lda.b #$00
 EndCommanderPage:
     rts
@@ -361,19 +361,19 @@ TryCommanderEscape:
     lda.w wBattleRequest
     bit.b #$01
     beq AskCommanderEscape
-    jsr.w $3C90
+    jsr.w ShowEscapeBlocked
     jsr.w DrawCommanderWindow
     jsr.w DrawCommanderHeader
     jsr.w RefreshCommanderDetail
     bra RestoreCommanderList
 AskCommanderEscape:
-    jsr.w $3C5F
+    jsr.w PromptMemberEscape
     ldx.b battleConfirm
     cpx.w #$0080
     bne CancelCommanderEscape
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
     lda.b #$03
     sta.b battleOutcome
     lda.b #$00
@@ -393,9 +393,9 @@ TryCommanderEscapeEnd:
 CancelCommanderEscape:
     lda.b #$02
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
 RestoreCommanderList:
-    jsr.w $393B
+    jsr.w ClearBattleRow
     lda.b commanderRow
     bit.b #$01
     bne OddCommanderColor
@@ -405,7 +405,7 @@ OddCommanderColor:
     ldx.w #$0C00
 ApplyCommanderColor:
     stx.b commanderPalette
-    jsr.w $3908
+    jsr.w PaintBattleRow
     jsr.w HighlightCommanderRow
     lda.b commanderPage
     cmp.b #$00
@@ -440,7 +440,7 @@ RestoreDisabledColor:
     ldx.w #$0400
 ApplyRestoredColor:
     stx.b commanderPalette
-    jsr.w $3908
+    jsr.w PaintBattleRow
     rts
 RestoreCommanderRowColorEnd:
 .ENDS
@@ -458,7 +458,7 @@ DisabledCommanderRow:
     ldx.w #$0400
 SetCommanderHighlight:
     stx.b commanderPalette
-    jsr.w $3908
+    jsr.w PaintBattleRow
     rts
 HighlightCommanderRowEnd:
 .ENDS
@@ -485,16 +485,16 @@ ChooseCommanderFormation:
 DenyCommanderFormation:
     lda.b #$01
     sta.b battleSound
-    jsl.l $FEEF22
+    jsl.l TryBattleSound
     bra RestoreCommanderFormation
 EnterCommanderFormation:
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
-    jsr.w $E517
-    jsr.w $E48C
-    jsr.w $E585
-    jsr.w $E5DD
+    jsl.l TryBattleSound
+    jsr.w BuildFormationSet
+    jsr.w BuildFormationPages
+    jsr.w RestoreFormationCursor
+    jsr.w OpenFormationMenu
     lda.b battleOutcome
     cmp.b #$03
     bne CheckCommanderFormation
@@ -562,7 +562,7 @@ RestoreCommanderFormation:
     plx
     stx.b battleCommand
 RetryCommanderFormation:
-    jsl.l $FEC19D
+    jsl.l AwaitBattleRelease
     lda.b #$FF
 ReturnCommanderFormation:
     rts
@@ -642,9 +642,9 @@ CommanderAuxiliaryWindow:
     pha
     lda.b #$10
     sta.b battleSound
-    jsl.l $FEEF22
-    jsr.w $3390
-    jsl.l $FEC19D
+    jsl.l TryBattleSound
+    jsr.w ChooseBattleStrategy
+    jsl.l AwaitBattleRelease
     pla
     sta.b commanderRow
     pla
@@ -678,7 +678,7 @@ ClearCommanderParticipant:
     cmp.b #$56
     bne CheckCommanderMove
 CheckItemOrSpecial:
-    jsr.w $31EC
+    jsr.w ValidateSidePoints
     bne BlockCommanderOrder
     lda.b #$05
     sta.w wCommanderParticipants
@@ -688,9 +688,9 @@ CheckCommanderMove:
     beq AllowCommanderOrder
     jsr.w TestCommanderRequirements
     bne BlockCommanderOrder
-    jsr.w $31A4
+    jsr.w ValidateParticipants
     bne BlockCommanderOrder
-    jsr.w $31EC
+    jsr.w ValidateSidePoints
     bra ReturnCommanderOrder
 AllowCommanderOrder:
     lda.b #$00
@@ -710,11 +710,11 @@ TestCommanderRequirements:
     ldy.w #$0008
     lda (battleCommand),y
     sta.b battleActionID
-    jsr.w $073E
+    jsr.w LocateBattleCombination
     ldy.w #$0006
     lda [commanderAction],y
     beq ReadCommanderRequirements
-    jsr.w $2DE6
+    jsr.w CollectCommandActors
     bra EndCommanderRequirements
 ReadCommanderRequirements:
     ldy.w #$0007
@@ -722,15 +722,15 @@ ReadCommanderRequirements:
     beq EndCommanderRequirements
     bit.b #$01
     beq TestSecondRequirement
-    jsr.w $3135
+    jsr.w OrderCombinationPartners
     bra EndCommanderRequirements
 TestSecondRequirement:
     bit.b #$02
     beq OtherCommanderRequirement
-    jsr.w $2E51
+    jsr.w CollectRoleCasters
     bra EndCommanderRequirements
 OtherCommanderRequirement:
-    jsr.w $2E99
+    jsr.w MatchCombinationSchool
 EndCommanderRequirements:
     rts
 TestCommanderRequirementsEnd:

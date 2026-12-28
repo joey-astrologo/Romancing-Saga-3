@@ -17,7 +17,7 @@ DispatchTimedJob:
     sep #$20
     lda [dpTimedFrame]
     sta.w wTimedSlotDelay,x
-    ldy.w #$9D2F                ; RTS adds one to this stacked word.
+    ldy.w #AdvanceTimedFrame-1                ; RTS adds one to this stacked word.
     phy
     phx
     lda.w wTimedSlotFlags,x

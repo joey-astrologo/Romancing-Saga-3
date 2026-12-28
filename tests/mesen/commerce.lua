@@ -61,6 +61,9 @@ end
 local keys={[1200]="right",[1260]="a",[1380]="right",[1500]="right",[1620]="a",[1740]="a"}
 local seq="addaaruaaa....a.a.a.a.a.a.a"
 for i=1,#seq do keys[1860+60*(i-1)]=({a="a",u="up",r="right",d="down"})[seq:sub(i,i)] end
+-- In the dedicated probe, leave the bid list with B instead of confirming
+-- the first firm. Stop after the return to the negotiation.
+if route=="bid_back" then keys[2100]="b" end
 local function control(f)
  f=f-offset
  if f%60>=4 then return end
@@ -70,6 +73,6 @@ local function control(f)
     return keys[f-f%60] or (f>=3600 and f<3720 and "b" or nil)
  end
 end
-run(offset+(route=="cancel" and 1800 or 4200),control,function(n)
+run(offset+(route=="bid_back" and 2280 or route=="cancel" and 1800 or 4200),control,function(n)
  if (n-offset)%150==0 then trade(0) end
 end)

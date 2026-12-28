@@ -3,7 +3,7 @@ from bisect import bisect_right
 from collections import Counter, defaultdict
 import json
 
-from . import bindings
+from . import battle_rules, bindings, native_report, reconcile
 from .cartridge import BANK, BASE, physical, require, sha
 from .flow import Instruction, OPS, length, local
 from .frontier import queue
@@ -159,7 +159,7 @@ def partition_report(spans, refs, live, pending, contexts, modes):
     return by_bank, gaps, work
 
 
-def analyze(folder, output, image, spans, sources):
+def analyze(folder, output, image, spans, sources, records=()):
     refs, names = reviewed(output, spans)
     inputs = {}
     def load(group):
@@ -171,10 +171,18 @@ def analyze(folder, output, image, spans, sources):
     groups = {group: load(group) for group in sources}
     live, contexts, modes, summary = merge(image, refs, spans, groups)
     indexed = defaultdict(set)
-    work_ram, generated = {}, set()
+    work_ram, generated, resumes = {}, set(), {}
     if "reach" in sources:
         routes = json.loads((output/"reach/report.json").read_text())["routes"]
         for case, entry in routes.items():
+            if case == "normal":
+                resumes = {s: entry[s]["interrupts"] for s in ("original", "rebuilt")}
+                require(entry.get("dispatch"), "Missing C1 presentation probe")
+                for pc, selector, target in entry["dispatch"]:
+                    # Track the ROM word actually selected, separate from the WRAM JMP operand.
+                    require(pc in (0xC13ADE, 0xC165AC), "Unexpected presentation transfer")
+                    slot = 0xC1B2CB+4*selector if pc == 0xC13ADE else 0xC10000+selector
+                    indexed[physical(pc)].add((selector, slot, target))
             if "generated" in entry["outcome"]:
                 stub = entry["outcome"]["generated"]
                 require(stub["calls"] and stub["entry"] == 0x7E0A0A and stub["caller"] == 0xC43F2B,
@@ -186,28 +194,51 @@ def analyze(folder, output, image, spans, sources):
                 if entry["probe"] not in ("region", "commerce", "extra_menus"):
                     work_ram[case+"/"+side] = entry[side]["wram"]
     catalog, pending = classify(image, spans, refs, live, modes, names, indexed, generated)
+    catalog["weapon_defaults"] = battle_rules.weapon_defaults(image[0x3E379F:0x3E37FF],
+                                                             image[0x3E0F00:0x3E1D00])
+    catalog["alternate_action_fields"] = battle_rules.alternate_actions(image)
     by_bank, gaps, work = partition_report(spans, refs, live, pending, contexts, modes)
+    if "reach" in sources:
+        reconcile.transfers(image, refs, catalog, resumes)
+        reconcile.moves(catalog)
+    catalog["contracts"] = reconcile.contracts(records, image, spans, refs, modes, catalog)
+    reconcile.leads(image, refs, spans, catalog, gaps)
+    for row in catalog["isolated_sections"]:
+        row["observed"] = physical(int(row["pc"], 16)) in live
+    groups = reconcile.ownership(image, spans, refs, live, catalog, gaps)
     known = live.keys() & refs.keys()
-    totals = dict(observed=len(live), reviewed_observed=len(known), pending=len(live)-len(known),
+    totals = dict(entries=len(catalog["functions"]),
+                  unnamed_entries=sum(not f["name"] for f in catalog["functions"]),
+                  unresolved_slots=sum(i.get("table_pending", 0) for i in catalog["indirect"]),
+                  contracts=len(catalog["contracts"]),
+                  contract_bytes=sum(x["size"] for x in catalog["contracts"]),
+                  isolated_sections=len(catalog["isolated_sections"]),
+                  observed=len(live), reviewed_observed=len(known), pending=len(live)-len(known),
                   observed_bytes=sum(live.values()), reviewed_observed_bytes=sum(refs[p] for p in known),
                   reviewed=len(refs), native_bytes=sum(refs.values()), opaque=sum(g["size"] for g in gaps),
                   destinations=len(pending), indirect=len(catalog["indirect"]), moves=len(catalog["moves"]),
                   conflicts=len(catalog["conflicts"]), additional_wram=sum(map(len, work_ram.values())),
                   generated_sites=len(generated),
-                  bound_indirect=sum(bool(x["tables"]) for x in catalog["indirect"]),
+                  bound_indirect=sum(bool(x.get("contract")) for x in catalog["indirect"]),
+                  table_backed=sum(bool(x["tables"]) for x in catalog["indirect"]),
                   unbound_indexed=sum(x["mode"] == "table" and not x["tables"] for x in catalog["indirect"]))
     for key, value in dict(catalog=catalog, work=work, gaps=gaps).items():
         (folder/f"{key}.json").write_text(json.dumps(value, separators=(",", ":"))+"\n")
-    return dict(inputs=inputs, totals=totals, groups=summary, banks=by_bank, wram=work_ram, generated=sorted(generated))
+    return dict(observed_sections=sorted(s.name for s in spans if s.kind=="cpu" and s.start in live),
+                inputs=inputs, totals=totals, groups=summary, subsystems=groups, banks=by_bank, wram=work_ram, generated=sorted(generated))
 
 
-def check(root, output, image, spans):
+def check(root, output, image, spans, *, strict=False):
     folder = output/"integration"
     folder.mkdir(exist_ok=True)
     report = folder/"report.json"
     report.unlink(missing_ok=True)
-    results = analyze(folder, output, image, spans, SURVEYS+GROUPS)
+    records = json.loads((root/"analysis/contracts.json").read_text())
+    results = analyze(folder, output, image, spans, SURVEYS+GROUPS, records)
     results["investigations"] = queue(root/"analysis/queue.json")
     report.write_text(json.dumps(results, sort_keys=True, indent=2)+"\n")
     require(not results["totals"]["conflicts"], "Native reference conflicts in integration/catalog.json")
+    (folder/"coverage.md").write_text(native_report.render(results))
+    if strict:
+        native_report.verify(results["totals"])
     print("PASS 64-bank integration", results["totals"])

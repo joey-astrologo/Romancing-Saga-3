@@ -5,17 +5,17 @@
 .ORG $52BC
 .SECTION "SelectEnemyCommands" FORCE
 SelectEnemyCommands:
-    jsr.w $5338
-    jsr.w $53DC
+    jsr.w SelectWaveScript
+    jsr.w TryEnemyCombination
     ldx.w #$1597
     stx.b battleCommand
     ldx.w #$1681
     stx.b battleResult
     ldx.w #$2000
     stx.b battleActor
-    jsr.w $5507
+    jsr.w SelectScenarioPattern
     bne RequestActionPhase
-    jsr.w $5665
+    jsr.w TryDoubleEnemyTurn
     bne RequestActionPhase
     lda.b #$00
 NextEnemyCommand:
@@ -23,7 +23,7 @@ NextEnemyCommand:
     ora.b #$80
     ldy.w #$0000
     sta (battleCommand),y
-    jsl.l $FED3B6
+    jsl.l TestBattleActorState
     bne DisableEnemyTurn
     jsr.w CheckPartyAdvantage
     beq DisableEnemyTurn
@@ -56,7 +56,7 @@ AdvanceEnemyCommand:
     inc a
     cmp.b battleEnemyCount
     bne NextEnemyCommand
-    jsr.w $5D77
+    jsr.w AssignEnemyParticipants
     jsr.w ScoreEnemyInitiative
     jsr.w ScoreExtraEnemyTurn
 RequestActionPhase:
@@ -95,9 +95,9 @@ ScoreEnemyInitiative:
 NextEnemyScore:
     pha
     phx
-    jsr.w $472D
+    jsr.w IsOrderParticipant
     bne StoreEnemyScore
-    jsr.w $25B5
+    jsr.w ReadCommandPriority
     bne StoreEnemyScore
     jsr.w BuildCombatStats
     lda.w $147E
@@ -152,7 +152,7 @@ ScoreExtraEnemyTurn:
     lda.b $1F
     bit.b #$04
     beq EndExtraScore
-    jsr.w $25B5
+    jsr.w ReadCommandPriority
     beq RollExtraInitiative
     cmp.b #$02
     bne StoreExtraScore
@@ -161,7 +161,7 @@ ScoreExtraEnemyTurn:
 RollExtraInitiative:
     lda.b #$20
     sta.b $F9
-    jsr.w $B8AD
+    jsr.w AveragePartnerStat
     lda.w $147B
     asl a
     pha
@@ -411,10 +411,10 @@ NextCommandSpeed:
     beq TerminateTurnOrder
     cpx.w #$1597
     bcs PrepareSortedEnemy
-    jsl.l $FED8DE
+    jsl.l ClampEnemyPriority
     bra AppendCommandPointer
 PrepareSortedEnemy:
-    jsl.l $FED8AE
+    jsl.l ClampPartyPriority
 AppendCommandPointer:
     rep #$20
     lda.b battleResult
@@ -493,10 +493,10 @@ AdvanceCommandCandidateEnd:
 ExecuteTurnOrder:
     lda.b #$17
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
     stz.w wBattleTurnCursor
     stz.w wBattleTurnCursor+$1
-    jsr.w $CB33
+    jsr.w ShowStrategyRoll
 NextBattleCommand:
     rep #$20
     ldx.w wBattleTurnCursor
@@ -505,13 +505,13 @@ NextBattleCommand:
     cmp.w #$FFFF
     sep #$20
     bne ValidateBattleCommand
-    jsr.w $62AA
-    jsr.w $6433
+    jsr.w ResolveDeferredCommands
+    jsr.w TryScenarioActionPair
     bra EndTurnOrder
 ValidateBattleCommand:
     ldx.b battleCommand
     phx
-    jsr.w $F35B
+    jsr.w ShowEncounterRoundText
     ldy.w #$0007
     lda (battleCommand),y
     cmp.b #$02
@@ -519,7 +519,7 @@ ValidateBattleCommand:
     jsr.w LocateCommandActor
     jsr.w CheckTurnDisabled
     bne AdvanceTurnOrder
-    jsr.w $BD9F
+    jsr.w RestrictImpairedCommand
     bra ResolveOrderedAction
 CheckSpecialCommand:
     ldy.w #$0005
@@ -535,17 +535,17 @@ CheckSpecialCommand:
     stx.b battleActor
 ResolveOrderedAction:
     jsr.w LocateBattleAction
-    jsr.w $BA11
-    jsl.l $FED911
+    jsr.w RefreshCommandTarget
+    jsl.l CheckBattleReorder
     ldy.w #$0005
     lda (battleCommand),y
     and.b #$7F
     cmp.b #$0C
     bcs AdvanceTurnOrder
-    jsr.w $6A47
-    jsr.w $66C2
-    jsr.w $67B3
-    jsr.w $6652
+    jsr.w PrepareActionEffect
+    jsr.w FinalizeCommandActors
+    jsr.w FillTargetFlags
+    jsr.w PresentCommandResult
 AdvanceTurnOrder:
     plx
     stx.b battleCommand
@@ -553,14 +553,14 @@ AdvanceTurnOrder:
     inx
     inx
     stx.w wBattleTurnCursor
-    jsr.w $F487
-    jsr.w $6625
-    jsr.w $6328
+    jsr.w ExecuteSwapAttack
+    jsr.w ShowPendingItemNotice
+    jsr.w CheckLastMemberAction
     lda.b battleFlags
     bit.b #$01
     bne EndTurnOrder
-    jsr.w $F999
-    jsr.w $6568
+    jsr.w RefreshInterceptParty
+    jsr.w RefreshBattleFormation
     jmp.w NextBattleCommand
 EndTurnOrder:
     rts

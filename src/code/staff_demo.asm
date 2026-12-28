@@ -75,7 +75,7 @@ AddDemoEnemy:
     ldy.w #$0000
     sta (staffFighter),y
     sep #$20
-    jsl.l $FED1F4
+    jsl.l BuildEnemyBounds
     inc.b battleEnemyCount
     rep #$20
     lda.b staffEnemyPtr
@@ -96,8 +96,8 @@ AddDemoEnemy:
     bne ReadDemoEnemy
 FinishDemoEnemies:
     sep #$20
-    jsl.l $FED250
-    jsl.l $FED2B4
+    jsl.l CenterSingleEnemy
+    jsl.l PublishEnemySpriteList
     rtl
 PlaceStaffEnemiesEnd:
 .ENDS
@@ -108,7 +108,7 @@ PlaceStaffEnemiesEnd:
 .ORG $EAAE
 .SECTION "PlayStaffAction" FORCE
 PlayStaffAction:
-    jsl.l $FEE34E
+    jsl.l ClearBattlePacket
     ldx.w wStaffActionCursor
     stx.b staffSource
     lda.b #$D7
@@ -188,10 +188,10 @@ AnimateStaffAction:
     sta.w $0F0B
     lda.b #$08
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
     lda.b #$14
     sta.b staffWait
-    jsl.l $FEC17A
+    jsl.l WaitBattleFrames
     pla
     sta.w $0F0B
     pla
@@ -204,10 +204,10 @@ AnimateStaffAction:
     sta.w $0F07
     lda.b #$08
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
     pla
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
     rts
 AnimateStaffActionEnd:
 .ENDS
@@ -256,12 +256,12 @@ BuildStaffTargetsEnd:
 .ORG $EBB6
 .SECTION "ReplayFinalStaffScene" FORCE
 ReplayFinalStaffScene:
-    jsl.l $FEEE93
+    jsl.l BlankBattleDisplay
     stz.w $0901
     stz.w $0900
     ldx.w #$0800
     stx.b staffSceneMode
-    jsl.l $FEE34E
+    jsl.l ClearBattlePacket
     jsr.w PlaceFinalStaffParty
     jsr.w RestoreStaffActorFlags
     lda.b #$01
@@ -285,7 +285,7 @@ ChooseFinalBackdrop:
     sta.w $0F05
     lda.b #$19
     sta.w wBattleMessage
-    jsl.l $C10000
+    jsl.l PresentBattle
     lda.l RDNMI
     lda.b #$81
     sta.l NMITIMEN
@@ -293,7 +293,7 @@ ChooseFinalBackdrop:
     sta.b staffLight
     lda.b #$78
     sta.b staffWait
-    jsl.l $FEC17A
+    jsl.l WaitBattleFrames
     jsr.w PrepareFinalStaffAction
     ldx.w #$0000
 RestoreFinalPacket:
@@ -304,7 +304,7 @@ RestoreFinalPacket:
     bne RestoreFinalPacket
     lda.w $0F1C
     beq SkipFinalAction
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
 SkipFinalAction:
     rtl
 ReplayFinalStaffSceneEnd:
@@ -316,7 +316,7 @@ ReplayFinalStaffSceneEnd:
 .ORG $EC34
 .SECTION "PlaceFinalStaffParty" FORCE
 PlaceFinalStaffParty:
-    jsl.l $FEC824
+    jsl.l CopyPartyToBattle
     ldx.w #$0F42
     stx.b staffSpritePtr
     ldx.w #$2280
@@ -437,7 +437,7 @@ TestFinalSlotCount:
 SendFinalSetup:
     lda.b #$08
     sta.w wBattleMessage
-    jsl.l $FEB839
+    jsl.l RunBattleAnimation
 NoFinalSetup:
     rts
 PrepareFinalStaffActionEnd:

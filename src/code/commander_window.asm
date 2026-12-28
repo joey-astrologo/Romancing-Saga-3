@@ -15,11 +15,11 @@ CollectCommanderOrder:
     ldy.w #$0000
     lda.b #$05
     sta (battleCommand),y
-    jsl.l $FED700
-    jsr.w $2283
-    jsr.w $2321
-    jsl.l $FED561
-    jsr.w $21A0
+    jsl.l ClearBattleChoiceWork
+    jsr.w BuildCommanderMoves
+    jsr.w FilterCommanderMoves
+    jsl.l GatherBattleItems
+    jsr.w RestoreCommanderCursor
     jsr.w ForceCommanderRow
     bne EndCommanderInput
     jsr.w ForceCommanderSpecial
@@ -30,7 +30,7 @@ CollectCommanderOrder:
     lda.b battleWindowFlags
     ora.b #$40
     sta.b battleWindowFlags
-    jsr.w $331D
+    jsr.w SendPartyResultPreview
     lda.b battleWindowFlags
     and.b #$BF
     sta.b battleWindowFlags
@@ -56,7 +56,7 @@ ForceCommanderRow:
     sec
     sbc.b #$04
     tax
-    lda.l $C21EC2,x
+    lda.l ForcedOrderRows,x
     sta.b commanderRow
     lda.b #$00
     sta.b commanderPage
@@ -119,9 +119,9 @@ FinishCommanderChoice:
     lda.b $24
     bit.b #$02
     beq EndCommanderChoice
-    jsr.w $1F40
+    jsr.w ResolveCommanderPresentation
     bne TestCommanderFormation
-    jsr.w $1F99
+    jsr.w SendParticipantCues
 TestCommanderFormation:
     lda.b battleFormation
     and.b #$7F
@@ -133,7 +133,7 @@ TestCommanderFormation:
     sta.w $142D
     stz.b battleInputIndex
 NextCommanderActor:
-    jsr.w $1FD6
+    jsr.w ReadMemberCommand
     lda.b battleFlags
     bit.b #$01
     bne EndCommanderChoice
@@ -163,9 +163,9 @@ OpenCommanderWindow:
     jsr.w DrawCommanderWindow
     jsr.w DrawCommanderHeader
     jsr.w RefreshCommanderDetail
-    jsl.l $FEB8A3
+    jsl.l QueueBattleTextUpload
     stz.b $19
-    jsl.l $FEBE5E
+    jsl.l PlaceBattleRowMarker
     jsr.w ReadCommanderInput
     rts
 OpenCommanderWindowEnd:
@@ -177,11 +177,11 @@ OpenCommanderWindowEnd:
 .ORG $2734
 .SECTION "DrawCommanderWindow" FORCE
 DrawCommanderWindow:
-    jsl.l $FEBA6D
-    jsl.l $FEB911
+    jsl.l BuildBattlePanelMap
+    jsl.l ClearBattlePixels
     ldx.w #$FC20
     stx.w $1919
-    jsl.l $FEBD77
+    jsl.l LoadBattlePanelColors
     lda.b battleFlags
     ora.b #$08
     sta.b battleFlags
@@ -194,7 +194,7 @@ DrawCommanderWindow:
     lda (commanderList),y
     asl a
     sta.b commanderHeight
-    jsl.l $FEA414
+    jsl.l DrawBattleBox
     jsr.w DrawCommanderRows
     lda.w wBattleRequest
     bit.b #$08
@@ -241,8 +241,8 @@ MeasureCommanderMoves:
     ldy.w #$0001
     lda (commanderList),y
     sta.b $71
-    jsr.w $05CB
-    jsl.l $FEB585
+    jsr.w LocateBattleLabel
+    jsl.l CountBattleGlyphs
     cmp.b commanderWidth
     bcc CountCommanderMoves
     sta.b commanderWidth
@@ -259,8 +259,8 @@ MeasureNextMove:
     cmp.b #$FF
     beq AdvanceMoveWidth
     sta.b battleActionID
-    jsr.w $06BE
-    jsl.l $FEB585
+    jsr.w LocateSideCommandName
+    jsl.l CountBattleGlyphs
     cmp.b commanderWidth
     beq AdvanceMoveWidth
     bcc AdvanceMoveWidth
@@ -298,7 +298,7 @@ MeasureNextItem:
     beq AdvanceItemWidth
     phy
     sta.b $46
-    jsr.w $06EC
+    jsr.w LocateBattleItemName
     ply
     iny
     lda (commanderList),y
@@ -310,7 +310,7 @@ TwoDigitItemCount:
     lda.b #$03
 AddItemCountWidth:
     sta.b battleWorkA
-    jsl.l $FEB585
+    jsl.l CountBattleGlyphs
     clc
     adc.b battleWorkA
     cmp.b commanderWidth
@@ -375,7 +375,7 @@ DrawNextCommanderMove:
     beq DrawCommanderMoveText
     ldx.w #$0400
     stx.b commanderPalette
-    jsr.w $3908
+    jsr.w PaintBattleRow
 DrawCommanderMoveText:
     lda.b commanderLeft
     sta.b commanderColumn
@@ -418,14 +418,14 @@ PrintCommanderMove:
     bne ReadCommanderMoveName
     lda (commanderList),y
     sta.b $71
-    jsr.w $05CB
+    jsr.w LocateBattleLabel
     bra WriteCommanderMove
 ReadCommanderMoveName:
     lda (commanderList),y
     sta.b battleActionID
-    jsr.w $06BE
+    jsr.w LocateSideCommandName
 WriteCommanderMove:
-    jsl.l $FEAADA
+    jsl.l DrawBattleString
     lda.b battleNoticeFlags
     and.b #$EF
     sta.b battleNoticeFlags
@@ -495,14 +495,14 @@ PrintCommanderItem:
     phy
     lda (commanderList),y
     sta.b $46
-    jsr.w $06EC
-    jsl.l $FEAADA
+    jsr.w LocateBattleItemName
+    jsl.l DrawBattleString
     ply
     iny
     lda (commanderList),y
     sta.b battleRandomLow
-    jsl.l $FEB64D
-    jsr.w $07DE
+    jsl.l SelectBattleByteDigits
+    jsr.w SplitBattleByte
     lda.b commanderWidth
     sec
     sbc.b $1A
@@ -510,7 +510,7 @@ PrintCommanderItem:
     clc
     adc.b commanderColumn
     sta.b commanderColumn
-    jsl.l $FEABFA
+    jsl.l DrawBattleWideDigits
     lda.b battleNoticeFlags
     and.b #$EF
     sta.b battleNoticeFlags
@@ -595,7 +595,7 @@ ResolveCommanderItem:
     sep #$20
     lda.l $FE0000,x
     and.b #$F8
-    jsr.w $0413
+    jsr.w ShiftBattleRightThree
     sta.b battleRandomLow
     lda.b #$03
     sta.b battleRandomHigh
@@ -648,9 +648,9 @@ PrintCommanderHeader:
     sta.b commanderTop
     lda.b #$02
     sta.b commanderHeight
-    jsl.l $FEA414
-    jsr.w $0707
-    jsl.l $FEAADA
+    jsl.l DrawBattleBox
+    jsr.w LocateBattleMessage
+    jsl.l DrawBattleString
     lda.b battleNoticeFlags
     and.b #$6F
     sta.b battleNoticeFlags
@@ -678,7 +678,7 @@ RefreshCommanderDetail:
     bne EndCommanderDetail
     ldx.b battleSubject
     stx.b battleActor
-    jsr.w $36A7
+    jsr.w DrawMemberCost
 EndCommanderDetail:
     rts
 RefreshCommanderDetailEnd:

@@ -54,7 +54,7 @@ SelectPrimaryCondition:
     lda.b battlePower
     bit.b #$80
     beq CheckCondition40
-    jsr.w $A669
+    jsr.w ApplyClassDefeat
     bra EndPrimaryCondition
 CheckCondition40:
     bit.b #$40
@@ -92,7 +92,7 @@ MergePrimaryCondition:
     beq EndPrimaryCondition
     ldy.w #$000C
     sty.b battleSlot
-    jsr.w $A16B
+    jsr.w ExtendConditionTimer
 EndPrimaryCondition:
     plx
     stx.b battleSlot
@@ -155,7 +155,7 @@ TestCommandBD:
     lda (battleCommand),y
     cmp.b #$BD
     bne RemoveConditionWork
-    jsr.w $C405
+    jsr.w AddTargetPrize
 RemoveConditionWork:
     jsr.w InvalidateTargetWork
 ClearConditionEffects:
@@ -167,7 +167,7 @@ ClearConditionEffects:
     phx
     ldx.b battleTarget
     stx.b battleActor
-    jsr.w $11BA
+    jsr.w ChooseBattleArmorClass
     plx
     stx.b battleActor
     jsr.w ClearTargetTimers
@@ -199,7 +199,7 @@ SelectSecondaryCondition:
     lda.b battlePower
     bit.b #$0F
     beq TestSecondary80
-    jsr.w $A0CB
+    jsr.w MergeBattleCondition
     bra CheckSecondaryTimer
 TestSecondary80:
     bit.b #$80
@@ -232,7 +232,7 @@ CheckSecondaryTimer:
     beq EndSecondaryCondition
     ldy.w #$000D
     sty.b battleSlot
-    jsr.w $A16B
+    jsr.w ExtendConditionTimer
 EndSecondaryCondition:
     plx
     stx.b battleSlot
@@ -247,7 +247,7 @@ ApplySecondaryConditionEnd:
 .ORG $D288
 .SECTION "TickBattleConditions" FORCE
 TickBattleConditions:
-    jsl.l $FEE34E
+    jsl.l ClearBattlePacket
     lda.b #$06
     sta.w wBattleMessage
     ldx.w #$153D
@@ -280,7 +280,7 @@ TickPartyActor:
     jsr.w DecayCombatModifiers
     ldx.w #$0003
     stx.b battleSlot
-    jsr.w $6885
+    jsr.w ComputeActorFlags
     inc.w $0F1C
     rep #$20
     lda.b battleResult
@@ -333,7 +333,7 @@ TickEnemyActor:
     jsr.w DecayCombatModifiers
     ldx.w #$0003
     stx.b battleSlot
-    jsr.w $6885
+    jsr.w ComputeActorFlags
     inc.w $0F1C
     rep #$20
     lda.b battleResult
@@ -360,9 +360,9 @@ AdvanceEnemyTick:
     ldx.b battleSubject
     stx.b battleActor
     jsl.l ClearRoundConditions
-    jsr.w $6652
-    jsr.w $6328
-    jsr.w $6568
+    jsr.w PresentCommandResult
+    jsr.w CheckLastMemberAction
+    jsr.w RefreshBattleFormation
     lda.b battleFlags
     bit.b #$01
     rts
@@ -419,7 +419,7 @@ ClearExpiredTimer:
     beq ExpirePrimaryCondition
     ldx.b battleActor
     stx.b battleTarget
-    jsr.w $A11B
+    jsr.w ReplaceBattleCondition
 ExpirePrimaryCondition:
     ldy.w #$0005
     lda (battleActor),y

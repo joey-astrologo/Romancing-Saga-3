@@ -1,0 +1,1281 @@
+{
+  "rom": "3efa91f18cc6cd012bc213ff421813c113df51e62f68180cc54c782f21616897",
+  "ledger": "5e6e674718512fc5d4d1c448f30c29e4c4fc4fe535c165a357454b226aba25ce",
+  "schema": 1,
+  "gaps": [
+    {
+      "start": "C02507",
+      "size": 7,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C03C32",
+      "size": 11,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C06A7F",
+      "size": 7,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C07952",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C0804D",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C0A8F9",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C0FEE0",
+      "size": 32,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "C0FF0D",
+      "size": 163,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "C137D2",
+      "size": 5,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C1D108",
+      "size": 12024,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 2
+    },
+    {
+      "start": "C20959",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C2FF6E",
+      "size": 146,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "C3008D",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3092A",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C31F42",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3207C",
+      "size": 12,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C32982",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C335E8",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C33C9C",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C33CA6",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C33CD4",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C34317",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C347DC",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3644F",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C36563",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C36D42",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C38A2A",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C38C8D",
+      "size": 3,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3B67A",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3D103",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3D137",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3D27C",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3E00E",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3EBD9",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3EC90",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3ECDD",
+      "size": 12,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3EF2B",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3EF6B",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3F29D",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3FCBD",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C3FE32",
+      "size": 462,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "C43F8E",
+      "size": 16,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C4BBBF",
+      "size": 11,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C4C730",
+      "size": 239,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C4C977",
+      "size": 1248,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C4CF57",
+      "size": 12457,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "C5140D",
+      "size": 3,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C52817",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5285E",
+      "size": 1954,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "C54360",
+      "size": 93,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C545E9",
+      "size": 29,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C546A5",
+      "size": 32,
+      "bases": 2,
+      "candidates": 1,
+      "runs": 0
+    },
+    {
+      "start": "C55090",
+      "size": 4,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C551A4",
+      "size": 16,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5530E",
+      "size": 6,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C56A48",
+      "size": 16,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5837F",
+      "size": 3,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5A3A4",
+      "size": 16,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5A60E",
+      "size": 53,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5CAFB",
+      "size": 47,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5F607",
+      "size": 12,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5F65D",
+      "size": 12,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C5F95C",
+      "size": 1700,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "C60003",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C60007",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C6000B",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C6000F",
+      "size": 43,
+      "bases": 4,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C60CE3",
+      "size": 62237,
+      "bases": 21,
+      "candidates": 3,
+      "runs": 35
+    },
+    {
+      "start": "C70000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C80000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "C90000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "CA0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "CB0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "CC0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "CD0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "CE0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "CF0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "D00000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "D10000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "D20000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "D30000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "D40000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "D50000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "D60000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 12
+    },
+    {
+      "start": "D70000",
+      "size": 58666,
+      "bases": 6,
+      "candidates": 3,
+      "runs": 2
+    },
+    {
+      "start": "D7E5AA",
+      "size": 57,
+      "bases": 4,
+      "candidates": 1,
+      "runs": 0
+    },
+    {
+      "start": "D7E630",
+      "size": 1036,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "D7EE0B",
+      "size": 4597,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "D80000",
+      "size": 65536,
+      "bases": 5,
+      "candidates": 0,
+      "runs": 19
+    },
+    {
+      "start": "D90000",
+      "size": 65536,
+      "bases": 14,
+      "candidates": 2,
+      "runs": 35
+    },
+    {
+      "start": "DA0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 92
+    },
+    {
+      "start": "DB0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 77
+    },
+    {
+      "start": "DC0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 67
+    },
+    {
+      "start": "DD0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 65
+    },
+    {
+      "start": "DE0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 84
+    },
+    {
+      "start": "DF0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 51
+    },
+    {
+      "start": "E00000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 39
+    },
+    {
+      "start": "E10000",
+      "size": 65536,
+      "bases": 11,
+      "candidates": 3,
+      "runs": 19
+    },
+    {
+      "start": "E20000",
+      "size": 65536,
+      "bases": 7,
+      "candidates": 3,
+      "runs": 9
+    },
+    {
+      "start": "E30000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 24
+    },
+    {
+      "start": "E40000",
+      "size": 65536,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "E50000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "E60000",
+      "size": 65536,
+      "bases": 71,
+      "candidates": 26,
+      "runs": 22
+    },
+    {
+      "start": "E70000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "E80000",
+      "size": 65536,
+      "bases": 7,
+      "candidates": 1,
+      "runs": 11
+    },
+    {
+      "start": "E90000",
+      "size": 65536,
+      "bases": 5,
+      "candidates": 1,
+      "runs": 1
+    },
+    {
+      "start": "EA0000",
+      "size": 32768,
+      "bases": 10,
+      "candidates": 1,
+      "runs": 12
+    },
+    {
+      "start": "EA844A",
+      "size": 30,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA8557",
+      "size": 114,
+      "bases": 3,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA867F",
+      "size": 38,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA8738",
+      "size": 58,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA88C7",
+      "size": 60,
+      "bases": 4,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA8A40",
+      "size": 16,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA8F4E",
+      "size": 9,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA91F9",
+      "size": 32,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA9318",
+      "size": 48,
+      "bases": 4,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA9437",
+      "size": 37,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EA94AD",
+      "size": 16,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EAA369",
+      "size": 33,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EAA44C",
+      "size": 80,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EABE17",
+      "size": 16873,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 2
+    },
+    {
+      "start": "EB0000",
+      "size": 59904,
+      "bases": 12,
+      "candidates": 1,
+      "runs": 8
+    },
+    {
+      "start": "EBF0D5",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "EBF2EB",
+      "size": 3349,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "EC0000",
+      "size": 65536,
+      "bases": 17,
+      "candidates": 0,
+      "runs": 4
+    },
+    {
+      "start": "ED0000",
+      "size": 65536,
+      "bases": 5,
+      "candidates": 2,
+      "runs": 16
+    },
+    {
+      "start": "EE0000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 63
+    },
+    {
+      "start": "EF0000",
+      "size": 18688,
+      "bases": 129,
+      "candidates": 9,
+      "runs": 13
+    },
+    {
+      "start": "EF528B",
+      "size": 117,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "EF5500",
+      "size": 33536,
+      "bases": 124,
+      "candidates": 6,
+      "runs": 16
+    },
+    {
+      "start": "EFDCB5",
+      "size": 9035,
+      "bases": 3,
+      "candidates": 1,
+      "runs": 4
+    },
+    {
+      "start": "F00000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "F10000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "F20000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "F30000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "F40000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "F50000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 1,
+      "runs": 29
+    },
+    {
+      "start": "F60000",
+      "size": 65536,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 15
+    },
+    {
+      "start": "F70000",
+      "size": 65536,
+      "bases": 2,
+      "candidates": 4,
+      "runs": 34
+    },
+    {
+      "start": "F80000",
+      "size": 1280,
+      "bases": 1,
+      "candidates": 1,
+      "runs": 0
+    },
+    {
+      "start": "F80C00",
+      "size": 62464,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "F90000",
+      "size": 384,
+      "bases": 15,
+      "candidates": 2,
+      "runs": 0
+    },
+    {
+      "start": "F901F9",
+      "size": 8,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "F9029A",
+      "size": 64870,
+      "bases": 16,
+      "candidates": 2,
+      "runs": 11
+    },
+    {
+      "start": "FA57D7",
+      "size": 43049,
+      "bases": 35,
+      "candidates": 8,
+      "runs": 7
+    },
+    {
+      "start": "FBFFF9",
+      "size": 7,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FCE029",
+      "size": 8151,
+      "bases": 3,
+      "candidates": 2,
+      "runs": 3
+    },
+    {
+      "start": "FD0000",
+      "size": 5248,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FD1C80",
+      "size": 15584,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FD59E0",
+      "size": 15904,
+      "bases": 4,
+      "candidates": 4,
+      "runs": 5
+    },
+    {
+      "start": "FD988E",
+      "size": 26482,
+      "bases": 19,
+      "candidates": 12,
+      "runs": 22
+    },
+    {
+      "start": "FE0000",
+      "size": 1536,
+      "bases": 13,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FE0F00",
+      "size": 8874,
+      "bases": 26,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FE353F",
+      "size": 24796,
+      "bases": 31,
+      "candidates": 10,
+      "runs": 16
+    },
+    {
+      "start": "FE963B",
+      "size": 179,
+      "bases": 3,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FE9718",
+      "size": 32,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FE9778",
+      "size": 80,
+      "bases": 4,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FE9B58",
+      "size": 502,
+      "bases": 11,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FE9DCE",
+      "size": 352,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FE9F82",
+      "size": 126,
+      "bases": 4,
+      "candidates": 1,
+      "runs": 1
+    },
+    {
+      "start": "FEA031",
+      "size": 1,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FEB887",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FEEF5F",
+      "size": 4257,
+      "bases": 20,
+      "candidates": 0,
+      "runs": 15
+    },
+    {
+      "start": "FF2ADC",
+      "size": 16,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF3715",
+      "size": 464,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF5A7A",
+      "size": 12,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF6321",
+      "size": 124,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF65C3",
+      "size": 37,
+      "bases": 3,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF66F0",
+      "size": 16,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF6740",
+      "size": 64,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF67C2",
+      "size": 64,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF6DC2",
+      "size": 1382,
+      "bases": 26,
+      "candidates": 4,
+      "runs": 1
+    },
+    {
+      "start": "FF7464",
+      "size": 64,
+      "bases": 2,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF7BA1",
+      "size": 16,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF8619",
+      "size": 586,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FF88C9",
+      "size": 97,
+      "bases": 1,
+      "candidates": 0,
+      "runs": 1
+    },
+    {
+      "start": "FF91B0",
+      "size": 25,
+      "bases": 1,
+      "candidates": 1,
+      "runs": 0
+    },
+    {
+      "start": "FF9267",
+      "size": 4,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FFA5FD",
+      "size": 2,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FFA79F",
+      "size": 2608,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FFBB42",
+      "size": 32,
+      "bases": 0,
+      "candidates": 0,
+      "runs": 0
+    },
+    {
+      "start": "FFC1EB",
+      "size": 15893,
+      "bases": 6,
+      "candidates": 0,
+      "runs": 11
+    }
+  ]
+}

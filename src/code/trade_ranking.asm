@@ -8,10 +8,10 @@ ComputeTradeValue:
     cmp.w #$00FF
     beq ComputePlayerValue
     pha
-    jsr.w $08F7
+    jsr.w CalculateTradeCash
     ldx.w #$0A00
     ldy.w #$0004
-    jsr.w $024D
+    jsr.w ParseTradeAmount
     pla
     ldx.b $04
     phx
@@ -25,7 +25,7 @@ ComputeTradeValue:
     cmp.w #$0015
     bcc AddTradeComponents
     tya
-    jsr.w $0856
+    jsr.w MeasureTradeGroup
 AddTradeComponents:
     clc
     pla
@@ -47,7 +47,7 @@ ComputeTradeValueEnd:
 .ORG $0A0D
 .SECTION "ComputePlayerValue" FORCE
 ComputePlayerValue:
-    jsr.w $0856
+    jsr.w MeasureTradeGroup
     clc
     lda.w wTradeCash
     adc.b tradeValue
@@ -69,7 +69,7 @@ ConvertTradeValue:
     lda.b tradeValue
     ldx.b tradeValueMid
     ldy.b tradeValueHigh
-    jsr.w $01C7
+    jsr.w FormatTradeAmount
     rts
 ConvertTradeValueEnd:
 .ENDS
@@ -154,7 +154,7 @@ TestTradeOwner:
     asl a
     tax
     lda.l $EF290A,x
-    jsr.w $06E0
+    jsr.w EvaluateTradeCondition
     beq SkipTradeInsertion
     lda.b tradeCompanyID
     jsr.w ComputeTradeValue

@@ -1,14 +1,15 @@
 """Extended scenarios for sparsely sampled banks, indexed transfers and WRAM execution."""
 import json
 
-from . import combat, routes, special, story
+from . import battle_tables, combat, presentation, resume, routes, special, story, trade_exit, trade_rules
 from .cartridge import physical, require, sha
 from .route_coverage import Coverage, samples
 from .survey import capture
 
 
 RUNS = (("strategy", "army_win", 4400), ("combat", "normal", 13320), ("ending", "pair", 47000),
-        ("commerce", "buy", 11173), ("region", "link", 9300), ("region", "cancel", 9300),
+        ("commerce", "buy", 11173), ("commerce", "bid_back", 9253),
+        ("region", "link", 9300), ("region", "cancel", 9300),
         ("extra_menus", "arts", 9600), ("extra_menus", "options", 9600),
         ("extra_menus", "vault", 9600), ("extra_menus", "atlas", 8500),
         ("extra_menus", "auto_atlas", 8500))
@@ -117,9 +118,30 @@ def portrait(rows, image):
     return dict(calls=146, entry=0x7E0A0A, caller=0xC43F2B, first=first)
 
 
-def observe(rows, rom):
+def glyphs(rows, image):
+    import struct
+    directory = struct.unpack_from("<4H", image, 0x17E618)
+    pairs = battle_tables.phases(image[0x17E620:0x17E630])
+    visits = {}
+    for _, _, pc, offset, x, flags, dest, font in special.events(rows, "ink"):
+        right = int(bool(flags & 16))
+        phase = (x//2) & 3
+        require(pc == 0xFEB011 and offset == directory[phase]+2*right and
+                0x8200 <= dest < 0xC200 and font % 16 == 8*right, "Battle glyph phase")
+        require(offset not in visits, "Duplicate phase observation")
+        visits[offset] = dict(column=x, mask=flags, dest=dest, font=font)
+    require(set(visits) == set(range(0xE620, 0xE630, 2)), "Missing glyph phase")
+    for i, pc in enumerate((0xFEB02F, 0xFEB285)):
+        require({r[3] for r in special.events(rows, "index", pc)} ==
+                {2*p[i] for p in pairs if p[i] != 255}, "Glyph shifts differ from D7 phases")
+    return visits
+
+
+def observe(rows, rom, *, include_cpu=False):
     cpu, work, indexed = [], [], []
     for frame, kind, *args in rows:
+        if include_cpu and kind == "cpu":
+            cpu.append((frame, kind, *args))
         if kind == "reach":
             if args[0] >> 16 in (0x7E, 0x7F, 0x00, 0x80):
                 work.append([frame]+args)
@@ -151,21 +173,26 @@ def check(root, output, image, spans):
     coverage = Coverage(output, spans, image)
     results = {}
     for probe, case, limit in RUNS:
-        if probe not in ("region", "extra_menus"):
+        if case != "bid_back" and probe not in ("region", "extra_menus"):
             folder = output_dir/case
             folder.mkdir(exist_ok=True)
             script = (folder/"probe.lua").resolve()
             observer = "ram_move" if case == "buy" else "reach"
-            content = b"\n".join((src/f"{name}.lua").read_bytes() for name in ("routes", observer, probe))
+            layers = ["routes", observer]
+            if case == "buy":
+                layers.append("trade_slots")
+            if case == "normal":
+                layers.extend(("battle_slots", "presentation", "resume"))
+            content = b"\n".join((src/f"{name}.lua").read_bytes() for name in layers+[probe])
             if not script.exists() or script.read_bytes() != content:
                 script.write_bytes(content)
         fixture = case not in ("normal", "arts", "options")
         entry = results[case] = dict(probe=probe, frames=limit, fixture=fixture)
         for side, rom in (("original", image), ("rebuilt", (output/"rs3.sfc").read_bytes())):
             seed = None if case != "normal" else routes.forest_state(root, output, rom, side)
-            if case == "buy" or probe in ("region", "extra_menus"):
+            if probe == "commerce" or probe in ("region", "extra_menus"):
                 seed = routes.room_state(root, output, rom, side)
-            if probe in ("region", "extra_menus"):
+            if case == "bid_back" or probe in ("region", "extra_menus"):
                 trace = routes.replay(root, output, rom, side, probe, case, seed=seed, fixture=fixture)
             else:
                 trace = capture(rom, script, folder/side, scenario=case, fixture=fixture, seed=seed, timeout=600)
@@ -177,19 +204,33 @@ def check(root, output, image, spans):
             elif probe == "extra_menus":
                 outcome = panel(case, rows)
             elif probe == "commerce":
-                outcome = dict(special.trade(case, rows, rom), generated=portrait(rows, rom))
+                back = case == "bid_back"
+                outcome = dict(bid_exit=trade_exit.check(rows, rom, back, root, output_dir))
+                if not back:
+                    outcome.update(special.trade(case, rows, rom), generated=portrait(rows, rom))
             elif probe == "region":
                 outcome = region(case, rows, rom)
             else:
-                outcome = combat.roster(case, rows)
+                outcome = dict(combat.roster(case, rows), glyph_phases=glyphs(rows, rom))
             require(entry.setdefault("outcome", outcome) == outcome, "Extended probe outcome changed")
-            if probe in ("commerce", "region", "extra_menus"):
+            if case == "bid_back" or probe in ("region", "extra_menus"):
                 cpu, work, indexed = rows, [], []
+                if case == "bid_back":
+                    # Keep the verified alternate stream in bid_exit, outside the single-owner union.
+                    cpu = [r for r in rows if r[1] == "cpu" and not trade_exit.START <= r[2] < trade_exit.JOIN]
+                    indexed = [[trade_exit.ENTRY, 32, 0xC465B6, trade_exit.START]]
             else:
-                cpu, work, indexed = observe(rows, rom)
+                cpu, work, indexed = observe(rows, rom, include_cpu=case in ("normal", "buy"))
+                if case == "buy":
+                    counts = trade_rules.verify(rows, indexed, rom)
+                    require(entry.setdefault("conditions", counts) == counts, "Different trade index coverage")
             entry[side] = dict(coverage=coverage.record(case+"/"+side, cpu), wram=work,
                                indexed=indexed, trace=sha(trace.encode()))
             observed = set(samples(cpu))
+            if case == "normal":
+                entry[side]["interrupts"] = resume.check(rows, rom, coverage.refs)
+                jumps = presentation.check(rows, rom, observed)
+                require(entry.setdefault("dispatch", jumps) == jumps, "Presentation transfers differ")
             if side == "original":
                 original = observed
             else:

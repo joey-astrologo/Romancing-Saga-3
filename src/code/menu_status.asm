@@ -172,7 +172,7 @@ LoadMemberPanel:
     sta.w wPanelSlot
     lda.b #$01
     sta.w wPanelService
-    jsl.l $C20003
+    jsl.l BattlePanelService
     lda.w wPanelBadge
     bne ShowMemberBadge
     lda.b #$E0

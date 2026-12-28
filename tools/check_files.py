@@ -1,9 +1,10 @@
-"""Check the Git index (or an uninitialized workspace) for private payloads."""
+"""Check both the Git index and local source tree for private payloads."""
 import json
 import re
 from pathlib import Path
 import subprocess
 
+from .opcodes import OPS
 from .cartridge import SHA256, partition, require, sha
 
 
@@ -11,6 +12,20 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = {"roms", "build", "private", "work", "generated", "local", "traces",
          "captures", "__pycache__", ".venv", ".git"}
 TEXT = {".asm", ".md", ".py", ".json", ".lua"}
+
+
+def literal_count(text):
+    # Only discount complete, single-operand CPU instructions. Counts in
+    # directives, comments and unrecognized lines remain subject to the guard.
+    count = len(re.findall(r"\$[\da-fA-F]{2}\b", text))
+    if count < 512:
+        return count
+    byte_ops = {op.split()[0] for op in OPS.values() if op.endswith((" m", " x", " dp", " mask"))}
+    for line in text.splitlines():
+        match = re.fullmatch(r"\s*([a-z]{3})(?:\.b)? +#?\$[\da-fA-F]{2}\s*", line)
+        if match and match[1] in byte_ops:
+            count -= 1
+    return count
 
 
 def check(name, data):
@@ -44,24 +59,27 @@ def check(name, data):
                         "Unexpected WRAM definition")
             return
         require(not re.search(r"(?im)^\s*\.incbin\b", text) and
-                len(re.findall(r"\$[\da-fA-F]{2}\b", text)) < 512,
+                literal_count(text) < 512,
                 f"Review binary inclusion or literal dump: {name}")
 
 
 def sources():
     if (ROOT / ".git").exists():
-        names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
-        for name in names.decode().split("\0"):
-            if name:
-                yield Path(name), subprocess.check_output(["git", "show", ":" + name], cwd=ROOT)
-    else:
-        for path in ROOT.rglob("*"):
-            name = path.relative_to(ROOT)
-            if set(name.parts) & LOCAL or path.name == ".DS_Store":
-                continue
-            require(not path.is_symlink(), f"Unexpected symlink: {name}")
-            if path.is_file():
-                yield name, path.read_bytes()
+        # Check staged bytes even when a different copy exists on disk.
+        records = subprocess.check_output(["git", "ls-files", "-s", "-z"], cwd=ROOT)
+        for entry in records.split(b"\0"):
+            if entry:
+                meta, name = entry.split(b"\t", 1)
+                mode, oid, stage = meta.split()
+                require(mode in (b"100644", b"100755") and stage == b"0", "Unexpected Git entry")
+                yield Path(name.decode()), subprocess.check_output(["git", "cat-file", "blob", oid], cwd=ROOT)
+    for path in ROOT.rglob("*"):
+        name = path.relative_to(ROOT)
+        if set(name.parts) & LOCAL or path.name == ".DS_Store":
+            continue
+        require(not path.is_symlink(), f"Unexpected symlink: {name}")
+        if path.is_file():
+            yield name, path.read_bytes()
 
 
 if __name__ == "__main__":

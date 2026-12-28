@@ -8,7 +8,7 @@ BuildCombatStats:
     ldy.w #$001E
 NextCombatStat:
     lda (battleActor),y
-    sta.w $147C,x
+    sta.w wBattleStrength,x
     inx
     iny
     cpy.w #$0025
@@ -16,27 +16,27 @@ NextCombatStat:
     ldy.w #$000E
     lda (battleActor),y
     clc
-    adc.w $147C
+    adc.w wBattleStrength
     jsr.w CapCombatStat
-    sta.w $147C
+    sta.w wBattleStrength
     ldy.w #$000F
     lda (battleActor),y
     clc
-    adc.w $1480
+    adc.w wBattleIntelligence
     jsr.w CapCombatStat
-    sta.w $1480
+    sta.w wBattleIntelligence
     ldy.w #$0010
     lda (battleActor),y
     clc
-    adc.w $147F
+    adc.w wBattleEndurance
     jsr.w CapCombatStat
-    sta.w $147F
+    sta.w wBattleEndurance
     ldy.w #$0011
     lda (battleActor),y
     clc
-    adc.w $147E
+    adc.w wBattleSpeed
     jsr.w CapCombatStat
-    sta.w $147E
+    sta.w wBattleSpeed
     rts
 BuildCombatStatsEnd:
 .ENDS
@@ -81,7 +81,7 @@ ChargeSharedCommand:
     ldy.w #$0008
     lda (battleCommand),y
     sta.b battleActionID
-    jsr.w $50D5
+    jsr.w LearnCombination
     bra FinishSharedCharge
 CheckSharedWaiver:
     lda.b $20
@@ -160,7 +160,7 @@ ReadActionTarget:
     lda [battleData],y
     bit.b #$18
     bne ForceEnemyZero
-    jsr.w $A6B6
+    jsr.w CheckAreaLevel
     bne CopyActionTarget
 ForceEnemyZero:
     lda.b #$80
@@ -188,7 +188,7 @@ ReadActionParameters:
     sta.b battlePower
     ldy.w #$0002
     lda [battleData],y
-    jsr.w $0412
+    jsr.w ShiftBattleRightFour
     sta.b battleAttempts
     ldy.w #$0002
     lda [battleData],y
@@ -229,7 +229,7 @@ ReadActionProficiency:
     sep #$20
     pla
     and.b #$F0
-    jsr.w $0412
+    jsr.w ShiftBattleRightFour
     rep #$20
     and.w #$00FF
     clc
@@ -302,7 +302,7 @@ CheckOrdinaryCommand:
     lda.b #$00
     bra EndOrdinaryCheck
 TestActorCommand:
-    jsr.w $205F
+    jsr.w TestMemberPoints
 EndOrdinaryCheck:
     rts
 CheckOrdinaryCommandEnd:
@@ -370,11 +370,11 @@ ReadFixedCost:
     stz.b battlePointCost
     bra ReturnActionCost
 CheckPointDiscount:
-    jsl.l $FEE6BE
+    jsl.l ApplyMemberDiscount
     beq AdjustFinalPointCost
     jsr.w ApplyPointDiscount
 AdjustFinalPointCost:
-    jsl.l $FEE0A6
+    jsl.l DoubleBattlePointCost
 ReturnActionCost:
     rts
 ComputeActionCostEnd:
@@ -389,10 +389,10 @@ ApplyPointDiscount:
     lda [battleData],y
     bit.b #$20
     bne CheckJPDiscount
-    jsr.w $C03D
+    jsr.w IsWeaponSpecialist
     bra CheckDiscountResult
 CheckJPDiscount:
-    jsr.w $C089
+    jsr.w IsSpellSpecialist
 CheckDiscountResult:
     bne EndPointDiscount
     dec.b battlePointCost

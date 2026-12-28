@@ -4,10 +4,10 @@
 .ORG $6EEE
 .SECTION "ResolveStrikeA" FORCE
 ResolveStrikeA:
-    jsr.w $B3ED
-    jsr.w $A96F
+    jsr.w ResolveBattleDefense
+    jsr.w CheckBattleInterception
     bne EndStrikeA
-    jsr.w $C7C5
+    jsr.w SelectActionPresentation
     stz.b battleStrike
     stz.b battleHits
 NextStrikeA:
@@ -34,9 +34,9 @@ CountAttemptA:
     jsr.w ApplyBattleDamage
 TestEndAfterA:
     jsr.w CheckBattleEnd
-    jsr.w $C568
+    jsr.w ApplyActionExtras
 FinishStrikeA:
-    jsr.w $AB94
+    jsr.w TryFormCounter
 EndStrikeA:
     rts
 ResolveStrikeAEnd:
@@ -47,10 +47,10 @@ ResolveStrikeAEnd:
 .ORG $6F36
 .SECTION "ResolveStrikeB" FORCE
 ResolveStrikeB:
-    jsr.w $B3ED
-    jsr.w $A96F
+    jsr.w ResolveBattleDefense
+    jsr.w CheckBattleInterception
     bne EndStrikeB
-    jsr.w $C7C5
+    jsr.w SelectActionPresentation
     stz.b battleStrike
     stz.b battleHits
 NextStrikeB:
@@ -77,9 +77,9 @@ CountAttemptB:
     jsr.w ApplyBattleDamage
 TestEndAfterB:
     jsr.w CheckBattleEnd
-    jsr.w $C568
+    jsr.w ApplyActionExtras
 FinishStrikeB:
-    jsr.w $AB94
+    jsr.w TryFormCounter
 EndStrikeB:
     rts
 ResolveStrikeBEnd:
@@ -90,10 +90,10 @@ ResolveStrikeBEnd:
 .ORG $6F7E
 .SECTION "ResolveStrikeC" FORCE
 ResolveStrikeC:
-    jsr.w $B3ED
-    jsr.w $A96F
+    jsr.w ResolveBattleDefense
+    jsr.w CheckBattleInterception
     bne EndStrikeC
-    jsr.w $C7C5
+    jsr.w SelectActionPresentation
     stz.b battleStrike
     stz.b battleHits
 NextStrikeC:
@@ -120,9 +120,9 @@ CountAttemptC:
     jsr.w ApplyBattleDamage
 TestEndAfterC:
     jsr.w CheckBattleEnd
-    jsr.w $C568
+    jsr.w ApplyActionExtras
 FinishStrikeC:
-    jsr.w $AB94
+    jsr.w TryFormCounter
 EndStrikeC:
     rts
 ResolveStrikeCEnd:
@@ -134,10 +134,10 @@ ResolveStrikeCEnd:
 .ORG $7395
 .SECTION "ResolveSpellHit" FORCE
 ResolveSpellHit:
-    jsr.w $B3ED
-    jsr.w $A96F
+    jsr.w ResolveBattleDefense
+    jsr.w CheckBattleInterception
     bne EndSpellHit
-    jsr.w $C7C5
+    jsr.w SelectActionPresentation
     stz.b battleStrike
     stz.b battleHits
     jsr.w CheckGuaranteedHit
@@ -158,9 +158,9 @@ CountSpellAttempt:
     jsr.w ApplyBattleDamage
 TestEndAfterSpell:
     jsr.w CheckBattleEnd
-    jsr.w $C568
+    jsr.w ApplyActionExtras
 FinishSpellHit:
-    jsr.w $AB94
+    jsr.w TryFormCounter
 EndSpellHit:
     rts
 ResolveSpellHitEnd:
@@ -177,7 +177,7 @@ CheckStrikeGuard:
     lda (battleTarget),y
     bit.b #$FE
     bne NoStrikeGuard
-    jsl.l $FEDFE6
+    jsl.l TestTargetEvasion
     bne NoStrikeGuard
     ldy.w #$0009
     lda (battleActor),y
@@ -205,7 +205,7 @@ CheckStrikeGuard:
     bne AdjustGuardRate
     lsr.b battleWorkWord
 AdjustGuardRate:
-    jsr.w $A2A8
+    jsr.w DoubleDefendingTerm
     jsr.w RollBattlePercent
     rep #$20
     and.w #$00FF
@@ -742,7 +742,7 @@ CheckGuaranteedHit:
     lda (battleCommand),y
     cmp.b #$80
     beq ForceStrikeHit
-    jsl.l $FEDF4C
+    jsl.l TestTargetSideLock
     bne ForceStrikeHit
     ldy.w #$0005
     lda (battleTarget),y

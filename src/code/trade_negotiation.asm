@@ -11,10 +11,10 @@ DimTradePanel:
     trb.b $BD
     lda.b #$08
     tsb.b $BE
-    jsr.w $3683
+    jsr.w TradeCue1806
     rep #$20
     lda.w #$1000
-    jsr.w $41F1
+    jsr.w WaitTradeButtons
     sep #$20
     stz.b $B6
     lda.b #$08
@@ -23,7 +23,7 @@ DimTradePanel:
     tsb.b $BD
     lda.b #$0F
     sta.l INIDISP
-    jsr.w $3683
+    jsr.w TradeCue1806
     plp
     rts
 DimTradePanelEnd:
@@ -36,7 +36,7 @@ DimTradePanelEnd:
 StartNegotiation:
     stx.b tradeCursor
     jsr.w ResumeBidInput
-    jsr.w $363D
+    jsr.w TradeCue1810
 StartNegotiationEnd:
 .ENDS
 
@@ -108,7 +108,7 @@ HighlightBidOption:
     cmp.b tradeCursor
     beq PaintBidSelection
     sta.b tradeCursor
-    jsr.w $363D
+    jsr.w TradeCue1810
 PaintBidSelection:
     rep #$30
     jsr.w RenderBidOptions
@@ -153,7 +153,7 @@ HighlightBidOptionEnd:
 CancelBidPrompt:
     lda.b tradeCursor
     bpl EndBidCancel
-    jsr.w $3659
+    jsr.w TradeCue1802
     lda.b tradeSavedCursor
     sta.b tradeCursor
     bra PaintBidSelection
@@ -170,7 +170,7 @@ CancelBidPromptEnd:
 ToggleBidPrompt:
     lda.w wTradeOptionCount
     beq EndBidPrompt
-    jsr.w $363D
+    jsr.w TradeCue1810
     stz.b $B6
     lda.b tradeCursor
     bpl OpenBidPrompt
@@ -320,14 +320,14 @@ DrawBidPromptEnd:
 .ORG $6A32
 .SECTION "ApplyBidOptionFour" FORCE
 ApplyBidOptionFour:
-    jsr.w $363D
+    jsr.w TradeCue1810
     rep #$30
     lda.w #$163C
-    jsr.w $4CDE
+    jsr.w EnqueueTradeNotice
     lda.w $CDF4
     ldx.w $CDF6
     ldy.w $CDF8
-    jsr.w $01C7
+    jsr.w FormatTradeAmount
     lda.b $00
     sta.w $AAAA
     lda.b $02
@@ -339,13 +339,13 @@ ApplyBidOptionFour:
     lda.w $CDF4
     ldx.w $CDF6
     ldy.w $CDF8
-    jsr.w $462E
+    jsr.w DeriveBidUnit
     lda.b $08
     sta.w $AAEE
     lda.b $0A
     ldx.b $0C
     ldy.b $0E
-    jsr.w $01C7
+    jsr.w FormatTradeAmount
     lda.b $00
     sta.w $AAB2
     lda.b $02
@@ -359,7 +359,7 @@ ApplyBidOptionFour:
     tay
     lda.w #$2000
     ldx.w #$0000
-    jsr.w $018A
+    jsr.w DivideTradeAmount
     sep #$30
     ldy.b #$00
 UpdateTradeParticipant:
@@ -419,7 +419,7 @@ ConfirmBidOption:
     lda.w #$AA9E
     sta.b tradeOther
     sep #$30
-    jsr.w $6506
+    jsr.w EnterTradeGrid
 ConfirmBidOptionEnd:
 .ENDS
 
@@ -452,7 +452,7 @@ ResumeBidInputEnd:
 .ORG $6B1A
 .SECTION "CloseBidInput" FORCE
 CloseBidInput:
-    jsr.w $363D
+    jsr.w TradeCue1810
     lda.b #$FF
     sta.w wTradeDelayOne
     sta.w wTradeDelayTwo
@@ -495,7 +495,7 @@ EndNegotiation:
     lda.w #$0003
     tsb.b tradeTransfer
     ldx.w #$AA9E
-    jsr.w $4DA6
+    jsr.w SetTradeCoinGoal
     sep #$30
     jsr.w WaitTradeTransfer
     rts
@@ -517,7 +517,7 @@ TradeFirstIdleEnd:
 .SECTION "TradeFirstBid" FORCE
 TradeFirstBid:
     ldx.w #$AA43
-    jsr.w $7281
+    jsr.w StepTradeOffer
     rts
 TradeFirstBidEnd:
 .ENDS
@@ -537,7 +537,7 @@ TradeSecondIdleEnd:
 .SECTION "TradeSecondBid" FORCE
 TradeSecondBid:
     ldx.w #$AA9E
-    jsr.w $7281
+    jsr.w StepTradeOffer
     rts
 TradeSecondBidEnd:
 .ENDS
@@ -553,7 +553,7 @@ TryFirstBid:
     bne EndFirstBid
     lda.b #$04
     sta.w wTradeActionOne
-    jsr.w $6B78
+    jsr.w ChooseRivalBid
 EndFirstBid:
     rts
 TryFirstBidEnd:
@@ -568,7 +568,7 @@ TrySecondBid:
     bne EndSecondBid
     lda.w wTradeDelayTwo
     bne EndSecondBid
-    jsr.w $6847
+    jsr.w CheckBidLock
 EndSecondBid:
     rts
 TrySecondBidEnd:
@@ -611,11 +611,11 @@ ConvertLeadingBid:
     adc.w #$0004
     tax
     ldy.w #$0004
-    jsr.w $024D
+    jsr.w ParseTradeAmount
     lda.w #$0A00
     ldx.w #$0008
     ldy.w #$0030
-    jsr.w $041A
+    jsr.w NormalizeTradeValue
     lda.b $90
     pha
     lda.b $8E
@@ -624,7 +624,7 @@ ConvertLeadingBid:
     lda.w #$0B06
     ldx.w #$0008
     ldy.w #$0030
-    jsr.w $041A
+    jsr.w NormalizeTradeValue
     sep #$30
     lda.b $8F
     sta.l WRDIVB
@@ -654,7 +654,7 @@ CalculateBidDriveEnd:
 .ORG $7100
 .SECTION "ScaleBidDrive" FORCE
 ScaleBidDrive:
-    jsr.w $009B
+    jsr.w ShiftTradeBytes
     sep #$20
     ldx.b $16
     lda.w $0003,x
@@ -673,7 +673,7 @@ MultiplyBidDrive:
     lda.l RDMPYL
     ldx.w #$0000
     ldy.b $00
-    jsr.w $0156
+    jsr.w MultiplyTradeAmount
     lsr.b $02
     ror.b $00
     lsr.b $02
@@ -731,9 +731,9 @@ UpdateBidGauge:
     lda.w #$641F
     sta.w $2116
     lda.l $7EAA9B
-    jsr.w $720E
+    jsr.w FillBidBar
     lda.l $7EAAF6
-    jsr.w $720E
+    jsr.w FillBidBar
     sep #$30
     lda.b tradeNudge
     beq AccelerateBidGauge
@@ -824,7 +824,7 @@ UpdateBidTimers:
     lda.w wTradeActionTwo
     cmp.b #$02
     beq RunBidActions
-    jsr.w $4D0C
+    jsr.w TickTradeNotice
     lda.w $AB09
     cmp.w $AB0A
     bne RunBidActions
@@ -841,10 +841,10 @@ UpdateBidTimers:
 NotifyBidTimer:
     rep #$30
     lda.w #$043C
-    jsr.w $4CDE
+    jsr.w EnqueueTradeNotice
     stz.b $52
     lda.w #$223C
-    jsr.w $4CDE
+    jsr.w EnqueueTradeNotice
     lda.w #$0000
 StoreBidTime:
     sta.b tradeElapsed
@@ -897,7 +897,7 @@ DecreaseSecondDelay:
     beq EndBidActions
     dec.w wTradeDelayTwo
 EndBidActions:
-    jsr.w $50B3
+    jsr.w TickTradeCoins
     rts
 RunBidActionsEnd:
 .ENDS

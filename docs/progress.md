@@ -4,13 +4,54 @@
 
 A matching build answers one yes/no question. Report **physical representation**, **understanding**, **editability** and **runtime observations** alongside it. Never combine these into a single completion score.
 
+## Phase 5 · Resource reconstruction
+
+The [Phase 5 report](phase5.md) explains the checks behind these measurements. Use [resource coverage](resource-coverage.md) for the 508 families and 64 banks and [native coverage](coverage.md) for the 17 CPU subsystems. `make progress` reports the link. `make accounting` checks the larger evidence set after `make regression`.
+
+| Exclusive producer | 4N bytes | 5N bytes | Change |
+| --- | ---: | ---: | ---: |
+| 65816 instructions | 434,412 | 434,412 | 0 |
+| Existing typed records, assembly tables, vectors and header | 172,693 | 172,693 | 0 |
+| Re-encoded resources | 0 | 2,928,198 | +2,928,198 |
+| SPC700 instructions | 0 | 6,912 | +6,912 |
+| SPC700 tables | 0 | 630 | +630 |
+| Verified copies | 0 | 17,675 | +17,675 |
+| Proven fill | 0 | 0 | 0 |
+| Private and unresolved opaque slices | 3,587,199 | 633,784 | −2,953,415 |
+| Total | 4,194,304 | 4,194,304 | 0 |
+
+**Representation.** Typed data including encoded assets now covers 3,101,521 bytes. The physical resource pipeline decodes and exactly re-encodes 30,409 units. Another 937 views reproduce pre-existing assembly tables without expanding that total. Seventeen unindexed candidate decodes remain opaque despite matching their input. See [all 509 dispositions](../analysis/dispositions.json). No credit for the decoded size, shared references, repeated FF or private audio.
+
+**Evidence.** 198,317 reviewed 65816 starts include all 104,682 measured starts. The SPC700 has 3,351 reviewed starts including ten alternate entries. The paired boot test observes 2,063. Of 569 associated CPU reader entries, 416 executed in the integrated scenarios. A reader hit cannot establish that all referring IDs were selected. The 1,378 top-level schema fields are distinct within each family. The separate [glossary](../analysis/structures.json) documents 39 of them in 13 families by name. Runtime edit proofs cover 13 resource IDs and event 846. The [14 cross-resource issues](../analysis/resource-issues.json) complement the 74 native investigations.
+
+**5N checkpoint, 2026-12-28.** Phase 5 complete. Both clean links and the incremental link passed `make regression`, including 260 ROM-free tests, 59 private tests and paired runtime checks. `make repack` independently verified all 31,346 records and views. [Reproduction results](phase5.md#reproducibility-checks) include timings and negative controls.
+
 ## Phase 4 · Native expansion
 
-[4N](integration.md) is in progress. **109,254 reviewed starts and 239,391 native bytes** in 231 modules. 13,693 native table bytes and 3,793,421 opaque bytes. Gains since 4M are 53,154 starts, 116,117 instruction bytes and 3,048 typed table bytes. The integration catalog has 2,661 named reviewed call or dispatch destinations, 1,450 of them observed. The opening index identifies 2,449 referenced WRAM aliases. These counts include shared storage and alternate entries.
+### 4N checkpoint · Phase 4 complete
 
-Across ten evidence groups, 61,161 of 99,069 distinct starts have reviewed source. There are 37,908 outstanding observations, 4,553 outstanding destinations including tentative return points and 0 conflicts. Banks with open destinations or observations are C1, C2, C4, C5, FE. The three extended bank probes found no additional WRAM execution in their monitored ranges. The generated trade copy passed 146 times per side. The region probes checked both direct cancellation and an edge transition followed by return.
+The Japanese build matches **4,194,304 bytes**. [Native integration](integration.md) joins the current WLA listing to ten evidence groups across all 64 physical banks. The [coverage tables](coverage.md) report source, observed starts and entries for 17 subsystems. No Phase 5 work is included.
 
-The third 4N full regression passed at 109,254 instructions with 132 ROM-free and 43 private tests, clean and warm matches, paired scenarios, WLA matrix and negative controls.
+| Measure | End of Phase 4 | Net change since Phase 3 | Net change since 4M |
+| --- | ---: | ---: | ---: |
+| Reviewed 65816 starts | 198,317 | +198,242 | +142,217 |
+| Reviewed instruction bytes | 434,412 | +434,272 | +311,138 |
+| Native table bytes | 24,894 | +24,894 | +14,249 |
+| Other typed bytes | 147,799 | +128 | 0 |
+| Opaque bytes | 3,587,199 | −459,294 | −325,387 |
+| Unassigned bytes | 0 | 0 | 0 |
+
+**Source and understanding.** There are 6,667 CPU sections across 404 assembly modules and 458 native table sections. The 5,221 named entry addresses include 3,336 direct call targets and 1,948 dispatch destinations, with 63 shared between those sets. Of the 5,221, 2,837 executed at least once. These counts include alternate entries, stubs and shared tails. The first [audited contract register](../analysis/contracts.json) explicitly covers 18 routines and 458 bytes across the 17 groups. Many more routines have source comments and subsystem notes. Only the register receives the stricter contract count. The [development guide](../DEVELOPMENT.md#refresh-the-native-checkpoint) defines the checks.
+
+The source index records 3,631 referenced WRAM and direct-page aliases. Aliases can share physical bytes. See [field actors](integration.md#actor-lifetimes-and-queued-actions), [combat packets](integration.md#command-lifetime-and-effects), [presentation tracks](integration.md#track-contract), [trade sides](integration.md#bidding) and [persistence](phase4.md#4k--persistence) for field layouts and reuse. Typed data totals 172,693 bytes, including the Japanese event archive, names, battle directory, header, vectors and native tables. This does not expand the tested edit scope beyond the Phase 3 proof.
+
+**Runtime.** All 104,682 distinct starts in the primary observations have reviewed source. These cover 228,905 instruction bytes. The remaining 93,635 reviewed starts (205,507 bytes) have static evidence only within this survey. There are no unresolved observations, direct destinations, table destinations or open boundary conflicts in the current join. The [bid-window overlap](integration.md#bidding) accounts for an additional interpretation of six bytes without double credit. [Generated trade code](integration.md#runtime-generated-trade-copy) executed 146 times per side without adding cartridge bytes. [Combat interrupt checks](integration.md#indirect-transfers) verified 1,062 returns per side. The reports distinguish fixture setup and controller input. Timing profiles, animated scene differences and unobserved IRQ paths remain visible.
+
+**Regression.** On 2026-12-27, `make regression` passed 176 ROM-free tests, 43 private tests, 256 opcodes at two widths, four bank wraps, paired scenarios and the reversible event 846 proof. Two clean builds and a warm link matched the target. Negative checks covered invalid inputs, stale and corrupted artifacts, operand changes, raw-byte substitution and missing FF. A cached `make integration` reused all three objects and reproduced [the coverage snapshot](coverage.md) exactly. An independent sum across 7,265 ledger records and 7,318 bank-bounded spans agreed with all 64 rows.
+
+**Limitations.** 182 opaque ranges occupy 85.53% of the image. The proportion of all native code identified remains unknown. The [74 investigations](../analysis/queue.json) include unobserved handlers, candidate islands, possible alternate entries, bounds, register behavior and route coverage. In particular 94 section starts have no incoming edge in the current model. The 408 apparent long-transfer patterns in opaque ranges have no credit as code. The [title correction](integration.md#display-contracts) removed a false second RTS.
+
+**Historical recommendation.** Review the remaining native uncertainties before authorizing a first Phase 5 asset family. A useful initial test would pair one already traced map or interface stream with its reader, exact stored boundaries, a deterministic encoder and a reversible private edit. Keep the Japanese target unchanged and retain opaque ownership until the original bytes can be reproduced. Translation and remaster changes remain separate later work.
 
 ### 4M checkpoint
 
@@ -164,7 +205,7 @@ One primary owner for each physical half-open interval `[start,end)`. Use sorted
 | Native instructions | Verified instruction boundaries, appropriate processor and addressing mode, review of reachability or static evidence, and mnemonic source matching the emitted interval. Separate 65816 and SPC700 totals. |
 | Structured data | Typed records, pointers, header fields or VM instructions regenerated from validated fields. Require independent boundary checks and exact encode/decode tests. Split out any held bytes. |
 | Re-encoded assets | Editable source with a deterministic encoder reproducing the original stored stream. Report compressed ROM bytes once. Track decoded dimensions separately. |
-| Explicit fill | Exactly reproduced run with evidence for its bounds and meaning. An FF scan alone is opaque. Fill never earns code or structured-data credit. |
+| Verified copy | Exact replica derived from a verified encoded source with matching physical extent. Exclude from structured and independent asset totals. |\n| Explicit fill | Exactly reproduced run with evidence for its bounds and meaning. An FF scan alone is opaque. Fill never earns code or structured-data credit. |
 
 Track role independently, for example `65816`, `SPC700`, `event`, `graphics`, `directory`, `unknown`. A confirmed code region may still be opaque. A decoded asset without an exact encoder is still opaque for representation. A disputed CPU/data overlap gets a conflict flag and stays opaque pending review. Count an emitted macro by its audited expansion. Treat copied ROM data executed in WRAM and uploaded SPC code as distinct runtime views of stored bytes.
 

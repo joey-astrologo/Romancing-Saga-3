@@ -1,6 +1,6 @@
 # Phase 4 · Native engine disassembly
 
-[Acceptance criteria](../PLAN.md#phase-4--expand-by-subsystem--active) · [Development](../DEVELOPMENT.md) · [Progress](progress.md) · [Investigation queue](../analysis/queue.json)
+[Acceptance criteria](../PLAN.md#phase-4--expand-by-subsystem--complete) · [Development](../DEVELOPMENT.md) · [Progress](progress.md) · [Investigation queue](../analysis/queue.json)
 
 ## Reproducing the survey
 
@@ -86,7 +86,7 @@ C5 enabled channel 2 HDMA 522 times. The direct mode 1 table at 7E:57A8 targets 
 
 ### Other vector owners
 
-The [alternate handlers](../src/code/alternate_irq.asm) have static evidence. The [slot scan](../tools/slots.py) considers direct unindexed STA, STX, STY and STZ, plus long STA to a WRAM alias. At this checkpoint 75 of 80 matches coincide with reviewed instructions. DBR, indexed, indirect and self-modifying writers need independent evidence. The five unclassified patterns remain in the queue. The following entries and RTI sites are checked in each build of the interrupt report.
+At 4C the [alternate handlers](../src/code/alternate_irq.asm) had static evidence. See [4N](integration.md#indirect-transfers) for the later live coverage. The [slot scan](../tools/slots.py) considers direct unindexed STA, STX, STY and STZ, plus long STA to a WRAM alias. At this checkpoint 75 of 80 matches coincide with reviewed instructions. DBR, indexed, indirect and self-modifying writers need independent evidence. The five unclassified patterns remain in the queue. The following entries and RTI sites are checked in each build of the interrupt report.
 
 | Target | Static role and boundary |
 | --- | --- |
@@ -95,7 +95,7 @@ The [alternate handlers](../src/code/alternate_irq.asm) have static evidence. Th
 | C3:3586, 476F, FC62 | D=0300, DBR=7F. Related service chains, controller sampling and a frame tick. The third omits the chord comparison. |
 | C4:407A, 4165 | D=0A00 task selection, clock and possible reset. IRQ returns immediately. Three saved words at 1210 cover both slots. |
 | C5:1D85 | Alternate C5 service. Two palette ranges, a five-row low-lane cycle, variable transfer and shared pad location. |
-| EA:B2E3 | Two pointer pairs, sprite and full palette transfers, conditional VRAM uploads. The branch at B42D skips a still opaque interval. |
+| EA:B2E3 | Two pointer pairs, sprite and full palette transfers, conditional VRAM uploads. The branch at B42D skips a transfer later reconstructed as UploadExtraSceneBlock. |
 | FE:A032, A0B2 | NMI saves the interrupted address at 09FA. RTI runs FE:B859, which ultimately uses JML [09FA]. IRQ blanks and reads TIMEUP. |
 | FF:9614 | Both slots can point to a small transfer handler that applies channel masks and acknowledges the frame. |
 
@@ -495,4 +495,4 @@ All three routes reach C0:BB7C and [C2:FD6F](../src/code/staff_roll.asm). [Data]
 
 ## 4N · Native integration
 
-[Integration survey, verified routines and remaining work](integration.md). The running [progress report](progress.md) separates reviewed code from pending observations.
+The [64-bank review](integration.md) reconciles 198,317 reviewed starts and 104,682 observed starts in the primary physical listing. All 152 indirect sites have an identified mechanism. The [combat interrupt return](integration.md#indirect-transfers) and [dual-width bid exit](integration.md#bidding) include independent runtime checks. The [coverage report](coverage.md) keeps static code, executions, typed tables and opaque storage separate. See the [progress report](progress.md) for deltas, limitations and the next decision.

@@ -326,8 +326,10 @@ ShiftBattleLeftTen:
     asl a
     asl a
     asl a
+ScaleBattleIndex128:
     asl a
     asl a
+ScaleBattleIndex32:
     asl a
 ShiftBattleLeftTenEnd:
 .ENDS
@@ -338,6 +340,7 @@ ShiftBattleLeftTenEnd:
 .SECTION "ScaleBattleIndex16" FORCE
 ScaleBattleIndex16:
     asl a
+ScaleBattleIndex8:
     asl a
     asl a
     asl a
@@ -354,8 +357,11 @@ ShiftBattleRightTen:
     lsr a
 ShiftBattleRightEight:
     lsr a
+ShiftBattleRightSeven:
     lsr a
+ShiftBattleRightSix:
     lsr a
+ShiftBattleRightFive:
     lsr a
 ShiftBattleRightFour:
     lsr a

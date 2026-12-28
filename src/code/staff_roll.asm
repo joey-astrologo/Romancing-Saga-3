@@ -8,25 +8,25 @@ RunStaffRoll:
     tsc
     sta.l $7E1917
     sep #$20
-    jsl.l $FEC373
-    jsl.l $FEEE93
-    jsl.l $FEC4DE
-    jsl.l $FEC73B
-    jsl.l $FEC785
-    jsl.l $FEBE76
+    jsl.l EnterBattleBank
+    jsl.l BlankBattleDisplay
+    jsl.l ResetBattleState
+    jsl.l NormalizeBattlePlacement
+    jsl.l CountBattlePlacement
+    jsl.l ClearBattleWorkspace
     jsl.l SaveAndInstallFeHandlers
     lda.b #$20
     sta.w wBattleRequest
     lda.b #$5A
     sta.w $F4A4
-    jsl.l $FEEEAA
+    jsl.l RequestBattleAudio
     jsr.w PlayStaffSequence
     lda.w wStaffFinalFormation
     sta.b battleFormation
-    jsr.w $075A
+    jsr.w LocateBattleFormation
     jsl.l ReplayFinalStaffScene
     jsr.w FinishStaffRoll
-    jml.l $FEEE58
+    jml.l LeaveBattleBank
 RunStaffRollEnd:
 .ENDS
 
@@ -62,11 +62,11 @@ NextStaffPage:
     sep #$20
     lda.b #$0F
     sta.b staffWait
-    jsl.l $FEC17A
-    jsl.l $FEC1E5
+    jsl.l WaitBattleFrames
+    jsl.l FadeBattleOut
     bra NextStaffPage
 EndStaffSequence:
-    jsl.l $FEC14E
+    jsl.l WaitBattleFrame
     rts
 PlayStaffSequenceEnd:
 .ENDS
@@ -77,12 +77,12 @@ PlayStaffSequenceEnd:
 .ORG $FE09
 .SECTION "PrepareStaffDemo" FORCE
 PrepareStaffDemo:
-    jsl.l $FEEE93
+    jsl.l BlankBattleDisplay
     ldx.w wStaffDemoCursor
     stx.b staffDemoPtr
     lda.b #$D7
     sta.b staffDemoBank
-    jsl.l $FEE34E
+    jsl.l ClearBattlePacket
     rep #$20
     ldy.w #$0000
     lda [staffDemoPtr],y
@@ -97,13 +97,13 @@ PrepareStaffDemo:
     ldy.w #$0009
     lda [staffDemoPtr],y
     sta.b staffDemoOption
-    jsr.w $075A
+    jsr.w LocateBattleFormation
     jsl.l PlaceStaffParty
-    jsr.w $176F
+    jsr.w LocateEnemyLayout
     jsl.l PlaceStaffEnemies
     lda.b #$19
     sta.w wBattleMessage
-    jsl.l $C10000
+    jsl.l PresentBattle
     lda.l RDNMI
     lda.b #$81
     sta.l NMITIMEN
@@ -119,7 +119,7 @@ PrepareStaffDemoEnd:
 .ORG $FE61
 .SECTION "ShowStaffPage" FORCE
 ShowStaffPage:
-    jsl.l $FEEE93
+    jsl.l BlankBattleDisplay
     lda.b #$01
     sta.w wStaffTile
     lda.b staffDisplayFlags
@@ -166,8 +166,8 @@ RevealStaffPage:
     jsl.l RevealStaffCard
     lda.b #$B4
     sta.b staffWait
-    jsl.l $FEC17A
-    jsl.l $FEC1E5
+    jsl.l WaitBattleFrames
+    jsl.l FadeBattleOut
     lda.b staffDisplayFlags
     and.b #$DF
     sta.b staffDisplayFlags
@@ -189,11 +189,11 @@ FinishStaffRoll:
     jsr.w BrightenStaffPalette
     lda.b #$3C
     sta.b staffWait
-    jsl.l $FEC17A
-    jsl.l $FEC1E5
+    jsl.l WaitBattleFrames
+    jsl.l FadeBattleOut
     jsl.l LoadEndScreen
 HoldEndScreen:
-    jsl.l $FEC14E
+    jsl.l WaitBattleFrame
     bra HoldEndScreen
 FinishStaffRollEnd:
 .ENDS
@@ -204,7 +204,7 @@ FinishStaffRollEnd:
 .ORG $FF0B
 .SECTION "BrightenStaffPalette" FORCE
 BrightenStaffPalette:
-    jsl.l $FEC14E
+    jsl.l WaitBattleFrame
     lda.b #$20
 NextWhiteStep:
     pha
@@ -222,12 +222,12 @@ StaffRedClamped:
     sta.b staffRedGreen
     lda.b staffWord
     and.w #$03E0
-    jsr.w $0411
+    jsr.w ShiftBattleRightFive
     cmp.w #$001F
     beq StaffGreenClamped
     inc a
 StaffGreenClamped:
-    jsr.w $0406
+    jsr.w ScaleBattleIndex32
     ora.b staffRedGreen
     sta.b staffRedGreen
     lda.b staffWord
@@ -250,7 +250,7 @@ StaffBlueClamped:
     sta.b battleFlags
     lda.b #$02
     sta.b staffWait
-    jsl.l $FEC17A
+    jsl.l WaitBattleFrames
     pla
     dec a
     bne NextWhiteStep

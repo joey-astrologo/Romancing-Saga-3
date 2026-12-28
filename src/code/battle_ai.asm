@@ -21,7 +21,7 @@ CheckEnemyActionBank:
     ldy.w #$0007
     lda.b #$01
     sta (battleCommand),y
-    jsr.w $38B9
+    jsr.w EncodeSpellSchool
     bra CheckEnemyTarget
 UseEnemyBankZero:
     ldy.w #$0007
@@ -39,7 +39,7 @@ CheckEnemyTarget:
     lda (battleCommand),y
     cmp.b #$FF
     bne DoneEnemyAction
-    jsl.l $FED885
+    jsl.l SetEnemyCommandSide
     jsr.w RetargetCommand
 DoneEnemyAction:
     rts
@@ -116,7 +116,7 @@ ApplyTargetRule:
     lda.b battleWorkA
     pha
     phx
-    jsr ($57AA,x)
+    jsr (EnemyTargetRules,x)
     plx
     pla
     sta.b battleWorkA
@@ -221,7 +221,7 @@ RollEnemyPage:
     lda (battleActor),y
     and.b #$1F
     tax
-    lda.l $C25A38,x
+    lda.l EnemyPageThresholds,x
     cmp.b battleRandomLow
     bcs UseFirstEnemyPage
     lda.b #$08
@@ -260,7 +260,7 @@ CalculateEnemyActionLimit:
     cmp.w #$0100
     bcs DefaultEnemyRank
     and.w #$00F0
-    jsr.w $0412
+    jsr.w ShiftBattleRightFour
     inc a
     bra ReadEnemyRank
 DefaultEnemyRank:
@@ -278,7 +278,7 @@ ReadEnemyRank:
 SubtractEnemyRank:
     sec
     sbc.b battleWorkA
-    jsr.w $0411
+    jsr.w ShiftBattleRightFive
 AddActionBias:
     sta.b battleWorkWord
     stz.b battleWorkWord+$1
@@ -286,7 +286,7 @@ AddActionBias:
     lda (battleActor),y
     rep #$20
     and.w #$00E0
-    jsr.w $0411
+    jsr.w ShiftBattleRightFive
     clc
     adc.b battleWorkWord
     sta.b battleWorkWord
@@ -309,7 +309,7 @@ AddActionBias:
     lda.b battleDividend
     clc
     adc.b battleTerm
-    jsr.w $0412
+    jsr.w ShiftBattleRightFour
     sep #$20
     sta.b battleRandomHigh
     lda.b #$01
@@ -378,7 +378,7 @@ CheckEnemyOverride:
     and.b #$1F
     cmp.b #$04
     bcc NormalEnemyChoice
-    jsr.w $5DF7
+    jsr.w DispatchActorPattern
     lda.b #$FF
     bra EndOverrideCheck
 NormalEnemyChoice:
@@ -394,9 +394,9 @@ CheckEnemyOverrideEnd:
 .ORG $5B2C
 .SECTION "ValidateEnemyAction" FORCE
 ValidateEnemyAction:
-    jsr.w $204F
+    jsr.w ValidateMemberChoice
     bne RetryEnemyCommand
-    jsr.w $5B7F
+    jsr.w TestActionReach
     bne RetryEnemyCommand
     ldy.w #$0008
     lda (battleCommand),y
@@ -419,11 +419,11 @@ ValidateEnemyWeapon:
     stx.b $B3
     lda.b #$FE
     sta.b $B5
-    jsr.w $02FD
+    jsr.w TestBattleBit
     bne EndEnemyValidation
 RetryEnemyCommand:
-    jsr.w $5B9B
-    jsr.w $5B7F
+    jsr.w DeriveWeaponCommand
+    jsr.w TestActionReach
     beq EndEnemyValidation
     ldy.w #$0005
     lda.b #$0D

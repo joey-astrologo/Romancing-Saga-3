@@ -96,6 +96,9 @@ def inspect(name, image, starts, data):
         require(offsets[0] == 0 and list(offsets) == sorted(offsets), "Menu string offsets")
         return page(data, [b-a for a, b in zip(offsets, offsets[1:])])
     if name == "BracketPaths":
+        for pc in (0x5C810, 0x5C868):
+            require(starts.get(pc) == 4 and image[pc:pc+4] == bytes.fromhex("bf7fc6c5"),
+                    "Bracket path lookbehind")
         return paths(data)
     if name == "BracketGrid":
         require(all((v if v < 10 else v-10) < 7 for v in data), "Grid references")

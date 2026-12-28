@@ -8,24 +8,24 @@ ShowHPGrowth:
     sta.b battleNoticeWidth
     lda.b #$02
     sta.b battleNoticeRows
-    jsr.w $CCE9
+    jsr.w FrameSpokenAction
     lda.b #$03
     sta.b battleTextID
-    jsr.w $0707
-    jsl.l $FEAADA
+    jsr.w LocateBattleMessage
+    jsl.l DrawBattleString
     lda.b battleNoticeColumn
     clc
     adc.b #$04
     sta.b battleNoticeColumn
     lda.b #$11
     sta.b battleTextID
-    jsr.w $0707
-    jsl.l $FEAADA
+    jsr.w LocateBattleMessage
+    jsl.l DrawBattleString
     lda.b battleNoticeFlags
     and.b #$EE
     sta.b battleNoticeFlags
-    jsl.l $FEB8A3
-    jsl.l $FEC194
+    jsl.l QueueBattleTextUpload
+    jsl.l AwaitBattlePress
     lda.b battleWindowFlags
     ora.b #$04
     sta.b battleWindowFlags
@@ -43,26 +43,26 @@ ShowResourceGrowth:
     sta.b battleNoticeWidth
     lda.b #$02
     sta.b battleNoticeRows
-    jsr.w $CCE9
+    jsr.w FrameSpokenAction
     lda.b battleGrowthType
     clc
     adc.b #$0F
     sta.b battleTextID
-    jsr.w $0707
-    jsl.l $FEAADA
+    jsr.w LocateBattleMessage
+    jsl.l DrawBattleString
     lda.b battleNoticeColumn
     clc
     adc.b #$06
     sta.b battleNoticeColumn
     lda.b #$11
     sta.b battleTextID
-    jsr.w $0707
-    jsl.l $FEAADA
+    jsr.w LocateBattleMessage
+    jsl.l DrawBattleString
     lda.b battleNoticeFlags
     and.b #$EE
     sta.b battleNoticeFlags
-    jsl.l $FEB8A3
-    jsl.l $FEC194
+    jsl.l QueueBattleTextUpload
+    jsl.l AwaitBattlePress
     lda.b battleWindowFlags
     ora.b #$04
     sta.b battleWindowFlags
@@ -80,8 +80,8 @@ ShowLevelGrowth:
     clc
     adc.b #$04
     sta.b battleTextID
-    jsr.w $0707
-    jsl.l $FEB585
+    jsr.w LocateBattleMessage
+    jsl.l CountBattleGlyphs
     cmp.b #$03
     bcs SizeLongLevelBox
     clc
@@ -98,26 +98,26 @@ SetLevelBoxWidth:
     phx
     lda.b battleNamePtr+$2
     pha
-    jsr.w $CCE9
+    jsr.w FrameSpokenAction
     pla
     sta.b battleNamePtr+$2
     plx
     stx.b battleNamePtr
-    jsl.l $FEAADA
-    jsl.l $FEB585
+    jsl.l DrawBattleString
+    jsl.l CountBattleGlyphs
     asl a
     clc
     adc.b battleNoticeColumn
     sta.b battleNoticeColumn
     lda.b #$11
     sta.b battleTextID
-    jsr.w $0707
-    jsl.l $FEAADA
+    jsr.w LocateBattleMessage
+    jsl.l DrawBattleString
     lda.b battleNoticeFlags
     and.b #$EE
     sta.b battleNoticeFlags
-    jsl.l $FEB8A3
-    jsl.l $FEC194
+    jsl.l QueueBattleTextUpload
+    jsl.l AwaitBattlePress
     lda.b battleWindowFlags
     ora.b #$04
     sta.b battleWindowFlags
@@ -331,7 +331,7 @@ AwardMaxHP:
     lda.b battleGrowthFlags
     ora.b #$01
     sta.b battleGrowthFlags
-    jsl.l $FEEBC4
+    jsl.l PlayBattleGrowthPose
     jsr.w ShowHPGrowth
     jsr.w ReduceGrowthThresholds
     bra EndHPRoll
@@ -442,7 +442,7 @@ AwardMaxResource:
     lda.b battleGrowthFlags
     ora.b #$03
     sta.b battleGrowthFlags
-    jsl.l $FEEBC4
+    jsl.l PlayBattleGrowthPose
     jsr.w ShowResourceGrowth
     jsr.w ReduceGrowthThresholds
     bra EndResourceRoll
@@ -508,7 +508,7 @@ AwardBattleLevel:
     lda.b battleGrowthFlags
     ora.b #$03
     sta.b battleGrowthFlags
-    jsl.l $FEEBC4
+    jsl.l PlayBattleGrowthPose
     jsr.w ShowLevelGrowth
     jsr.w ReduceGrowthThresholds
     bra EndLevelRoll
@@ -845,7 +845,7 @@ NextFallbackActor:
     inc a
     sta (battleActor),y
     sep #$20
-    jsl.l $FEEBC4
+    jsl.l PlayBattleGrowthPose
     jsr.w ShowHPGrowth
 EndFallbackHP:
     rts

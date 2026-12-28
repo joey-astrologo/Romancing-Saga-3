@@ -380,7 +380,7 @@ LoadLegendGroup:
     lda.w #$2000
     sta.w $0F02
     sep #$20
-    jsl.l $C10006
+    jsl.l LoadEnemyPicture
     jsr.w TickLegendPanel
     lda.w wLegendImageHeight
     bit.b #$03

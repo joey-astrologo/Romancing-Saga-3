@@ -248,7 +248,7 @@ DrawMenuSecondPageEnd:
 .ENDS
 
 ; Three direct pages at 4400, 4800 and 4C00. Use the
-; second string directory for the first two.
+; second string directory for all three.
 .BANK 5 SLOT 0
 .ORG $DAEC
 .SECTION "DrawTacticsPages" FORCE

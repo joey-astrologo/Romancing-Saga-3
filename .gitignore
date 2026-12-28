@@ -22,6 +22,10 @@
 *.ips
 *.bps
 *.zip
+*.zip.sha256
+*.bundle
+*.assets
+*.resS
 *.7z
 *.o
 *.sym

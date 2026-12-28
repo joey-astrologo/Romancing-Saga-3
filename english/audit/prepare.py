@@ -11,6 +11,30 @@ from .history import ROOT, OUT, REFERENCE, read, emit
 
 REV = "b8eb57dd6e1341a9e07f32f64bff3b5530146ffd"
 SCRIPTS = Path(__file__).parent.resolve()
+DEFAULT_REFERENCE = ROOT/"private/reference"
+
+
+def reference_input():
+    return Path(os.environ.get("TRANSLATION_REFERENCE") or DEFAULT_REFERENCE).resolve()
+
+
+def archive_source(source, temp):
+    """Read the same commit from a portable private bundle or the original Git tree."""
+    bundle = source/"translation.bundle"
+    if bundle.exists():
+        guarded(source, bundle.name)
+        git = temp/"history.git"
+        subprocess.run(["git","init","--quiet","--bare",git],check=True)
+        subprocess.run(["git","-C",git,"bundle","unbundle",bundle],
+                       stdout=subprocess.DEVNULL,check=True)
+        source = git
+    return subprocess.check_output(["git","-C",source,"archive",REV])
+
+
+def release_files():
+    for row in read(ROOT/"translation/history.json"):
+        for pattern in ("RS3-English-{}.sfc","RS3-JP-v1.1-to-English-{}.ips"):
+            yield "build/latest-build/"+pattern.format(row["name"])
 
 
 def support_files():
@@ -31,16 +55,13 @@ def stage(source):
         stage=Path(tmp)/"ref"
         stage.mkdir()
         # Archive only the pinned commit. Run no code from the user's checkout.
-        archive=subprocess.check_output(["git","-C",source,"archive",REV])
+        archive=archive_source(source,Path(tmp))
         subprocess.run(["tar","-xf","-","-C",stage],input=archive,check=True)
         (stage/"roms").mkdir()
         (stage/"roms/japanese.smc").write_bytes(fixture())
-        targets=["RS3-English-{}.sfc","RS3-JP-v1.1-to-English-{}.ips"]
-        for row in read(ROOT/"translation/history.json"):
-            for pattern in targets:
-                file="build/latest-build/"+pattern.format(row["name"])
-                (stage/file).parent.mkdir(parents=True,exist_ok=True)
-                shutil.copyfile(guarded(source,file),stage/file)
+        for file in release_files():
+            (stage/file).parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(guarded(source,file),stage/file)
         for file,digest in support_files().items():
             require(file.startswith("work/") and ".." not in Path(file).parts,"Unexpected input")
             data=guarded(source,file).read_bytes()
@@ -68,6 +89,6 @@ def launch(name,*args):
 
 if __name__=="__main__":
     if sys.argv[1:]==["stage"]:
-        stage(Path(os.environ["TRANSLATION_REFERENCE"]).resolve())
+        stage(reference_input())
     else:
         launch(*sys.argv[1:])

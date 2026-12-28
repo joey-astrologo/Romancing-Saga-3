@@ -1,5 +1,6 @@
 PYTHON ?= python3
-export ROM MESEN_BIN
+ROM ?= $(CURDIR)/private/roms/rs3-jp-v1.1.sfc
+export ROM MESEN_BIN TRANSLATION_REFERENCE
 
 .PHONY: match verify progress smoke analyze survey opening interrupts controls actions vm dialogue menus field characters combat persistence special story reach discover integration accounting edit-proof test test-data regression check-files
 match verify progress smoke analyze survey opening interrupts controls actions vm dialogue menus field characters combat persistence special story reach discover integration accounting edit-proof:
@@ -341,3 +342,17 @@ english-regression: test-english docs-check catalog-check english-check mapping 
                     english-loanne english-palace english-models english-battles english-watch \
                     english-finale english-business english-endings english-repro english-audit english-gallery
 	@$(PYTHON) -B -m english.audit.finish
+
+# Private archives and disposable build artifacts. Keep backups outside build/.
+export BACKUP
+.PHONY: private-check private-backup private-restore disk-usage
+private-check private-backup private-restore disk-usage:
+	@$(PYTHON) -B -m tools.review.storage $@
+
+.PHONY: clean clean-tests clean-all
+clean clean-tests clean-all:
+	@$(PYTHON) -B -m tools.review.cleanup $@
+
+.PHONY: private-research-check
+private-research-check: private-check
+	@$(PYTHON) -B -m english.audit.research

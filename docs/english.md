@@ -4,10 +4,9 @@ The two editions share one source tree. Start with the [Japanese toolchain](walk
 
 ## Build
 
-Use a private working directory. The examples assume the original sibling layout. An absolute `ROM` path works in subprocesses too.
+Use a private working directory. Make defaults to `private/roms/rs3-jp-v1.1.sfc`. An absolute `ROM` path overrides that choice. You can [restore the entire private directory](storage.md) before building.
 
 ```sh
-export ROM="$PWD/../romancing saga 3/roms/Romancing SaGa 3 (V1.1) (J).smc"
 make match
 make english
 make english-check
@@ -29,13 +28,12 @@ Keep the private directories backed up separately, including the edit lists. The
 Run once in a fresh workspace with the pinned translation history and authorized materials available. This is the only workflow that needs the old releases as inputs. Use Python with Pillow and NumPy available, Make, Git, tar and the toolchain above. The importer uses `git archive` at `b8eb57dd6e1341a9e07f32f64bff3b5530146ffd`, [source inputs](../translation/reference.json) and [release fingerprints](../translation/history.json). See also the [route fixture list](../translation/fixtures.json). Keep enough space for several GiB of captures and temporary copies.
 
 ```sh
-export TRANSLATION_REFERENCE="$PWD/../romancing saga 3"
 make prepare-english-reference
 make english-bootstrap
 make english-fixtures
 ```
 
-Only preparation and first-time fixture copies access the sibling. All historical tools execute inside `build/phase7/ref`. Preparation refuses to replace an existing archive. With a good staged reference, resume at `make english-bootstrap` or the relevant serial step below. Investigate any digest failure before proceeding. Keep failing workspaces for comparison. Start in a separate directory to redo an import.
+By default both setup commands read `private/reference/`, including its pinned Git bundle, historical releases and selected work files. For the original Git checkout layout instead, set `TRANSLATION_REFERENCE` to its absolute path. Only reference preparation and uncached fixture copies read that location. All historical tools execute inside `build/phase7/ref`. Preparation refuses to replace an existing archive. With a good staged reference, resume at `make english-bootstrap` or the relevant serial step below. Investigate any digest failure before proceeding. Keep failing workspaces for comparison. Start in a separate directory to redo an import.
 
 | Step | What it verifies or creates |
 | --- | --- |
@@ -134,7 +132,7 @@ The plane buffers, DP words, pending DMA descriptors and selection attributes ar
 
 ## Regression
 
-Use the [Japanese environment setup](../DEVELOPMENT.md#phase-6-review-tools) including `MESEN_BIN` if needed. Set `SFC_CORE` and `ACCURACY_CORE` to compatible local Snes9x and bsnes2014 Accuracy libretro libraries. Set `REVIEW_BIN` and `REVIEW_PYTHON` for the independent compiler pass. Keep private reports and emulator histories on local disk. Run targets serially in a workspace containing the verified import.
+Use the [Japanese environment setup](../DEVELOPMENT.md#phase-6-review-tools) including `MESEN_BIN` if needed. Set `SFC_CORE` and `ACCURACY_CORE` to compatible local Snes9x and bsnes2014 Accuracy libretro libraries. Set `REVIEW_BIN` and `REVIEW_PYTHON` for the independent compiler pass. Keep private reports and emulator histories on local disk. Run targets serially in a workspace containing the verified import. After restoring a backup into a fresh checkout, run all three [import commands](#first-private-import) once to reconstruct the historical reports. Normal production can skip them.
 
 ```sh
 make ci test-english

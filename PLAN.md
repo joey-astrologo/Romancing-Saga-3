@@ -141,6 +141,10 @@ Develop on `phase7/english`. Preserve a single source tree with separate stock a
 
 **7O result.** All fifteen milestones have [review evidence](docs/phase7-report.md#acceptance-by-milestone). The original Japanese output still matches byte for byte. The English edition passes the source, ROM, gameplay, media, emulator and patch gates. Use it for private playtesting with [separate saves and the correct mapper](docs/english.md#private-playtest). Human editorial approval, uninterrupted full-game playthroughs and release authorization remain outstanding.
 
+## Phase 7.1 · Local inputs and storage
+
+The [storage guide](docs/storage.md) describes the private inputs for each build, the pinned historical reference, independent research database reconstruction, backup and recovery, and optional cleanup previews. Keep the Japanese and English targets independent of the earlier checkout. The backup excludes generated test captures and personal saves stored outside the private tree. Review any cleanup of the earlier project separately.
+
 ## Phase 8 · Remaster content and feature backports — proposed
 
 Requires successful English integration and separate authorization. Define each SFC behavior and its resource, performance and persistence constraints independently. Preserve both existing build targets. Equal record numbers alone do not establish correspondence.

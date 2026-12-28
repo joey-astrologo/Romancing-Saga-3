@@ -8,13 +8,12 @@ Start in the project root. [The target](../README.md#target-fingerprint) is a he
 
 1. Install Python 3.9 or newer, Make and Git. The measured interpreters are 3.9.6 and 3.11.15. Run `make ci` before setting any game paths. This runs the synthetic tests, file guard, examples and assembly review with the Python standard library. The Git check also reads staged versions when present.
 2. Put WLA-DX `wla-65816` and `wla-spc700` 10.7a and `wlalink` 5.22a on PATH. To build the measured revision from local source, follow [the CMake example](phase6.md#independent-toolchain), then run `export PATH="$REVIEW_BIN:$PATH"`. An executable for the wrong architecture or an older assembler can fail even with the right name.
-3. Set `ROM` to your private file outside `build/`. In this workspace the [sibling example](../DEVELOPMENT.md#private-inputs) reads only that file. The example below assumes a private copy in `roms/`. The file extension is immaterial.
+3. Place your dump at `private/roms/rs3-jp-v1.1.sfc`. To use a different location, set [`ROM`](../DEVELOPMENT.md#private-inputs) to the absolute path outside `build/`. The file extension is immaterial.
 
 ```sh
-export ROM="$PWD/roms/jp-rev1.sfc"
 make verify
 make match
-cmp "$ROM" build/rs3.sfc
+cmp "${ROM:-private/roms/rs3-jp-v1.1.sfc}" build/rs3.sfc
 make progress
 ```
 

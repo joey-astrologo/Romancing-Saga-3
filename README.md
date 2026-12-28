@@ -26,37 +26,25 @@ These screenshots come from **Blackberry**, the earlier English translation buil
 
 You’ll need **Python 3.9+**, **Make**, and the WLA-DX tools `wla-65816` and `wla-spc700` 10.7a and `wlalink` 5.22a on your `PATH`. See the [toolchain instructions](docs/walkthrough.md#install-and-verify) for setup.
 
-Both builds require your own [headerless Japanese v1.1 ROM](#target-fingerprint). The English build also needs the private translation sources. ROMs, patches and private translation data are excluded from Git.
+Both builds use your own [headerless Japanese v1.1 ROM](#target-fingerprint). Put it at `private/roms/rs3-jp-v1.1.sfc` or set `ROM` to an absolute path outside `build/`. The English edition also needs private translation sources. Both builds work without the old translation checkout. Git excludes private inputs and generated games.
+
+**Restoring an existing setup?** In a fresh checkout without `private/`, keep the backup and its `.sha256` file together and run the following first. See [backups and recovery](docs/storage.md) for details.
+
+```sh
+make private-restore BACKUP="/path/to/rs3-private.zip"
+```
 
 ### Japanese
 
-Run these commands from the repository root. Adjust the path to your dump if it’s stored elsewhere.
-
 ```sh
-export ROM="$PWD/../romancing saga 3/roms/Romancing SaGa 3 (V1.1) (J).smc"
-make match
+make
 ```
 
-Plain `make` does the same thing. The build checks all **4,194,304 bytes** against your original and writes `build/rs3.sfc`. You can build Japanese without the translation project.
+This runs `make match`, checks all **4,194,304 bytes** against your original and writes `build/rs3.sfc`.
 
 ### English
 
-Keep `ROM` set to the original Japanese dump. If you already have `private/english/catalog/` and `private/english/resources/`, skip the import.
-
-<details>
-<summary>First setup with the existing translation repository</summary>
-
-Place the translation repository and its private releases and working files alongside this project. The one-time import also needs Git, tar, Pillow and NumPy. Review the [required private inputs and import steps](docs/english.md#first-private-import) before starting.
-
-```sh
-export TRANSLATION_REFERENCE="$PWD/../romancing saga 3"
-make prepare-english-reference
-make english-bootstrap
-```
-
-The importer works in an isolated copy. Keep a private backup of `private/english/`. Subsequent builds use that bundle and the Japanese ROM.
-
-</details>
+With `private/english/catalog/` and `private/english/resources/` in place, run the commands below. If you need to recreate those sources from historical material, follow the [one-time import](docs/english.md#first-private-import).
 
 ```sh
 make english

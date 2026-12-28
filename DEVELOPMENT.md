@@ -12,10 +12,10 @@ Read the [English build and editing guide](docs/english.md) before importing any
 
 ## Private inputs
 
-Read an explicit path to a private dump and fail on any mismatch with the [target fingerprint](README.md#target-fingerprint). From this workspace the following read-only check works with the existing sibling layout.
+Make reads `private/roms/rs3-jp-v1.1.sfc` by default and checks the [target fingerprint](README.md#target-fingerprint). An explicit `ROM` overrides the default. Set an absolute path for direct Python commands. See [private backups and storage](docs/storage.md) for the English sources, independent reference history and cleanup previews.
 
 ```sh
-export ROM='../romancing saga 3/roms/Romancing SaGa 3 (V1.1) (J).smc'
+export ROM="$PWD/private/roms/rs3-jp-v1.1.sfc"
 wc -c < "$ROM"
 shasum -a 256 "$ROM"
 ```

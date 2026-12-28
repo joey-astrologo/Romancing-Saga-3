@@ -1,7 +1,6 @@
 """Stage only the requested historical controls and input movies. No personal saves."""
-import os
-from pathlib import Path
-from .build import ROOT,encoded,read
+from .build import ROOT,read
+from .audit.prepare import reference_input
 from tools.cartridge import require,sha
 
 DIR=ROOT/"build/phase7/fixtures"
@@ -15,7 +14,7 @@ def stage():
                 (path.suffix in (".keys",".png",".tsv") or path.name=="sha256.txt" or
                  name=="rosemary/battle/trial/monika/keys.bin"),"Fixture name")
         if not path.exists():
-            base=Path(os.environ["TRANSLATION_REFERENCE"]).resolve()/"work"
+            base=reference_input()/"work"
             source=base/name
             require(source.resolve()==source and base in source.parents,"Fixture location")
             data=source.read_bytes()

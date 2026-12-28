@@ -1,5 +1,7 @@
 # Measuring progress
 
+[English progress](phase7-report.md) counts installed products, consumer checks and runtime evidence separately. The stock byte ledger below stays independent.
+
 [Plan](../PLAN.md) · [Development](../DEVELOPMENT.md) · [Phase 0 results](feasibility.md)
 
 A matching build answers one yes/no question. Report **physical representation**, **understanding**, **editability** and **runtime observations** alongside it. Never combine these into a single completion score.

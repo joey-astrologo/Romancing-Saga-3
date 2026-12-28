@@ -2,7 +2,7 @@
 
 [Overview](README.md) · [Findings](docs/feasibility.md) · [Development](DEVELOPMENT.md) · [Progress](docs/progress.md)
 
-**Status** — Phases 0 through 6 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. Phase 7 requires separate approval. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
+**Status** — Phases 0 through 7 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. See the [English engineering assessment](docs/phase7-report.md) and [editing guide](docs/english.md). Phase 8 requires separate approval. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
 
 ## Phase 0 · Feasibility — complete
 
@@ -115,13 +115,35 @@ Track discovered, reviewed, executed, documented and unresolved work separately.
 
 **6N result.** All fourteen milestones passed their acceptance checks. `make regression repack accounting` and `make review` passed with the Japanese digest unchanged. The [final report](docs/phase6.md#6n--final-reconciliation) compares reference and independent runs. The [exceptions](docs/phase6.md#exceptions-and-next-investigations) include 507 opaque intervals, limited semantic coverage and timing-sensitive captures. See the [five readiness assessments](docs/phase6.md#readiness-and-phase-7-recommendation) before choosing a variant.
 
-## Later milestones for discussion
+## Phase 7 · English translation — complete
 
-| Phase | Work in order | Gate before expansion |
+Develop on `phase7/english`. Preserve a single source tree with separate stock and English outputs. Record commands, source versions, measurements, discrepancies, next tests and milestone evidence in [the English report](docs/phase7.md). Japanese v1.1 governs gameplay. The translation source explains intent. Blackberry supplies observed English behavior. Private localization records supply wording. Investigate disagreements across these sources. A matching English image alone cannot close a milestone.
+
+| Milestone | Requires | Required work and acceptance evidence |
 | --- | --- | --- |
-| 7 · Optional variants | Port English by subsystem behind a separate target. Consider individual remaster features only after specifying their SFC behavior, storage, performance and save impact. | Japanese target stays identical. Each variant has its own address map, versioned dependencies, tests and rollback. Require separate agreement on content, compatibility and release scope. |
+| 7A · Baselines and migration | 6N | Recheck stock, core regression and review. Verify Blackberry by SHA, independent IPS application and isolated source build. Index historical parents and surviving changes by source, ownership, consumer and purpose, including both halves, opaque spans and C6:86F3. Inventory assets, tests and prior decisions. |
+| 7B · Dual builds | 7A | Verify clean and incremental independent targets. Check ExHiROM mapping, aliases, headers, checksum, reset, SRAM and ordinary gameplay. Reconcile all 8 MiB against named sections and generated references. Reject overlaps, wrong banks, bad alignment and overflow. |
+| 7C · Translation sources | 7A–B | Index source associations, speakers, groups, shared text, substitutions, controls, terms, IDs and graphics. Compile and inspect editable records from pinned private inputs. Test invalid IDs, references, glyphs, templates and missing or duplicate records. |
+| 7D · English rendering | 7B–C | Assemble renderers and keyboard, document scratch and video memory, verify variable and fixed widths, tile edges, counters, names and substitutions with bounds and transfer tests. Rehome unsafe allocations. |
+| 7E · Pilot | 7D | Trace both name paths in 846 and both answers, first visit and early exits in 401. Compare original, Blackberry and English dispatch, glyphs, choices, wait and return. Test neighbors, relocation and a reversible source edit before scaling. |
+| 7F · Events | 7E | Account for 3,072 slots, 2,725 nonempty records and 556 choice sites. Recompile all translations and verify actions, control flow, shared continuations, caller redirects and alternate views including 08C, 414, 51F, BAC, A77 and A8F. Track original writing by path. |
+| 7G · Interface | 7D–F | Rebuild character setup, fixed tables, variable pools, equipment, shops, help and menus. Test bounds, multi-page text, long names, cursor and cancel, transactions and gameplay state. |
+| 7H · Battle | 7D–G | Rebuild battle messages, commands and graphics. Compare targeting, statuses, results, growth, rewards, overflow and representative bosses against combat models and live captures. |
+| 7I · Special systems | 7F–H | Verify translated trade, army, court, tournament, character and minigame systems. Exercise entry, choices, cancellations, successes and failures. Check economy, flags and return state. Separate diagnostics. |
+| 7J · Graphics and endings | 7D–I | Check graphical writing, compression, palettes, title, tutorials, maps, openings, ending branches, final panels, staff and logo. Compare ordering, state and presentation. Verify private audio integrity. |
+| 7K · Completeness | 7F–J | Derive a separate Japanese consumer inventory. Reconcile all known text, control paths, graphical writing, original glyphs, 126 partial matches and eight control-only entries. Verify installed visibility or document an evidence-backed exception per item. |
+| 7L · Editorial | 7K | Check wording, speakers, names and terminology against source. Review positioning, timing, breaks, substitutions, clipping and the earlier polish queue. Log before and after, evidence and location for every correction. Test corrections. |
+| 7M · Parity | 7E–L | Compare all three images with Mesen and independent core evidence. Check original logic, timing, RNG and bidirectional disposable SRAM exchange, including name encoding, deletion, invalid saves and restored play. |
+| 7N · Routes | 7M | Exercise eight protagonist openings, linked routes, quests, difficult branches, persistence, final battles and endings. Pursue full controller playthroughs. Separate assisted, seeded and natural evidence. Publish a remaining human checklist. |
+| 7O · Independent review | 7A–N | Reconcile every change and owner, rerun isolated clean and warm builds and full suites, prove English production independence, generate and independently apply a local BPS and evaluate IPS. Document editing, dependencies, differences, limitations and six readiness decisions. |
 
-A useful first variant experiment would compare the two name-substitution paths in event 846 with the existing English build. That exercises text expansion, WRAM, rendering and return flow without assuming an 8 MiB layout for the original. Never infer a remaster correspondence from equal numeric IDs alone.
+**Exit conditions.** Require stock byte identity throughout, deterministic English output, source-level integration and explicit resource ownership. Resolve substantive ordinary-play omissions, regressions and unsafe edits. Keep counterexamples, measure observed behavior separately from static coverage and distinguish automated review from human approval. Keep all private inputs, captures and patches local. No staging, commit, merge or distribution.
+
+**7O result.** All fifteen milestones have [review evidence](docs/phase7-report.md#acceptance-by-milestone). The original Japanese output still matches byte for byte. The English edition passes the source, ROM, gameplay, media, emulator and patch gates. Use it for private playtesting with [separate saves and the correct mapper](docs/english.md#private-playtest). Human editorial approval, uninterrupted full-game playthroughs and release authorization remain outstanding.
+
+## Phase 8 · Remaster content and feature backports — proposed
+
+Requires successful English integration and separate authorization. Define each SFC behavior and its resource, performance and persistence constraints independently. Preserve both existing build targets. Equal record numbers alone do not establish correspondence.
 
 ## Cost and decision points
 

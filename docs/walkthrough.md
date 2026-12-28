@@ -1,5 +1,7 @@
 # First build and first change
 
+For the other build target, follow the [English setup and first private edits](english.md). The examples below use Japanese v1.1.
+
 Start in the project root. [The target](../README.md#target-fingerprint) is a headerless Japanese Rev 1 cartridge. All generated game data belongs in the ignored `build/` directory. The assembler, Python code and tests do not need a checkout of another game or translation.
 
 ## Install and verify

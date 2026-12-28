@@ -6,6 +6,10 @@
 
 **Earlier checkpoints** — [Phase 1](docs/phase1.md) has a working matching build, byte audit, negative tests and paired Mesen boot test. [Phase 2](docs/phase2.md) adds a bounded context-aware traversal and a controller-only route through Julian’s first dialogue. [Phase 3](docs/phase3.md) adds the Japanese event archive, two FD tables and an isolated in-game edit proof. [Phase 4](docs/phase4.md) completed the [native integration review](docs/integration.md) and [subsystem coverage report](docs/coverage.md). [Phase 5](docs/phase5.md) adds private resource reconstruction, a separate SPC700 link and a [bank and family audit](docs/resource-coverage.md).
 
+## English development
+
+Read the [English build and editing guide](docs/english.md) before importing anything. `make test-english` is the ROM-free suite. `make english` links the private sources with the verified Japanese build. `make english-check` audits and repeats that link. `make english-regression` exercises the unedited baseline with the additional historical controls and three emulator implementations. Consult the [assessment](docs/phase7-report.md) and [development log](docs/phase7.md) for expected differences. Preserve the historical input archive and separate evidence directories. Do not run reference generators in a sibling checkout.
+
 ## Private inputs
 
 Read an explicit path to a private dump and fail on any mismatch with the [target fingerprint](README.md#target-fingerprint). From this workspace the following read-only check works with the existing sibling layout.

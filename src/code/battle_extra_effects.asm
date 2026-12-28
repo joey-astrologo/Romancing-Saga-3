@@ -315,8 +315,11 @@ TryStatReductionAt27:
 TryStatReductionEnd:
 .ENDS
 
-; Read a three-byte row in FE:9798. Add the base, first stat sum
-; and half of the second. A roll at or below the total resists.
+; Read the base and first mask in a three-byte row at FE:9798.
+; Add the full sum and half of a second sum. Roll <= total resists.
+; SumResistanceStats returns X = battleActor. The second mask at
+; C2:C730 therefore comes from FE:979A + actor, in battle text CODE,
+; not from byte 2 of this row. Preserve these bytes when editing.
 .BANK 2 SLOT 0
 .ORG $C705
 .SECTION "RollExtraResistance" FORCE
@@ -340,7 +343,7 @@ RollExtraResistance:
     adc.b battleWorkWord
     sta.b battleWorkWord
     sep #$20
-    lda.l $FE979A,x
+    lda.l $FE979A,x   ; FE:B79A..BC1A in steps of $80
     sta.b battleWorkA
     jsr.w SumResistanceStats
     rep #$20

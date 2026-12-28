@@ -1,5 +1,7 @@
 # Private editing workshop
 
+For English, use the [private text and art workflow](english.md#editing). Keep its override files outside the stock workshop.
+
 Start from `make repack`. This verifies a stock link, creates read-only-by-convention family exports and re-encodes the exported data. Keep the originals intact. For a field's physical representation see [the generated reference](formats.md). Use `make workshop` to run all 15 additional fixed-record checks, the menu relocation and the controller dialogue proof. The [older suite](phase5.md) remains in `make resource-proof` and `make edit-proof`. All experiments are local and disposable.
 
 ## Change one value

@@ -1,5 +1,7 @@
 # Japanese routine guide
 
+The [English routine contracts](english.md#source-and-memory-contracts) cover additional selector, name, transaction, dialogue and combat paths. Keep those entry states separate from the Japanese contracts.
+
 Run `make routine-review` after the [private setup](../DEVELOPMENT.md). Open `build/phase6/routines.md` for a navigable contract guide and the CPU destination table. `build/phase6/routines.json` is the graph and evidence index. It is generated locally. Use hexadecimal addresses without punctuation. CPU addresses use the canonical HiROM bank even when execution used a mirror. Driver addresses are in ARAM.
 
 ## From a caller to a contract

@@ -93,9 +93,21 @@ def replay(core):
     t = 0
     function("init",None)()
     sram = (root/"seed").read_bytes()
-    path = root/"game.sfc"
+    # The 2014 Accuracy core supports an explicit board through game.meta.
+    # Opening a .bml directly instead uses file-backed saves and exposes
+    # no memory handles. Only that mode is restricted to picture checks.
+    board = config.get("board")
+    files = board == "files"
+    if board not in (None, "metadata", "files"):
+        raise ValueError("Unknown cartridge description")
+    if files:
+        if config["snapshots"]:
+            raise ValueError("File-backed mode cannot inspect memory")
+        (root/"save.ram").write_bytes(sram)
+    path = root/("game.bml" if files else "game.sfc")
+    meta = (root/"game.bml").read_bytes() if board == "metadata" else None
     buf = c.create_string_buffer(path.read_bytes())
-    game = Game(os.fsencode(path),None if info.path else c.addressof(buf),0 if info.path else len(buf)-1,None)
+    game = Game(os.fsencode(path),None if info.path else c.addressof(buf),0 if info.path else len(buf)-1,meta)
     if len(sram)!=8192:
         raise ValueError("Expected 8 KiB SRAM")
     if not function("load_game",B,c.POINTER(Game))(c.byref(game)):
@@ -105,11 +117,12 @@ def replay(core):
     function("set_controller_port_device",None,U,U)(0,1)
     size = function("get_memory_size",Size,U)
     memory = function("get_memory_data",P,U)
-    if size(0) != 8192 or not memory(0) or size(2) != 131072 or not memory(2):
-        raise ValueError(f"Expected libretro SRAM/WRAM buffers, got {size(0)}/{size(2)}")
-    c.memmove(memory(0),sram,len(sram))
-    if c.string_at(memory(0),8192) != sram:
-        raise ValueError("Initial SRAM mismatch")
+    if not files:
+        if size(0) != 8192 or not memory(0) or size(2) != 131072 or not memory(2):
+            raise ValueError(f"Expected libretro SRAM/WRAM buffers, got {size(0)}/{size(2)}")
+        c.memmove(memory(0),sram,len(sram))
+        if c.string_at(memory(0),8192) != sram:
+            raise ValueError("Initial SRAM mismatch")
     step = function("run",None)
     marks = set(config["snapshots"])
     keys = {int(f):v for f,v in config["buttons"].items()}
@@ -122,11 +135,14 @@ def replay(core):
                 (root/f"vram{t}").write_bytes(c.string_at(memory(3),65536))
     if errors or samples != frames.keys() or set(config["options"]) != seen:
         raise ValueError((errors,samples-frames.keys(),set(config["options"])-seen))
-    (root/"result.srm").write_bytes(c.string_at(memory(0),8192))
+    if not files:
+        (root/"result.srm").write_bytes(c.string_at(memory(0),8192))
     result = dict(core=info.name.decode(),version=info.version.decode(),fps=timing.fps,
                   region=function("get_region",U)(),options=sorted(seen),frames=frames)
     function("unload_game",None)()
     function("deinit",None)()
+    if files:
+        (root/"result.srm").write_bytes((root/"save.ram").read_bytes())
     (root/"response.json").write_text(json.dumps(result))
 
 

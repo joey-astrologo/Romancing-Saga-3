@@ -1,0 +1,554 @@
+[
+  {
+    "name": "Pilot",
+    "sha256": "8c19c71205e0f06b80fdfa044c84a2c91cf38f2db03f6c9392c748d7c43bba73"
+  },
+  {
+    "name": "Menus",
+    "sha256": "36aea6edaaac177906630da023e1cbecc9a5b6eb53f21579c7dd816c83c2b3b5"
+  },
+  {
+    "name": "Commands",
+    "sha256": "473f60784d08cef117f89546904ed2d9de904650d4ff83d295c2e4fd0bd41b5f"
+  },
+  {
+    "name": "Names",
+    "sha256": "fe17eff2683472a4dc5dc26c909220768b09126271082730547e8942428af189"
+  },
+  {
+    "name": "Roster",
+    "sha256": "59f9c206c08ccb4fe1d8569adefe4e1d5a936692c721f62d62c7403bb04b4b30"
+  },
+  {
+    "name": "Field",
+    "sha256": "2c6b9b92369502b8ffd831bc6729a76d4cbac1d607b4dd4d3e086a1fbecedc25"
+  },
+  {
+    "name": "Atlas",
+    "sha256": "1a56d0ae87709776a48939e26496b4d5eb0e05f2c713092a002f7f3efb848256"
+  },
+  {
+    "name": "Relay",
+    "sha256": "9db767a31d1fd9cfb865872a432fd7a5b6aaea4507a33341729260edc0aed2d8"
+  },
+  {
+    "name": "Harbor",
+    "sha256": "3790d338298169efe60f4b69c4b82a572440996f9a21f5048aef8703d1fa2c32"
+  },
+  {
+    "name": "Summit",
+    "sha256": "9555ba06888fe9bb929bd86f8cbfe4d70b90cb032d05844beaa29154658f3e5f"
+  },
+  {
+    "name": "Ridge",
+    "sha256": "2e9a7ff73490431111af48443bb2162258f148595a970a56b94e6aa726cb88ba"
+  },
+  {
+    "name": "Vale",
+    "sha256": "381ac2dc34062c5226988eacc4999bf2d47b5b94b13fb538f81afb4e372bbd5f"
+  },
+  {
+    "name": "Brook",
+    "sha256": "5ed604ec14a02613131edd0c43db96e622522acb6d91c7b19f13bade1409e2c9"
+  },
+  {
+    "name": "Grove",
+    "sha256": "942a4ab557bc0160935f057bf61a65001eb24cf49d0ed737d73396ee7039cb20"
+  },
+  {
+    "name": "Cedar",
+    "sha256": "42d6ff46c06e8547ed7eca6fe160a62b5d26240d655e9cc1d2711ba044a53a1c"
+  },
+  {
+    "name": "Maple",
+    "sha256": "86cefa13efda90d73b52b30c7e6d7c2a11bcb002aa126578588546c4d9ef9b55"
+  },
+  {
+    "name": "Willow",
+    "sha256": "5a3bc92592ded848221e6151ae3125f7452c6374d8ea45190079ada50d73986e"
+  },
+  {
+    "name": "Birch",
+    "sha256": "256dba80616d44a6b465fab1bed3f142adfc8940486c33a375714dbcb8834a63"
+  },
+  {
+    "name": "Aspen",
+    "sha256": "d040f1a5d406103f5252bf9ae3f67f778bac2f84eebdc0af74d7202b2b66cdff"
+  },
+  {
+    "name": "Linden",
+    "sha256": "2bccd31bf2c94a25dc048131f683fd8632695f73736b682c95d805cdba70466c"
+  },
+  {
+    "name": "Spruce",
+    "sha256": "0d7527efeccebd91783ba7a6d66ff3fe5e637c02d389c16cdec697c8defcf006"
+  },
+  {
+    "name": "Alder",
+    "sha256": "feeed773ae7de6553f39729eea4918d5e27b98368147c8cf29d4fe2503157541"
+  },
+  {
+    "name": "Rowan",
+    "sha256": "8f3339f39e014a994b900ffd7bb7f6bd70d3c9b8557c8d34c32f18ec145b8732"
+  },
+  {
+    "name": "Juniper",
+    "sha256": "3614487cf55ff44a6c673fb4ab2b2f9fc9303bd0ca86d6efef356d6c853ef4bc"
+  },
+  {
+    "name": "Juniper-Events",
+    "sha256": "dca88422335106fa7f6188bb6ce89d400d983aabc36f47530dab8e0e3dbbbe1e"
+  },
+  {
+    "name": "Azalea-ExHiROM",
+    "sha256": "41f0348c7daaf9ccb965db286b0f543cc15425ac01693bf972087b796b1ea197"
+  },
+  {
+    "name": "Iris-ExHiROM",
+    "sha256": "a3443179090b58302a8a4a4959e9a95e898940bc12139a52602745113f5e081d"
+  },
+  {
+    "name": "Lobelia-ExHiROM",
+    "sha256": "e6a300de25d469ad5d5497e9eba2f9009c67b10e7c046ce35cd80f3f901f7c08"
+  },
+  {
+    "name": "Primrose-ExHiROM",
+    "sha256": "2efd2de3668996806e56b911de04b3b2af9b7a8ba8dcd328f4201b65e27e0a26"
+  },
+  {
+    "name": "Rosehip-ExHiROM",
+    "sha256": "559cf4399b127e708ea5dc2accb964ace89b2d6e04d4f76cac43c4ba68038f31"
+  },
+  {
+    "name": "Redbud-ExHiROM",
+    "sha256": "27adfedeb9eee76e651d4f5af7762e00f39e1125faea7ad51a0fad7a2f9f24c0"
+  },
+  {
+    "name": "Verbena-ExHiROM",
+    "sha256": "613cb6295109b94597b9e955bdbdde18b4bf6309d13cb7ca70dc55864a0dc150"
+  },
+  {
+    "name": "Sundew-ExHiROM",
+    "sha256": "3c8607d7936cd9250c2f5c5170cf3d3dae67f9804c562728042f74cb053db608"
+  },
+  {
+    "name": "Jonquil-ExHiROM",
+    "sha256": "9853717c9d95d653ca85a65142bf2e5c5d9223257cdebb2430dd2fdebde5e23c"
+  },
+  {
+    "name": "Crocus-ExHiROM",
+    "sha256": "78d4b0f52185436f8640cd0834dd2a34740bd2a13fa721fbe501b3672f89ff9c"
+  },
+  {
+    "name": "Heather-ExHiROM",
+    "sha256": "01cee5132371be15e54de474c7be519442789c5cc2f095b3b170b0fc01561150"
+  },
+  {
+    "name": "Aster-ExHiROM",
+    "sha256": "c4c7c3e195bbf0825e0d1504123fc8d2c83c108f06a73b6344f8933a27f50cc9"
+  },
+  {
+    "name": "Petunia-ExHiROM",
+    "sha256": "c403c1cedcce64068d7c3e18f4ae4e987d46134f76f2ba3b48d654b7874ee2d4"
+  },
+  {
+    "name": "Anemone-ExHiROM",
+    "sha256": "b23a108e345b3c130f002abeafced23eac9b0f2ffb73d6f896ba95a59c440be1"
+  },
+  {
+    "name": "Nigella-ExHiROM",
+    "sha256": "d5c3071fa311d3a951a8bc72eaac2cc1a0e08eb3a35b474a9e37e38995e8284a"
+  },
+  {
+    "name": "Lavatera-ExHiROM",
+    "sha256": "41ea470e477e4b4ebf5e3cd4c542b908dbd84c3a4769bed911575cb513ec1f05"
+  },
+  {
+    "name": "Flax-ExHiROM",
+    "sha256": "644a4cda319c0ac49bb24b473ed5604631b62dcd6dc7974a3ffe61a55d0199b5"
+  },
+  {
+    "name": "Calendula-ExHiROM",
+    "sha256": "beecfab80bb908c1246ed76fbdf70664e56566822a22ba1119e16037175cdf19"
+  },
+  {
+    "name": "Alyssum-ExHiROM",
+    "sha256": "c750043a751d74630319a7239265e7a956a1c3569420e19a01fa9f61db90bc29"
+  },
+  {
+    "name": "Carnation-ExHiROM",
+    "sha256": "4acd8f5fea01e961a39a1065e75448098dfcc53181772efd6a14f16f6bc0164a"
+  },
+  {
+    "name": "Delphinium-ExHiROM",
+    "sha256": "2988228b8a11c2ab26e56eff42a0525f9787887de41b68b85b8bd99eee0086f5"
+  },
+  {
+    "name": "Periwinkle-ExHiROM",
+    "sha256": "6b0e76f3f3db93c4874ce1e99a50b559b997646ffa8740b0bfa389f8cd3874bc"
+  },
+  {
+    "name": "Dianthus-ExHiROM",
+    "sha256": "7e842e8f8606174c76faf6c104c8446b4b73176702acfa4be29897549636531d"
+  },
+  {
+    "name": "Fuchsia-ExHiROM",
+    "sha256": "973a20305f2db9c6b53155b566964ee8486ff6e70589c7793a323fb000a0e491"
+  },
+  {
+    "name": "Geranium-ExHiROM",
+    "sha256": "c95ce86d631e410b9e429c4b5210ccdad26701e1d11dfa536c3b257e51439b20"
+  },
+  {
+    "name": "Violet-ExHiROM",
+    "sha256": "f6df97cf83fb72ffe65f376b356b43066221093777a22567c0101ed64ec5466a"
+  },
+  {
+    "name": "Daisy-ExHiROM",
+    "sha256": "c475dc0ad06d1f08d85099e15059750603faaf1afb5494704c7ea77b1799556e"
+  },
+  {
+    "name": "Acacia-ExHiROM",
+    "sha256": "b149916675261a27effa574531b1d1b6f5cc5a5405e70656a6d3add648999c50"
+  },
+  {
+    "name": "Moss-ExHiROM",
+    "sha256": "dec615fd8fea2e1c872827210485e34c5af8d94964ef2eb048e8a025d5c51a5c"
+  },
+  {
+    "name": "Purslane-ExHiROM",
+    "sha256": "e87d14f2a46b9d6ad2942205536d3f6d484afd7f04a371816955bd6ba15cf181"
+  },
+  {
+    "name": "Tamarind-ExHiROM",
+    "sha256": "64b0a1b471a24e3c54168409898e65270e2dff35bb2c13420373d172618b61f5"
+  },
+  {
+    "name": "Hyssop-ExHiROM",
+    "sha256": "ec788a418658d326db4aab2f1018beb5992408bd244e8ca4fa7f4bae309107c8"
+  },
+  {
+    "name": "Gentian-ExHiROM",
+    "sha256": "d654ff7d85ea912ed9dab4e5f144763086a571db99449829e178cd70e06f8617"
+  },
+  {
+    "name": "Cardoon-ExHiROM",
+    "sha256": "fa1a9ffcfed241d03a119cb3fa881a6ac21a73c0617f3726f5e7622787a45cb8"
+  },
+  {
+    "name": "Cassava-ExHiROM",
+    "sha256": "c5e6b0418d84b10b8b279a58d0b854339017d91dffb38a71307f828395f4fef6"
+  },
+  {
+    "name": "Cherimoya-ExHiROM",
+    "sha256": "00475eb31525cfbcc7091644481c17ca77f3ef76a58219dceadaf298868b78c4"
+  },
+  {
+    "name": "Pomelo-ExHiROM",
+    "sha256": "8a793e0553396cc2fca352930057b290cd0e1c08429c78ceea1bd98e721b80a2"
+  },
+  {
+    "name": "Chamomile-ExHiROM",
+    "sha256": "dd28897e4d20d2687267b93ab532cc4d3ad7496b6565e1ab677321353cb64a77"
+  },
+  {
+    "name": "Celandine-ExHiROM",
+    "sha256": "78371768075ee2772accffa93759135559c7dc6daba9eeda375ff1c1f26e358a"
+  },
+  {
+    "name": "Cyclamen-ExHiROM",
+    "sha256": "fb0cbb1946d3a8a4f5d79f19ee3e00300fb4c01183af91230d35ec5afb50e83f"
+  },
+  {
+    "name": "Cornflower-ExHiROM",
+    "sha256": "29e53a8c4b0f359dde8e5b93bd917f57c52b2e0038739c49ff3a8ed016be5637"
+  },
+  {
+    "name": "Buttercup-ExHiROM",
+    "sha256": "981749b581421c1986fa27636b652945ecadc6d4fe9117be189f677f6c7349ad"
+  },
+  {
+    "name": "Snapdragon-ExHiROM",
+    "sha256": "e5ec11edb5b47846a9a9f27bcb3ad20039971ae8aa50942313c02a4a7da54738"
+  },
+  {
+    "name": "Nasturtium-ExHiROM",
+    "sha256": "7e17a0a0ad42bedd74a5d59036b73cbcf2ee525b52b213968cf07d4dc366be86"
+  },
+  {
+    "name": "Honeysuckle-ExHiROM",
+    "sha256": "fffd52d641ca9f99bdebb004545e84a25fceb36b6d08537a197413ea28f9ff27"
+  },
+  {
+    "name": "Gladiolus-ExHiROM",
+    "sha256": "0f4cb86ff99346fd855787b742404ac21de5e4b4727dcc899109c5fd234b84bb"
+  },
+  {
+    "name": "Camellia-ExHiROM",
+    "sha256": "f3861f3a955bef0c4ac5a7e8649ab167ed81694f0cdfe771dd7ba0085dfa68e9"
+  },
+  {
+    "name": "Gazania-ExHiROM",
+    "sha256": "d42ee6f1083dfb0feb7c1099cfc0fc63f02534fe36954b018f3be0fb74706126"
+  },
+  {
+    "name": "Arnica-ExHiROM",
+    "sha256": "b2b33265c3df0c1cb5f53c4150bcaccf12ec22579c27902886d6f9beca970b92"
+  },
+  {
+    "name": "Cleome-ExHiROM",
+    "sha256": "19eede1ec0450fbbece8682abb1b938146d3ec1d14b984d44fe6113c2fcb0ef5"
+  },
+  {
+    "name": "Cowslip-ExHiROM",
+    "sha256": "301c0a69cb1f72f4492202dc36dd56c6d125ad5731e60554be187134d4074498"
+  },
+  {
+    "name": "Bergenia-ExHiROM",
+    "sha256": "74dc2bcedab5a1dcad3174fe4f61b704afead5981dc539dd91e6640b066256f3"
+  },
+  {
+    "name": "Scilla-ExHiROM",
+    "sha256": "641dbd7b979d77ffca795c64805759818d7172e38d00be0aec7cb528c5c3712c"
+  },
+  {
+    "name": "Myrtle-ExHiROM",
+    "sha256": "ade7d075c104983ed0fb67d04970e72704556955d2273a6c4c3433fd120fd9ce"
+  },
+  {
+    "name": "Lantana-ExHiROM",
+    "sha256": "3e6dcc73141ae7c188978022c2dd777e749bb06ff830d070694f4701f74109cd"
+  },
+  {
+    "name": "Amaryllis-ExHiROM",
+    "sha256": "1a99864918e125d822b3173f180385c0b0b0126cb737bc27b51857f45a4d2bee"
+  },
+  {
+    "name": "Lobularia-ExHiROM",
+    "sha256": "6b59654c545c55c276344f6ad01db9c3261ecb51cf7a2a3ee98a213ef328c08d"
+  },
+  {
+    "name": "Caladium-ExHiROM",
+    "sha256": "10aa648ed4c70c2c20271ebc382ac390183f13d7dde08630dafe0dcfb84c1212"
+  },
+  {
+    "name": "Heliotrope-ExHiROM",
+    "sha256": "1f898009c2dfbb014dba3b37b4d61130a088538ad83372d920a9077323fa7df9"
+  },
+  {
+    "name": "Forsythia-ExHiROM",
+    "sha256": "0ac3981bbfda008d8ed59e50fe28a1b1912d9375c4da8bc07baa3b05f2833901"
+  },
+  {
+    "name": "Polyanthus-ExHiROM",
+    "sha256": "f02e8f07ba80c8fa34c9d4a0ad43220959ba4abab3edc8e02e9973d905200ffe"
+  },
+  {
+    "name": "Ageratum-ExHiROM",
+    "sha256": "d72129a47cd46b57fdde4f749b4b72bd5d04461bcad6328d853ffc0c9b662cd6"
+  },
+  {
+    "name": "Impatiens-ExHiROM",
+    "sha256": "7251ab2c1c20e3dd468a8e7cdb03877cbf3a055758b7658e9c12bea2a7034959"
+  },
+  {
+    "name": "Calathea-ExHiROM",
+    "sha256": "0991d22570b4e843fb13d63b6266d19b58455930224ba2e169550b9bf497fb40"
+  },
+  {
+    "name": "Asphodel-ExHiROM",
+    "sha256": "f69dac070715bc83f9c368793a34862ffac66dec4046cdd9a7beec8b88244215"
+  },
+  {
+    "name": "Wisteria-ExHiROM",
+    "sha256": "5bd958bbffee73534bf5c3fadd3ff70eecfd02d1859071511dc8edbc59779eb7"
+  },
+  {
+    "name": "Mimosa-ExHiROM",
+    "sha256": "f86236361d6bc8ed203db741d093382a0c6cbf9efeb618b5eaaca9d3ed4df829"
+  },
+  {
+    "name": "Oxalis-ExHiROM",
+    "sha256": "883fbc988c4d3654ef944a452def7e8b770b5cf33e415860048106589481eeb7"
+  },
+  {
+    "name": "Hollyhock-ExHiROM",
+    "sha256": "2d9b24aa50db51989c9efffc5ba6053e0d727a956687b62410a1cf68ab3de5e8"
+  },
+  {
+    "name": "Edelweiss-ExHiROM",
+    "sha256": "1caa554786024cd4147ce7dbfb284033ed062e80ca9b80fe334b0a87ee8d6445"
+  },
+  {
+    "name": "Snowdrop-ExHiROM",
+    "sha256": "f31af84bf206f2ed5bcb26370f7a2b04cd2e1de99aac13e0428c938d599035ae"
+  },
+  {
+    "name": "Meadowsweet-ExHiROM",
+    "sha256": "6b0cc9f57e56720607c1f920ce2940e47b0c18953aee7b3a980b3c5fddba13dd"
+  },
+  {
+    "name": "Starflower-ExHiROM",
+    "sha256": "088b1262ac250857d2cde103d18a75df870a4bd57da870251b441296ebe61c6e"
+  },
+  {
+    "name": "Bellflower-ExHiROM",
+    "sha256": "4827dd897dfdb4ad0c5eff828db2525866cad7ff60a694fee31f88772a940066"
+  },
+  {
+    "name": "Catmint-ExHiROM",
+    "sha256": "b34529c1f470c34007789b069e0b5cfd378bcdb0c7de4173d001d11f135bf123"
+  },
+  {
+    "name": "Feverfew-ExHiROM",
+    "sha256": "397979a9c0292aa3185cb9d2f73aa23a7be278ff179428ead15e09885fede47f"
+  },
+  {
+    "name": "Lunaria-ExHiROM",
+    "sha256": "bb9427c6b43e18cc24d1333ea2929c89d3c0284f916d618f7016d400592c14bc"
+  },
+  {
+    "name": "Vervain-ExHiROM",
+    "sha256": "a6ef513206564a27c679a08ff1655e1313d381f354a8f82e52529688381cc311"
+  },
+  {
+    "name": "Samphire-ExHiROM",
+    "sha256": "caceb8ece0caf5d62613d3317e579993c6e702f6ed3c17e21a97f848cb40ba93"
+  },
+  {
+    "name": "Seafoam-ExHiROM",
+    "sha256": "4f67aff9d8363f7b6dcad6501f6aaac93e34353ac94db7eba1bcb8115b219206"
+  },
+  {
+    "name": "Seagrass-ExHiROM",
+    "sha256": "2ba2b8ab86a3dcee4d35f78e60170a986f335beb8f64b18f63d91b52f091af56"
+  },
+  {
+    "name": "Begonia-ExHiROM",
+    "sha256": "f4acb181ba565618486ca568ad1eafe5831afe49c0db1a3e62b5f320b918743a"
+  },
+  {
+    "name": "Mullein-ExHiROM",
+    "sha256": "56fdc876e70edae7f902d67531c70445077279c1cce25e43018570536ab6bdc2"
+  },
+  {
+    "name": "Elder-ExHiROM",
+    "sha256": "e3c8e7e192c3ff1cbf79c48997111a1922edee989f0cd7a960aa1e23709455df"
+  },
+  {
+    "name": "Harebell-ExHiROM",
+    "sha256": "b56641112a6819970bea4ffbfc1407fcba974f87031685eb2fd9510b84ad6d26"
+  },
+  {
+    "name": "Goldenrod-ExHiROM",
+    "sha256": "59d48fe8e949c3463dbf9862a9848215207873ccfd503e340e277a9087342e2a"
+  },
+  {
+    "name": "Jacaranda-ExHiROM",
+    "sha256": "21393a7826e09fa0f0c8ab251e9a3b4abc7758f0ab65bd3e31bbd85b6d6d2122"
+  },
+  {
+    "name": "Peach-ExHiROM",
+    "sha256": "86f7219a0664a5813e2b7d4863378ff837e548c5071a1de2caf9bb34932ffaf8"
+  },
+  {
+    "name": "Bramble-ExHiROM",
+    "sha256": "b361b1e3310d7cd4c40fbc8b46bf47bdcebd6c6d59369160e95158659d348d17"
+  },
+  {
+    "name": "Thistle-ExHiROM",
+    "sha256": "3f5d33c9710af80abf41f059a0086fa84cc73c897eda043fb0f884dc9a1847f5"
+  },
+  {
+    "name": "Snowberry-ExHiROM",
+    "sha256": "629b98e227b22f2c44343ed27c10afd6e894fc5252f18d2d7ee697c8a5eceff6"
+  },
+  {
+    "name": "Honeydew-ExHiROM",
+    "sha256": "63b5de333fa2196f4f5ab7611922c59af10aef4f603a7f60109403d70b108b36"
+  },
+  {
+    "name": "Wintergreen-ExHiROM",
+    "sha256": "2e0b8c19e64487b2c0b0db6beaee2b8702fb2cc086b9c63bdc00295682ed03a3"
+  },
+  {
+    "name": "Locust-ExHiROM",
+    "sha256": "ef6c73fb2f252bebdba3b14c100e039f180066c4ae3ee01d7d4d611ab4d198e3"
+  },
+  {
+    "name": "Hickory-ExHiROM",
+    "sha256": "c889234cc8faad920adcddaac7344d1eae038789c3da816de95e51ba19acf173"
+  },
+  {
+    "name": "Mulberry-ExHiROM",
+    "sha256": "ea54f1d8583ed73b69dd1debcb1ec10720227f49095d3fa8c0f00d4d6ec0b70a"
+  },
+  {
+    "name": "Walnut-ExHiROM",
+    "sha256": "732b1b9691ff02961658a1c85444d5db5ac7d6f71858b98d862db2db0e9afac0"
+  },
+  {
+    "name": "Oak-ExHiROM",
+    "sha256": "de4ec279e50a3629e3d695a9ac787c3dc21ef7fe1e92dcb7b44e6a9014729745"
+  },
+  {
+    "name": "Pecan-ExHiROM",
+    "sha256": "cf48cc3efaf11f9997df7bde039f1662f718a66f394ce00ee54393d839b3b489"
+  },
+  {
+    "name": "Acorn-ExHiROM",
+    "sha256": "07804256e284de7d427fcf55b77e07bf7392165c3c76a27b2407c443a63a8eab"
+  },
+  {
+    "name": "Marula-ExHiROM",
+    "sha256": "859d736e20cd6801b478511a4287d814da8a6acbcb453f8f41818c6db2e46f10"
+  },
+  {
+    "name": "Guava-ExHiROM",
+    "sha256": "f878e1e0492170cbaad4c29e2f033f7001be158cbf422a617e7ab9702c2402bd"
+  },
+  {
+    "name": "Papaya-ExHiROM",
+    "sha256": "eb7ceb245995c4b6d0c7fdd1cadbdb09ec6f5d6991b9db4f70ee6cc0f2aa3e0f"
+  },
+  {
+    "name": "Lychee-ExHiROM",
+    "sha256": "cf4ff8fe06502508a64f523ab9834850ea560d21720392882540d3df8047d635"
+  },
+  {
+    "name": "Kiwi-ExHiROM",
+    "sha256": "4a116c3ef47a6477927988d5d349ef25f7d88995bcbcca1e8c8a11dfa6575bbb"
+  },
+  {
+    "name": "Apricot-ExHiROM",
+    "sha256": "a18e1ebf540b36cd36e77707a0e10160a209235dcf20c1e0e8a5d9dbec39e15b"
+  },
+  {
+    "name": "Plum-ExHiROM",
+    "sha256": "3ad1e0e3b8aeceb614eba63287f4f2ac8a7f1068eebf56df8a3d34fdd1cb4fd3"
+  },
+  {
+    "name": "Fig-ExHiROM",
+    "sha256": "736d07e4ce24ac76a0f5af8b83bdb0d535a7d382f22151646f7e59664f2ee7bf"
+  },
+  {
+    "name": "Citron-ExHiROM",
+    "sha256": "8bd6975fb13d6d58761e3740dfed6f0838316b9318ceda4be8e0929552bdb987"
+  },
+  {
+    "name": "Persimmon-ExHiROM",
+    "sha256": "9f15195743a49bb105c22eec2a05cfcacb0ed83347afe69f5a74b3994898ca92"
+  },
+  {
+    "name": "Medlar-ExHiROM",
+    "sha256": "a25b87361a7fbeb45dffb38caedcb2c0e4108c776933c380dab6b3d9ba29901a"
+  },
+  {
+    "name": "Damson-ExHiROM",
+    "sha256": "f3169b9b3f40283310d0b43d4ca8898e5e3c70ffbec70b0222e46d32fc75895d"
+  },
+  {
+    "name": "Blackberry-ExHiROM",
+    "sha256": "decd9d7fafe669a68df0338cb7ce60dd8381516642a06942067a2609ad2b506d"
+  }
+]

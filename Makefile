@@ -98,3 +98,244 @@ docs-check:
 .PHONY: review
 review: docs-check census native-review resource-review gameplay-review workshop cross-core animation-review clean-review
 	@$(PYTHON) -B -m tools.review.gate
+
+# Reference work is opt-in and runs in an isolated historical source tree.
+.PHONY: prepare-english-reference english-reference migration
+prepare-english-reference:
+	@$(PYTHON) -B -m english.audit.prepare stage
+
+english-reference:
+	@$(PYTHON) -B -m english.audit.history
+	@$(PYTHON) -B -m english.audit.prepare reference
+
+migration: english-reference
+	@$(PYTHON) -B -m english.audit.prepare collect
+	@$(PYTHON) -B -m english.audit.prepare trace early
+	@$(PYTHON) -B -m english.audit.prepare trace bridge opening
+	@$(PYTHON) -B -m english.audit.prepare trace middle
+	@$(PYTHON) -B -m english.audit.prepare trace bridge
+	@$(PYTHON) -B -m english.audit.prepare trace producers
+	@$(PYTHON) -B -m english.audit.prepare trace branches
+	@$(PYTHON) -B -m english.audit.index
+
+.PHONY: mapping mapping-check mapping-play test-english
+mapping: match
+	@$(PYTHON) -B -m english.build mapping link
+
+mapping-check: verify
+	@$(PYTHON) -B -m english.build mapping compare
+
+mapping-play: mapping-check
+	@$(PYTHON) -B -m english.replay
+
+test-english: check-files
+	@$(PYTHON) -B -m unittest discover -s english/tests -v
+
+.PHONY: english-import catalog-check renderer-probe
+english-import: match
+	@$(PYTHON) -B -m english.audit.modules
+	@$(PYTHON) -B -m english.audit.scripts
+	@$(PYTHON) -B -m english.catalog install
+
+catalog-check: verify
+	@$(PYTHON) -B -m english.catalog check
+
+renderer-probe: catalog-check
+	@$(PYTHON) -B -m english.audit.relocation
+
+# Private diagnostic only. Contains identified historical control products.
+.PHONY: english-plan english-candidate candidate-pilot
+english-plan: renderer-probe
+	@$(PYTHON) -B -m english.audit.prepare labels
+	@$(PYTHON) -B -m english.audit.placement
+	@$(PYTHON) -B -m english.audit.plan
+	@$(PYTHON) -B -m english.audit.native
+	@cmp translation/modules.json build/phase7/modules-plan.json
+	@$(PYTHON) -B -m english.audit.resources
+	@$(PYTHON) -B -m english.audit.army
+	@$(PYTHON) -B -m english.audit.resources army
+	@$(PYTHON) -B -m english.audit.hooks
+	@cmp translation/hooks.json build/phase7/hooks.json
+	@$(PYTHON) -B -m english.audit.techniques
+
+	@$(PYTHON) -B -m english.audit.prepare rowan
+	@$(PYTHON) -B -m english.audit.archives
+
+	@$(PYTHON) -B -m english.audit.candidate views
+	@$(PYTHON) -B -m english.audit.lettering
+
+	@$(PYTHON) -B -m english.audit.candidate type
+	@$(PYTHON) -B -m english.audit.partials
+
+	@$(PYTHON) -B -m english.audit.candidate parts
+	@$(PYTHON) -B -m english.audit.banners
+
+	@$(PYTHON) -B -m english.audit.candidate banners
+	@$(PYTHON) -B -m english.audit.windows
+
+	@$(PYTHON) -B -m english.audit.candidate windows
+	@$(PYTHON) -B -m english.audit.preview
+
+	@$(PYTHON) -B -m english.audit.candidate preview
+	@$(PYTHON) -B -m english.audit.panels
+
+	@$(PYTHON) -B -m english.audit.candidate panels
+	@$(PYTHON) -B -m english.audit.art
+
+	@$(PYTHON) -B -m english.audit.candidate render
+	@$(PYTHON) -B -m english.audit.bindings
+
+	@$(PYTHON) -B -m english.audit.candidate bindings
+	@$(PYTHON) -B -m english.audit.commands
+
+	@$(PYTHON) -B -m english.audit.candidate commands
+	@$(PYTHON) -B -m english.audit.controls
+
+	@$(PYTHON) -B -m english.audit.candidate controls
+	@$(PYTHON) -B -m english.audit.detail
+
+	@$(PYTHON) -B -m english.audit.candidate legacy
+	@$(PYTHON) -B -m english.audit.routes
+
+	@$(PYTHON) -B -m english.audit.candidate routes
+	@$(PYTHON) -B -m english.audit.directories
+
+english-candidate: verify
+	@$(PYTHON) -B -m english.audit.candidate
+
+candidate-pilot: english-candidate
+	@$(PYTHON) -B -m english.pilot_check candidate
+	@$(PYTHON) -B -m english.pilot_edit candidate
+
+.PHONY: english-art-reference
+english-art-reference:
+	@$(PYTHON) -B -m english.audit.prepare trace draw early
+	@$(PYTHON) -B -m english.audit.prepare trace draw bridge opening
+	@$(PYTHON) -B -m english.audit.prepare trace draw middle
+	@$(PYTHON) -B -m english.audit.prepare trace draw bridge
+	@$(PYTHON) -B -m english.audit.prepare trace draw producers
+	@$(PYTHON) -B -m english.audit.prepare trace draw branches
+
+.PHONY: english-resources english english-check english-fresh english-pilot
+english-resources: english-candidate
+	@$(PYTHON) -B -m english.audit.install
+
+english: match
+	@$(PYTHON) -B -m english.build english link
+
+english-fresh: match
+	@$(PYTHON) -B -m english.build english fresh
+
+english-check: verify
+	@$(PYTHON) -B -m english.build english compare
+
+english-pilot: english-check
+	@$(PYTHON) -B -m english.pilot_check english
+	@$(PYTHON) -B -m english.pilot_edit english
+
+.PHONY: english-repro
+english-repro: english-check
+	@$(PYTHON) -B -m english.reproduce
+
+.PHONY: english-fixtures english-saves english-models english-battles english-endings english-business
+english-fixtures:
+	@$(PYTHON) -B -m english.fixtures
+
+english-saves: english-check
+	@$(PYTHON) -B -m english.exchange
+	@$(PYTHON) -B -m english.custom
+	@$(PYTHON) -B -m english.media
+
+english-models: english-saves
+	@$(PYTHON) -B -m english.scenarios
+	@$(PYTHON) -B -m english.economy
+
+english-battles: english-check
+	@$(PYTHON) -B -m english.battles
+
+english-endings: english-check english-fixtures
+	@$(PYTHON) -B -m english.audit.prepare campaign endings
+	@$(PYTHON) -B -m english.audit.prepare campaign instrument ending
+	@$(PYTHON) -B -m english.audit.prepare scenes ship stories roll
+
+english-business: english-check
+	@$(PYTHON) -B -m english.audit.prepare campaign trading
+	@$(PYTHON) -B -m english.audit.prepare campaign market
+	@$(PYTHON) -B -m english.audit.prepare campaign coins
+	@$(PYTHON) -B -m english.audit.prepare campaign grid
+	@$(PYTHON) -B -m english.audit.prepare campaign instrument trade
+	@$(PYTHON) -B -m english.audit.prepare campaign instrument panels
+	@$(PYTHON) -B -m english.audit.prepare business
+
+.PHONY: english-finale
+english-finale: english-check
+	@$(PYTHON) -B -m english.finale
+
+.PHONY: english-journeys
+english-journeys: english-check english-fixtures
+	@$(PYTHON) -B -m english.trials
+	@$(PYTHON) -B -m english.journeys
+
+.PHONY: english-watch english-palace english-coverage
+english-watch: english-saves
+	@$(PYTHON) -B -m english.watch
+	@$(PYTHON) -B -m english.positions
+
+english-palace: english-check english-fixtures
+	@$(PYTHON) -B -m english.palace
+
+english-coverage: english-check accounting
+	@$(PYTHON) -B -m english.audit.prepare consumer
+	@$(PYTHON) -B -m english.coverage
+	@$(PYTHON) -B -m english.audit.prepare systems
+	@$(PYTHON) -B -m english.audit.residual
+
+.PHONY: english-loanne
+english-loanne: english-check english-fixtures
+	@$(PYTHON) -B -m english.loanne
+
+.PHONY: english-board english-accuracy english-patch english-editorial english-edits
+english-board: english-check
+	@$(PYTHON) -B -m english.board bundle
+
+english-accuracy: english-board english-fixtures
+	@$(PYTHON) -B -m english.board
+
+english-patch: english-check
+	@$(PYTHON) -B -m english.patch
+
+english-editorial: english-coverage
+	@$(PYTHON) -B -m english.audit.editorial
+
+english-edits: english-saves
+	@$(PYTHON) -B -m english.audit.edits
+
+# Private one-time import. Run prepare-english-reference first, in a
+# workspace with no prior reference. Keep the pinned checkout read-only.
+.PHONY: english-bootstrap
+english-bootstrap:
+	@$(MAKE) migration english-import english-art-reference english-plan english-resources
+	@$(MAKE) english english-check
+
+.PHONY: english-illustrations english-gallery english-audit english-regression
+english-illustrations: english-saves
+	@$(PYTHON) -B -m english.audit.soldier
+	@$(PYTHON) -B -m english.audit.pictures
+
+english-gallery: english-illustrations english-journeys english-loanne english-watch english-business english-endings
+	@$(PYTHON) -B -m english.audit.gallery
+
+english-audit: english-editorial english-journeys
+	@$(PYTHON) -B -m english.audit.reconcile
+	@$(PYTHON) -B -m english.audit.listings
+	@$(PYTHON) -B -m english.audit.outcomes
+	@$(PYTHON) -B -m english.audit.spell
+	@$(PYTHON) -B -m english.audit.radom
+
+# Run serially. As with review, use the unedited baseline. The historical
+# import, authenticated private fixtures and all three emulators are required.
+english-regression: test-english docs-check catalog-check english-check mapping mapping-play \
+                    english-accuracy english-patch english-edits english-pilot english-journeys \
+                    english-loanne english-palace english-models english-battles english-watch \
+                    english-finale english-business english-endings english-repro english-audit english-gallery
+	@$(PYTHON) -B -m english.audit.finish

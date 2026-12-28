@@ -1,5 +1,7 @@
 # Memory and register guide
 
+See [English memory use](english.md#source-and-memory-contracts) for ExHiROM aliasing, live text buffers, register widths and save hazards.
+
 All addresses and bit masks here are hexadecimal. Strides and counts in [the machine-readable map](../analysis/memory.json) are decimal. Each field lists its byte offset, width, storage type and interpretation. `count` repeats the structure at `stride` bytes. Unlisted bytes remain outside the field claims. For example, the event stack stores a three-byte cursor followed by an exclusive word limit, but its allocation alone cannot prove the safe recursion depth.
 
 ## Find an access

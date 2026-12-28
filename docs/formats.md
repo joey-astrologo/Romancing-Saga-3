@@ -1,5 +1,7 @@
 # Japanese data reference
 
+The [English source guide](english.md) describes the private field catalog, assembly recipes, placement ledger, resource edits and BPS output. The stock formats below remain unchanged.
+
 Run `make schema-review` after the [private build](../README.md). Open `build/phase6/schemas.md` for the field tables and links to readers. The companion `schemas.json` supports lookup by family, path, ID or consumer. These generated files stay local. The project tracks the [top-level definitions](../analysis/structures.json) and [nested definitions](../analysis/nested.json). Add a meaning only after reviewing the reader, record encoder and relevant tests. The generator rejects a path absent from the current release. All other fields are explicitly unresolved in this index.
 
 ## From a field to code

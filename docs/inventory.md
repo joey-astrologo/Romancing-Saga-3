@@ -1,5 +1,7 @@
 # Reusable evidence
 
+Phase 7 adds the [historical comparison](phase7.md) and [installation assessment](phase7-report.md). The imported materials remain private.
+
 [Findings](feasibility.md) · [Experiments](experiments.md) · [Development](../DEVELOPMENT.md)
 
 ## Translation project

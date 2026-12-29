@@ -60,6 +60,9 @@ def apply(inputs,edits):
 def sources(edits):
     inventory()
     source={key:read(RESOURCE/f"{key}.json")for key in ART}
+    # This command was absent from the archived translation. Keep its
+    # production wording editable without modifying the attested export.
+    source["windows"]["discard"]="Discard"
     apply(source,edits)
     source.update({key:read(PUBLIC/f"{key}.json")for key in ASSEMBLY})
     source["edges"]=True
@@ -93,6 +96,7 @@ panels prompt
 panels streak #
 lettering_art # 2 # 3
 windows labels # 3 # 1
+windows discard
 labels help # lines #
 labels menu aliases #
 labels menu bracket # 1

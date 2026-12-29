@@ -29,6 +29,28 @@ def face(font,stock,row):
     return paint(font,"mask",16*n,inset,text)[32*start:32*(start+count)]
 
 
+def inventory_command(font,sections,text):
+    # Item cells 2..4 used to fall through to the Japanese glyph reader.
+    # All D6 tables use independent 16-bit cell pointers. Share redundant
+    # blank cells in the ten-cell Tomahawk name, preserving its full width
+    # and all other pointers. Never overwrite a letter after a text edit.
+    items=sections[0x16a700][1]
+    name=sections[0x16ae00][1]
+    require(not any(items[4:10]),"Inventory command already mapped")
+    first=2*LOOKUP[0x16ae00]+18*32
+    blank=[i for i in range(10) if not any(name[first+i*32:first+(i+1)*32])]
+    require(len(blank)>=4,"Not enough blank name cells for Discard")
+    ink=paint(font,"mask",48,(48-font.size(text))//2,text)
+    for n,i in enumerate(blank[-3:]):
+        cell=first+i*32
+        offset=2*(18+i)
+        ref=pointer(0x16ae00+cell,local=0xd6)
+        require(name[offset:offset+2]==ref,"Unexpected name cell")
+        name[offset:offset+2]=pointer(0x16ae00+first+blank[0]*32,local=0xd6)
+        name[cell:cell+32]=ink[32*n:32*(n+1)]
+        items[4+2*n:6+2*n]=ref
+
+
 def render(font,stock,source):
     sections={}
     positions=set()
@@ -53,6 +75,8 @@ def render(font,stock,source):
             if dest is not None:
                 require(dest in positions,"Missing label")
                 sections[p][1][2*i:2*i+2]=pointer(dest,local=0xc0+(p>>16))
+    if "discard" in source:
+        inventory_command(font,sections,source["discard"])
     titles=bytearray(292)
     require(len(source["titles"])==31,"Incomplete panel titles")
     for i,(addr,n) in enumerate(source["titles"]):

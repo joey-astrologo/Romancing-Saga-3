@@ -2,6 +2,21 @@
 
 The two editions share one source tree. Start with the [Japanese toolchain](walkthrough.md) and the verified, unheadered Japanese v1.1 dump. The English target links additional WLA-DX modules and compiled translation records to that verified output. English edits never enter the stock link. [Engineering results](phase7-report.md) · [Investigation log](phase7.md) · [Playtest checklist](#private-playtest)
 
+## English menu update
+
+The December 29 build restores weapon names after closing a Skills list or equipping a technique. Inventory now says **Discard**, matching the remaster. Selecting that row sends the stack to storage subject to the original count limits. Press B to cancel. The command text is editable at `["windows","discard"]` in the resource overrides.
+
+| Standard English file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `rs3-en.bps` | 2,438,079 | `de0cd5be8be23042d8eccf244cc5c57ef735f6364c0556fefba701162ed19eb3` |
+| `rs3.sfc` | 8,388,608 | `11c9050306e47da1ecaae01da2ef6250f3a7f4a986344b81db8b36e13af174e0` |
+
+Use the patch on the clean Japanese source listed below. The English battery format remains 8 KiB. The [Phase 7 assessment](phase7-report.md) records the earlier release.
+
+Run `make english-menus` with `SFC_CORE` set to the Snes9x libretro library after building. The test starts Julian, removes his Broadsword, checks the highlighted label and cancellation, moves the sword to storage and opens Ellen's Skills. It compares the live category graphics with the English atlas after returning, entering Forget and switching party members.
+
+The return hook at C5:4051 reuses the entry upload before rebuilding the panel. The inventory renderer maps three D6 cells to Discard and shares blank name tiles to keep the table sizes fixed. The release audit dereferences all 28 Tomahawk name and help cells and checks them against the earlier translation.
+
 ## Build
 
 Use a private working directory. Make defaults to `private/roms/rs3-jp-v1.1.sfc`. An absolute `ROM` path overrides that choice. You can [restore the entire private directory](storage.md) before building.
@@ -155,7 +170,7 @@ The English gate checks one **unedited release candidate**. Each change of basel
 
 ## Private playtest
 
-Use a fresh profile, clean SRAM and the production hash in the [assessment](phase7-report.md). Keep Japanese, Blackberry and current English saves separate. Transfer only a copy of an 8,192-byte SRAM file after closing the emulator. Never exchange savestates between editions. Typed names can change appearance across languages. Retain the original file even if the game loads. Back up media outside build and cache directories.
+Use a fresh profile, clean SRAM and the [current production hash](#english-menu-update). Keep Japanese, Blackberry and current English saves separate. Transfer only a copy of an 8,192-byte SRAM file after closing the emulator. Never exchange savestates between editions. Typed names can change appearance across languages. Retain the original file even if the game loads. Back up media outside build and cache directories.
 
 1. Start from power-on with each hero. Try default, one-letter and eight-wide names. Check introduction, speaker, choices, recruitment order and first save. Continue a real save after a full restart.
 2. Follow an ordinary full route to the end. Record major quest choices, optional towns, party changes, equipment, inn/shop and forge use. Check both successful and refused transactions and cancellation.

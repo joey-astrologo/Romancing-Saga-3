@@ -165,7 +165,7 @@ def audit():
     size=sum(sum(v["groups"].values())for v in files.values())
     counts=dict(installed=installed,placements=placements,assembly=size,heads=len(heads),
                 split=len(split),widths=len(chains),transfers=Counter(t for p,q,t in direct))
-    require((installed,placements,size)==(392,2133,96166),"Review assembly population")
+    require((installed,placements,size)==(392,2135,96179),"Review assembly population")
     report=dict(english=sha(rom),counts=counts,files=files,widths=chains,split=split,direct=direct)
     (OUT/"listings.json").write_bytes(encoded(report))
     print("WLA listing reconciliation",counts)

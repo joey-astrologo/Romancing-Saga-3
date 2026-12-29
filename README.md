@@ -61,6 +61,8 @@ make english-check
 
 To regenerate the patch for an existing verified build, run `make english-patch`. Apply it only to an unmodified Japanese v1.1 dump. The English ROM already contains the translation.
 
+**Updating an earlier English copy** — Apply the [menu update](docs/english.md#english-menu-update) to a fresh, headerless Japanese v1.1 ROM. Back up your in-game save, keep the same English ROM filename and restart the emulator. Choose Continue to load your save. Avoid loading a save state made with the older ROM.
+
 ## Playtesting
 
 Open the English ROM in Mesen or Snes9x. For **bsnes2014 Accuracy v094**, run `make english-board` and follow the [board setup instructions](docs/english.md#verification-and-recovery). Its automatic mapping can crash during the first conversation.

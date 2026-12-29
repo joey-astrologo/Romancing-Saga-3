@@ -26,6 +26,12 @@ def relocate(p,n,areas=MOVES):
 
 
 def prepare(records):
+    # The nine-byte return routine shares the reserved gap after the
+    # Skills entry point. Its four-byte caller replaces stock code.
+    gap,=[r for r in records["partials"]["guards"] if r[1]==0x5da21d]
+    require(gap[2:4]==[35,0],"Unexpected Skills reserve")
+    gap[1]+=9
+    gap[2]-=9
     # Reserve ByteMiss inside Magnolia's original inter-routine padding.
     hole,=[x for x in records["detail"]["align"] if x[0]==0x5bf4e9]
     require(hole[1:]==[23,"magnolia_slots_more.edits"],"Spell guard allocation")
@@ -44,6 +50,9 @@ def prepare(records):
 def assembly(units):
     for unit in units:
         name=unit["file"]
+        if name=="hemlock_categories.asm":
+            unit["define"].append("RestoreCategories=1")
+            unit["placements"].extend([[0x5da21d,29,9],[0x54051,38,4]])
         if name=="dispatch_5b.asm":
             block,=[x for x in unit["placements"] if x[0]==0x5bf480]
             require(block[2]==105,"Unexpected Magnolia extent")

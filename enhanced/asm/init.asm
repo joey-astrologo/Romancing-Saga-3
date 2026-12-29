@@ -26,7 +26,7 @@ RegularQuestion:
 SaveQuestion:
     stz.b $48
     lda.w Setup
-    beq QuestionBlank
+    beq PublishQuestion
     inc.b $48
     phx
     phy
@@ -42,13 +42,38 @@ WriteQuestion:
     bne WriteQuestion
     ply
     plx
+PublishQuestion:
+    ; A VBlank can arrive during either text pass. Discard its stale
+    ; flag and release the completed $1DC0/$0440 transfer to the NMI.
+    stz.b $05
+    lda.b #$c0
+    sta.w $2b24
 QuestionBlank:
-    lda.b $05
-    beq QuestionBlank
+    lda.w $2b24
+    cmp.b #$ff
+    bne QuestionBlank
     stz.b $05
     lda.b $4c
     sta.b $08
     lda.b #$12
+    rtl
+
+; Empty spans columns 14..16 across the top and bottom clear rows.
+; Widen both left margins for setup only. An occupied row has vitals
+; to the left of column 16 that must survive ordinary confirmation.
+QuestionMargin:
+    lda.w Setup
+    beq OccupiedMargin
+    lda.b #14
+    sta.b $06
+    lda.b #4
+    bra SetMarginWidth
+OccupiedMargin:
+    lda.b #16
+    sta.b $06
+    lda.b #2
+SetMarginWidth:
+    sta.b $0c
     rtl
 
 ; D=1E00. Only an ordinary live game can request first use. Recompute

@@ -16,7 +16,7 @@ WORKER = Path(__file__).with_name("worker.py")
 
 
 def play(end,buttons,marks=(),photos=(),*,seed=ERASED,raw=None,edits=None,core=None,mode=None,field=None,
-         audio=False):
+         audio=False,vram=False):
     raw = image() if raw is None else raw
     core = Path(core or cores.library()).resolve()
     require(core.is_file() and len(seed)==MEDIA and len(raw)==8388608 and
@@ -42,5 +42,7 @@ def play(end,buttons,marks=(),photos=(),*,seed=ERASED,raw=None,edits=None,core=N
                       save=(home/"result.srm").read_bytes())
         for field,prefix,times in (("ram","memory",marks),("video","frame",photos),("media","save",marks)):
             report[field] = {f:(home/f"{prefix}{f}").read_bytes() for f in times}
+        if vram:
+            report["vram"] = {f:(home/f"vram{f}").read_bytes() for f in marks}
         require(len(report["save"])==MEDIA,"Truncated file")
         return report

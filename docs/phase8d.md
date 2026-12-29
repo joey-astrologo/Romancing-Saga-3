@@ -130,7 +130,20 @@ Mesen recorded the following intervals between the C5:ED20 save call and C5:ED24
 
 The full-board trace covers 9,410 frames, including title input, the opening, a confirmed overwrite and return. The lowest stack write in that test was 1F3D. The first-use, restart and reload traces cover 9,081, 9,060 and 1,650 frames respectively with a low of 1F3F. All four observed the expected calling conventions, input polling, APU traffic and no unexpected sampled workspace owners. The title uses queued 2,048-byte and 128-byte transfers. The separate power probe measured 37 NMIs in the single-page overwrite case. These are observations on generated boards. The synchronous menu delay is visible and the player should wait for the save notice.
 
+## December 29 menu update
+
+Enhanced includes the [standard English fixes](english.md#english-menu-update) and a separate correction for first use on randomized SRAM. Previously a video interrupt could upload the overwrite text while the game was still replacing it with the initialization warning. The renderer now leaves transfer B idle until the final pixel is ready, then waits for the upload to complete. It clears the entire Empty label for setup only. Cancelling restores the selected row. Setup still defaults to No and requires positive confirmation before any write.
+
+The RS3N v5 format, inheritance rules, and ordinary overwrite choices are unchanged. Build both editions, set `SFC_CORE` to Snes9x and run `make enhanced-menus` to check the three setup rows, warning graphics, cancellation and ordinary confirmation. Run `python3 -B -m enhanced.tests.integration` to verify the two independent patches against the original Japanese ROM with `ROM` set to its path.
+
+| Enhanced file | SHA-256 |
+| --- | --- |
+| `rs3-enhanced.sfc` | `0ad1db1274a34cf22d66765717b203463c1dfd1d72e8f3470e0de548e22807d0` |
+| `rs3-enhanced.bps` | `da720c4e52026340280e4591b2649d5dad21ac2cc912d85d44d577639877bc5a` |
+
 ## Combined local candidate
+
+The following checksums and full-suite results describe the earlier 8F3 build before the menu update.
 
 The [8F3 candidate](phase8f.md) adds the first-save prompt, item changes and four testable accessories to the 8E3b link. The independent [integration check](../enhanced/tests/integration.py) compares all three builds and applies each patch to clean Japanese Rev 1. Run `python3 -B -m enhanced.tests.integration` after building English and Enhanced. The 8E3b Enhanced image began with SHA-256 `7ef01dfb00ca`. It used 12,627 bytes in bank 4D. Both versions use the same v5 page format.
 

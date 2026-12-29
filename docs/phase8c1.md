@@ -18,7 +18,7 @@ On `phase8-remaster`, the [8.1 projections](../research/baseline.json) reproduce
 | Integrated English 8 MiB ROM | `44b222d1e104e456519f14ead5803641cd0efb63c402b5ea513f420b4704fedd` |
 | English BPS | `9eb993a0b05657542f63ba8c9149475e27297ed189e680fbb0118d3c3516dab3` |
 
-The [allocation manifest](../research/c1/allocation.json) also pins the normalized English ownership ledger, including each interval digest. It specifies half-open physical intervals in hex. The table below uses **inclusive CPU addresses**. These three low windows each have one bus representation. Their upper-bank counterparts C0, C4 and CD point to the primary ROM. The low halves of 00, 04 and 0D have system devices or other non-ROM mappings. The [decoder](../english/layout.py) was checked on all 256 possible banks at both ends of each trial.
+These are the original research hashes. The [English menu update](english.md#english-menu-update) supersedes them. The [allocation manifest](../research/c1/allocation.json) now pins the normalized English ownership ledger, including each interval digest. It specifies half-open physical intervals in hex. The table below uses **inclusive CPU addresses**. These three low windows each have one bus representation. Their upper-bank counterparts C0, C4 and CD point to the primary ROM. The low halves of 00, 04 and 0D have system devices or other non-ROM mappings. The [decoder](../english/layout.py) was checked on all 256 possible banks at both ends of each trial.
 
 ## Selection and ownership
 
@@ -90,11 +90,11 @@ The [synchronous check](../research/c1/synchrony.py) captures WRAM and VRAM at t
 
 ## Updated budget
 
-The [bank-by-bank report](phase8c1-banks.md) preserves the [8.1 ownership audit](phase8-banks.md). Primary English owners remain 4,037,917 stock, 155,149 other and 1,238 padding bytes. All figures below partition the **second** 4 MiB once.
+The [bank-by-bank report](phase8c1-banks.md) preserves the [8.1 ownership audit](phase8-banks.md). Primary English owners remain 4,037,913 stock, 155,153 other and 1,238 padding bytes. All figures below partition the **second** 4 MiB once.
 
 | Class | Bytes | Decision |
 | --- | ---: | --- |
-| English owners, replicas and explicit padding | 2,130,181 + 133,318 + 13,624 | Preserve. No credit for compressibility or padding. |
+| English owners, replicas and explicit padding | 2,130,190 + 133,318 + 13,615 | Preserve. No credit for compressibility or padding. |
 | Protected mirrors and unavailable windows | 1,351,464 | 14 protected bytes, 1,099,596 high alias, 186,318 mapper risk and 65,536 hidden. Some are mandatory. Others lack sufficient evidence. |
 | Item dictionary growth | 24,576 | Keep 43:0000–5FFF for English edits. |
 | Other screened mirrors | 469,717 | Still unresolved and fragmented. |

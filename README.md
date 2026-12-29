@@ -61,6 +61,8 @@ make english-check
 
 To regenerate the patch for an existing verified build, run `make english-patch`. Apply it only to an unmodified Japanese v1.1 dump. The English ROM already contains the translation.
 
+**Updating an earlier English copy** — Apply the [menu update](docs/english.md#english-menu-update) to a fresh, headerless Japanese v1.1 ROM. Back up your in-game save, keep the same English ROM filename and restart the emulator. Choose Continue to load your save. Avoid loading a save state made with the older ROM.
+
 ### Enhanced · New Game+ preview
 
 With the same inputs as English, run the following from the project root.

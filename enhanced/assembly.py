@@ -44,7 +44,12 @@ def install_hooks(plan,labels):
     hook("SaveCursor",0xc57f23,"af016030","MenuCursor")
     hook("SavePermission",0xc58095,"a5dc0a85380a1865386905854c","PermitRow","f0072060f38275ffea")
     hook("SetupChoice",0xc580a2,"a5dc3a8507a9028506","QuestionRoute","f00d8506ea")
+    # Keep transfer B idle while drawing the English question. The regular
+    # SaveQuestion path and the first-use path both publish the low byte last.
+    plan.hook("StageQuestion",0xc580bc,bytes.fromhex("a9c01d"),bytes.fromhex("a9ff1d"),
+              "enhanced/assembly.py","SaveQuestion",owner="entries_c5_0580BC",shadow="Shadow_4580BC")
     hook("SetupLabel",0xc580d4,"2055f9a54c8508a912","SaveQuestion","eaeaeaeaea")
+    hook("SetupMargin",0xc580f5,"a9108506a902850c","QuestionMargin","eaeaeaea")
     hook("DefaultAnswer",0xc58126,"6448",None,"eaea")
     hook("SetupCancel",0xc58236,"a5dc3a8506","CancelQuestion","ea")
     hook("LoadCursor",0xc58397,"af016030","MenuCursor")

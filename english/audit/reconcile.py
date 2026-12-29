@@ -50,6 +50,18 @@ def reason(row,old,new):
                 return label
     if name=="TournamentPositions":
         return "Zweig positions"
+    if name=="Window_item_stats_16A700":
+        require(old[a:a+4]==new[a:a+4] and old[a+10:z]==new[a+10:z]
+                and old[a+4:a+10]==bytes(6),"Unexpected item label change")
+        return "Discard command"
+    if name=="Window_tomahawk_16AE00":
+        # Check what the renderer actually fetches through every pointer.
+        def cells(rom):
+            for p in range(a,a+56,2):
+                start=0x160000+int.from_bytes(rom[p:p+2],"little")
+                yield rom[start:start+32]
+        require(list(cells(old))==list(cells(new)),"Changed Tomahawk name or help")
+        return "share blank cells for Discard"
     if k=="battle-strip" and 0x2f7500<=a<z<=0x2f7600:
         return "preserve wipe and actor art"
     if k=="names":
@@ -65,6 +77,10 @@ def reason(row,old,new):
     if k=="name-cells"and a==0x2f8230:
         return "preserve troop record"
     if k=="assembly":
+        if src=="hemlock_categories.asm":
+            require((a,z) in ((0x54051,0x54055),(0x5da21d,0x5da226)),
+                    "Unexpected Skills entry change")
+            return "restore Skills category atlas"
         if src=="dispatch_5b.asm" and a==0x5bf480:
             expected=bytearray(old[a:z])
             require(z==0x5bf4ed and expected[-4:]==bytes(4),"Magnolia alignment")
@@ -105,7 +121,7 @@ def compare(old,new,ledger):
         mask[a:z]=delta
         changes.append(dict(start=a,end=z,name=n,reason=label,bytes=sum(delta),
                             before=sha(old[a:z]),after=sha(new[a:z])))
-    require(len(changes)==152 and sum(mask)==18131,"Review the release delta")
+    require(len(changes)==158 and sum(mask)==18281,"Review the release delta")
     return changes,mask
 
 

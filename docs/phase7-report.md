@@ -2,7 +2,7 @@
 
 [Development guide](english.md) · [Investigations and controls](phase7.md) · [Japanese review](phase6.md)
 
-This assessment concerns the private English translation of Japanese v1.1 on the phase7/english branch. Remaster additions require a separate project decision.
+This assessment records the original Phase 7 translation of Japanese v1.1. See the [English menu update](english.md#english-menu-update) for the current patch, checksums and regression test.
 
 ## Decision
 

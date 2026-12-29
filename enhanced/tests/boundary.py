@@ -52,7 +52,7 @@ end)
 
 def main():
     image = identity()
-    require(sha(image)=="f2d682318d8972610d5afda7c58e670303de42286c3d10996b280e4fb4a32a7f",
+    require(sha(image)=="9bc6f9852963c903a6071f4ee97bc665b8bbf43a582c70be7e86d2a09de5a0fc",
             "Changed identity-only control")
     with ThreadPoolExecutor(4) as pool:
         runs = list(pool.map(observe,[(i,image) for i in range(8)]))

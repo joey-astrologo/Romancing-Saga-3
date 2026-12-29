@@ -4,7 +4,7 @@
 
 **Stay within 8 MiB.** The existing translation has enough promising leads to justify a small allocation proof. Current approved additional storage is **0 ROM bytes, 0 persistent SRAM bytes and no globally free WRAM or video range established**. Measurements below apply to the unedited inputs only. New equipment names alone can move a dictionary and change the plan.
 
-See the subsequent [8C1 proof](phase8c1.md) and [reconciled expansion budget](phase8c1-banks.md) for the experimental reservation. This page retains the reproducible 8.1 baseline.
+See the subsequent [8C1 proof](phase8c1.md) and [reconciled expansion budget](phase8c1-banks.md) for the experimental reservation. The current tables include the [English menu update](english.md#english-menu-update). The return hook uses four bytes in C5 and nine previously reserved bytes in 5D. The available trial windows are unchanged.
 
 ## Physical accounting
 
@@ -12,10 +12,10 @@ See the subsequent [8C1 proof](phase8c1.md) and [reconciled expansion budget](ph
 
 | Bytes | Japanese 4 MiB | English first 4 MiB | English second 4 MiB |
 | --- | ---: | ---: | ---: |
-| Identical stock under shared ownership | — | 4,037,917 | 1,917,181 |
+| Identical stock under shared ownership | — | 4,037,913 | 1,917,181 |
 | Explicit English copies of the modified primary | — | 0 | 133,318 |
-| English padding | — | 1,238 | 13,624 |
-| Other English owners, including headers | — | 155,149 | 2,130,181 |
+| English padding | — | 1,238 | 13,615 |
+| Other English owners, including headers | — | 155,153 | 2,130,190 |
 | CPU / SPC instructions | 434,412 / 6,912 | — | — |
 | Event bodies / ends | 139,257 / 6,144 | — | — |
 | Primary resources / explicit replicas | 2,934,082 / 18,763 | — | — |
@@ -65,7 +65,7 @@ Raw byte triples include graphics and instruction boundaries. Equating them with
 | --- | --- | --- |
 | Native-format LZ round trip in Python | PartyFull, CaptainGlyphs and Help 46–4B total 277,804 bytes, compressed to 70,514, gross reduction 207,290. | [Codec](../tools/resources/packing.py) verifies byte recovery. The current consumers may require random access. Prove size limit, independent pages, offsets, scratch, decoder compatibility and menu latency. A 64,000-byte resource cannot simply expand into a live bank. |
 | 16-byte dictionary estimate | Per-resource distinct blocks plus two-byte indexes would total 132,374, gross reduction 145,430. | Model only, no native timing test. Reuse an indexed glyph reader where shapes match. Check aligned DMA and references after moving all consumers. Savings overlap the LZ experiment. |
-| Shared replicas, padding and relocation | 133,318 replica bytes and 14,862 padding bytes exist. Zero approved. | Prefer redirecting a complete, named, bank-independent owner with proved consumers. A local word, replicated upper-bank call or fall-through can require both copies. Do not spend the same space twice. |
+| Shared replicas, padding and relocation | 133,318 replica bytes and 14,853 padding bytes exist. Zero approved. | Prefer redirecting a complete, named, bank-independent owner with proved consumers. A local word, replicated upper-bank call or fall-through can require both copies. Do not spend the same space twice. |
 | Additional maps | Round-tripped real SFC map descriptors and unpatched layer sources with matching primary dimensions. For 17 matching target sizes, weighted medians sum to 19,434 bytes before sharing. | Excludes novel art, patches, event bodies and ten large rooms without exact analogues. No automatic remaster-to-SFC conversion. |
 
 Map sample counts and **medians / 90th percentiles in bytes** are 32×64 (75, 415/681), 64×64 (338, 628/1,210), 64×96 (43, 1,297/2,639), 96×64 (33, 1,073/2,088), 96×96 (26, 1,278/1,907). For the ten 128×96 maps, a simple area scale from 96×96 suggests about 17–26 KiB combined. Treat it as a sensitivity check only. Geometry, new tiles and trigger density dominate. Validate by encoding an actual large floor before budgeting the rest.

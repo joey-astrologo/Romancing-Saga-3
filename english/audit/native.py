@@ -8,11 +8,11 @@ from english.build import ROOT, OUT as BUILD
 from english.native import MODULES, original
 from .history import OUT, REFERENCE, read, emit
 
-# The historical compilation is pinned in modules.rebuild. These five
+# The historical compilation is pinned in modules.rebuild. These
 # sources gained conditional addresses. Require the original branch of
 # each to regenerate *all* the original bytes including unplaced ranges.
 ADAPTED={"action_birch.asm","action_linden.asm","camp_willow.asm",
-         "inventory.asm","wallet_english.asm"}
+         "inventory.asm","wallet_english.asm","hemlock_categories.asm"}
 
 
 def recipe(plan):

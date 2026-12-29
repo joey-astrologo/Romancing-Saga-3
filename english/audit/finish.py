@@ -6,8 +6,8 @@ from ..resources import changes
 from ..patch import apply
 from .history import OUT as ARCHIVE, BB
 
-EN="44b222d1e104e456519f14ead5803641cd0efb63c402b5ea513f420b4704fedd"
-BPS="9eb993a0b05657542f63ba8c9149475e27297ed189e680fbb0118d3c3516dab3"
+EN="11c9050306e47da1ecaae01da2ef6250f3a7f4a986344b81db8b36e13af174e0"
+BPS="de0cd5be8be23042d8eccf244cc5c57ef735f6364c0556fefba701162ed19eb3"
 REVIEW={
     "audio":"Relocated. Compare protected originals, mirrors and C6 callers.",
     "owners":"Preserve movie terminators, palette, actor and map data. Check final movie clock.",
@@ -61,9 +61,9 @@ def assess():
     reasons=Counter()
     for row in ledger["changes"]:
         reasons[row["reason"]]+=row["bytes"]
-    require(sum(reasons.values())==18131,"Unclassified divergence")
+    require(sum(reasons.values())==18281,"Unclassified divergence")
     listing=get("listings","english")["counts"]
-    require(listing["assembly"]==manifest["sizes"]["assembly"] and listing["heads"]==41843,"WLA population")
+    require(listing["assembly"]==manifest["sizes"]["assembly"] and listing["heads"]==41848,"WLA population")
     field=get("coverage","rom")
     require(len(field["slots"])==sum(field["groups"].values())==3072 and field["groups"]["empty"]==347
             and field["choices"]["original"]==556 and field["stats"]["bytes"]==manifest["sizes"]["event"]

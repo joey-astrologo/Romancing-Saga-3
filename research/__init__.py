@@ -9,7 +9,7 @@ OUT = Path("build/phase8")
 PRIVATE = Path("private")
 PIN = {
     "build/rs3.sfc": SHA256,
-    "build/english/english/rs3.sfc": "44b222d1e104e456519f14ead5803641cd0efb63c402b5ea513f420b4704fedd",
+    "build/english/english/rs3.sfc": "11c9050306e47da1ecaae01da2ef6250f3a7f4a986344b81db8b36e13af174e0",
     "private/remaster/Managed/Assembly-CSharp.dll": "475ec7b92a82b4b2f1bf745e13e696d87cf24585ece1b4dfc202d3354283b44f",
     "private/reference/work/rs3.sqlite": "a75c6abd6d2b5a612c860ba8b0531cbdbf1f5dd965c0a9d3eaec4612cd90f68d",
     "private/remaster/StreamingAssets/data.idx": "109e57c9c55d109bbb0a38467a718e4579bff5a4626be7d22b989ed31e358c15",

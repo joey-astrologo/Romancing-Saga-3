@@ -232,6 +232,10 @@ english-fresh: match
 english-check: verify
 	@$(PYTHON) -B -m english.build english compare
 
+.PHONY: english-menus
+english-menus: english-check
+	@$(PYTHON) -B -m english.menu_checks
+
 english-pilot: english-check
 	@$(PYTHON) -B -m english.pilot_check english
 	@$(PYTHON) -B -m english.pilot_edit english
@@ -337,7 +341,7 @@ english-audit: english-editorial english-journeys
 
 # Run serially. As with review, use the unedited baseline. The historical
 # import, authenticated private fixtures and all three emulators are required.
-english-regression: test-english docs-check catalog-check english-check mapping mapping-play \
+english-regression: test-english docs-check catalog-check english-check english-menus mapping mapping-play \
                     english-accuracy english-patch english-edits english-pilot english-journeys \
                     english-loanne english-palace english-models english-battles english-watch \
                     english-finale english-business english-endings english-repro english-audit english-gallery
@@ -419,8 +423,12 @@ test-enhanced: check-files
 enhanced-repro: verify
 	@$(PYTHON) -B -m enhanced.tests.clean
 
+.PHONY: enhanced-menus
+enhanced-menus: enhanced-check
+	@$(PYTHON) -B -m enhanced.tests.menus
+
 # Recreate disposable media before testing any consumer of those fixtures.
-enhanced-regression: enhanced-check
+enhanced-regression: enhanced-check enhanced-menus
 	@$(PYTHON) -B -m enhanced.tests.rescue
 	@$(PYTHON) -B -m enhanced.tests.safety
 	@$(PYTHON) -B -m enhanced.tests.power

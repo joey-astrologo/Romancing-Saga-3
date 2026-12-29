@@ -8,7 +8,7 @@ from zlib import crc32
 from tools.cartridge import fixture, require
 from enhanced import ENGLISH, OUT, PATCH, ROM, ROOT
 
-ENGLISH_PATCH = "9eb993a0b05657542f63ba8c9149475e27297ed189e680fbb0118d3c3516dab3"
+ENGLISH_PATCH = "de0cd5be8be23042d8eccf244cc5c57ef735f6364c0556fefba701162ed19eb3"
 
 
 def digest(data):

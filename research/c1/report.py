@@ -8,7 +8,7 @@ from . import HERE, OUT, ROOT, SOURCE, WINDOWS, encoded, inputs, read, require, 
 from .pages import PAGE, cores, verify_map
 from .reserve import POLICY, TRIAL, plan, probe, rows
 
-PATCH = "9eb993a0b05657542f63ba8c9149475e27297ed189e680fbb0118d3c3516dab3"
+PATCH = "de0cd5be8be23042d8eccf244cc5c57ef735f6364c0556fefba701162ed19eb3"
 FILES = ("references","campaign","openings","matrix","displays","synchrony","planes","play","timing","pages","negative")
 
 

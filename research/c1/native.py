@@ -6,6 +6,7 @@ import tempfile
 
 from english.assembler import assemble
 from english.layout import HEADERS
+from tools import mesen as profiles
 from . import ROOT, read, require, seal, variant
 
 START = """sei
@@ -67,5 +68,5 @@ def mesen():
 def run(p,script):
     (p/"probe.lua").write_text(script)
     proc = subprocess.run([mesen(),"--testrunner","--timeout=30",p/"game.sfc",p/"probe.lua"],
-                          env=environment(p),cwd=p,capture_output=True,timeout=45)
+                          env=profiles.environment(p,TMPDIR=str(p)),cwd=p,capture_output=True,timeout=45)
     require(proc.returncode==0, (proc.stdout+proc.stderr)[-640:].decode(errors="replace"))

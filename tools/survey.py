@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from . import frontier
+from . import frontier, mesen
 from .audit import listing
 from .cartridge import BANK, BASE, bus, physical, require, sha, verify
 from .flow import Graph, Instruction, OPS, State, length, local
@@ -16,22 +16,25 @@ from .pilot import reassemble
 
 
 def capture(image, script, folder, refresh=False, opening=False, *, fixture=False, scenario=None, timeout=60,
-            seed=None, save=False, sram=None):
+            seed=None, save=False, sram=None, power="Random"):
     verify(image)
     return _capture(image,script,folder,refresh,opening,fixture=fixture,scenario=scenario,timeout=timeout,
-                    seed=seed,save=save,sram=sram)
+                    seed=seed,save=save,sram=sram,power=power)
 
 
 def _capture(image, script, folder, refresh=False, opening=False, *, fixture=False, scenario=None, timeout=60,
-             seed=None, save=False, sram=None):
+             seed=None, save=False, sram=None, power="Random"):
     """Shared runner. Only the separate private edit proof supplies a non-stock image."""
     exe = Path(os.getenv("MESEN_BIN") or
                "/Applications/Mesen.app/Contents/MacOS/Mesen").expanduser().resolve()
     require(exe.is_file(), "Set MESEN_BIN to the Mesen executable")
     route = "julian" if opening else "boot65"
     controls = script.with_name("julian.lua").read_bytes() if opening else b""
-    key = dict(controls=sha(controls), rom=sha(image), script=sha(script.read_bytes()), emulator=sha(exe.read_bytes()),
+    key = dict(profile='isolated-v1', controls=sha(controls), rom=sha(image), script=sha(script.read_bytes()), emulator=sha(exe.read_bytes()),
                route=route, seed="cold", inputs="controller" if opening else "none")
+    if power != "Random":
+        require(fixture and seed is None and sram is None, "Only cold fixtures may select the initial fill")
+        key["power"] = power
     if scenario:
         require(not opening, "A scenario supplies its own controls")
         route = key["route"] = scenario
@@ -77,7 +80,7 @@ def _capture(image, script, folder, refresh=False, opening=False, *, fixture=Fal
         meta.unlink(missing_ok=True)
         with log.open("wb") as stream:
             subprocess.run([exe, "--testrunner", f"--timeout={timeout}", cart, script], cwd=home,
-                           env=dict(os.environ, HOME=str(home), RS3_SURVEY_ROUTE=route), stdout=stream,
+                           env=mesen.environment(home,power=power,RS3_SURVEY_ROUTE=route), stdout=stream,
                            stderr=subprocess.STDOUT, timeout=timeout+15, check=True)
         require(cart.read_bytes() == image, "Emulator modified the survey input")
         trace = (home / "survey.tsv").read_text()

@@ -2,7 +2,7 @@
 
 [Evidence and tools](phase8.md) · [New Game+](phase8-inheritance.md) · [Capacity](phase8-resources.md) · [Costs, priorities and gates](phase8-roadmap.md)
 
-Scope is the pinned builds. Names below primarily identify the remaster's English vocabulary. Keep the English project's terminology when implementing. Table indices are decimal, SFC item IDs are hex. L refers to a line in the private script database. A changed field at the same index is a **lead** until a second identifying feature or a reader supports it.
+See [8F implementation and tests](phase8f.md) for the approved item changes and the remaining acquisition gaps. This catalogue records the initial comparison. Scope is the pinned builds. Names below primarily identify the remaster's English vocabulary. Keep the English project's terminology when implementing. Table indices are decimal, SFC item IDs are hex. L refers to a line in the private script database. A changed field at the same index is a **lead** until a second identifying feature or a reader supports it.
 
 ## Comparison ledger
 

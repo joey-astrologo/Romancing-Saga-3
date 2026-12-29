@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+
+from tools.mesen import environment
 import time
 
 from .cartridge import SHA256, require, sha, verify
@@ -79,7 +81,7 @@ def boot(original, output, script):
             cart = home / "cart.sfc"
             cart.write_bytes(image)
             run = subprocess.run([executable, "--testrunner", "--timeout=20", cart, script],
-                                 cwd=home, env=dict(os.environ, HOME=str(home)),
+                                 cwd=home, env=environment(home),
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45)
             (output / (label + ".log")).write_bytes(run.stdout)
             require(run.returncode == 0, f"Mesen failed, see build/{label}.log")

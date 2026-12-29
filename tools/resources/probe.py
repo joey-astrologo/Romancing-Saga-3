@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from tools.mesen import environment
+
 from ..cartridge import SIZE, require, sha, verify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,7 +82,7 @@ def execute(image, bank, cases, folder, refresh=False, edits=(), *, origin=None)
         cart.write_bytes(test)
         with (folder/"mesen.log").open("wb") as log:
             subprocess.run([exe, "--testrunner", "--timeout=75", cart, LUA], cwd=home,
-                           env=dict(os.environ, HOME=str(home), PROBE_BANK=str(bank), PROBE_WINDOW=str(origin)),
+                           env=environment(home, PROBE_BANK=str(bank), PROBE_WINDOW=str(origin)),
                            stdout=log, stderr=subprocess.STDOUT, timeout=100, check=True)
         require(cart.read_bytes() == test, "Probe changed on disk")
         snapshot = (home/"snapshot.bin").read_bytes()

@@ -2,16 +2,16 @@
 
 [Plan](../PLAN.md) · [Development](../DEVELOPMENT.md) · [Baseline counts](../research/baseline.json)
 
-**Decision for discussion.** Pursue a restart from an unfinished save first. Prove the save transaction and a small allocation before touching the title menu. Keep an 8 MiB board, budget a separate 32 KiB Enhanced save for full character inheritance, and keep an 8 KiB reduced alternative if compatibility requires it. No Enhanced build, allocation, migration or feature has been enabled. The research base is `890d8c5` on `phase8-remaster`, shared with main.
+**Original 8.1 recommendation.** Pursue a restart from an unfinished save first. Prove the save transaction and a small allocation before touching the title menu. Keep an 8 MiB board, budget a separate 32 KiB Enhanced save for full character inheritance, and keep an 8 KiB reduced alternative if compatibility requires it. 8.1 itself enabled no game changes. The research base is `890d8c5` on `phase8-remaster`, shared with main.
 
 | Question | Findings and evidence |
 | --- | --- |
 | Can a stuck player restart safely? | [New Game+ rules, field map, capacity and failure cases](phase8-inheritance.md). The remaster accepts progress before completion. The original has no spare fourth slot. |
 | What is actually new? | [Difference catalogue, equipment, Maze and narrative](phase8-content.md). Four additional accessory records, six boss variants and one well-supported new dungeon complex. Others need stronger evidence. |
 | Where would it fit? | [Resource and compatibility assessment](phase8-resources.md) and [every bank](phase8-banks.md). No new byte is approved for use. Three low windows survived a bounded destructive substitution in memory. |
-| What should we approve next? | [Proposed architecture, work packages, effort, risks and decision gates](phase8-roadmap.md). Stop here before 8C. |
+| What should we approve next? | [Current architecture, work packages, effort, risks and decision gates](phase8-roadmap.md). |
 
-**Follow-up.** [8C1](phase8c1.md) qualifies a bounded 16 KiB trial and tests separate 32 KiB SRAM. The zero allocations and proposed next steps above describe the original 8.1 checkpoint. Production ownership is unchanged.
+**Follow-up.** [8C1](phase8c1.md) qualifies a bounded 16 KiB trial and tests separate 32 KiB SRAM. [8C2](phase8c2.md) tests recoverable save transactions within those limits. See [8D](phase8d.md), [8E](phase8e.md) and [8F](phase8f.md) for the playable candidate with three independent slots, safe first use and item changes on a separate 32 KiB board. The earlier transaction study remains historical evidence. The Japanese and English targets remain unchanged.
 
 ## Evidence boundaries
 

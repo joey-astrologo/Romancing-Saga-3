@@ -195,7 +195,16 @@ def check(root, output, image, spans):
             if case == "bid_back" or probe in ("region", "extra_menus"):
                 trace = routes.replay(root, output, rom, side, probe, case, seed=seed, fixture=fixture)
             else:
-                trace = capture(rom, script, folder/side, scenario=case, fixture=fixture, seed=seed, timeout=600)
+                # WaitStrategyFrame steps the army RNG until NMI. Pin the
+                # emulator's initial memory for this early redirected battle
+                # only. The separate special-mode runs still use random RAM.
+                power = "AllOnes" if case == "army_win" else "Random"
+                trace = capture(rom, script, folder/side, scenario=case, fixture=fixture,
+                                seed=seed, timeout=600, power=power)
+                if case == "army_win":
+                    entry["power"] = power
+                    require(entry.setdefault("cold_trace",sha(trace.encode())) == sha(trace.encode()),
+                            "Army victory diverged from identical cold memory")
             rows, _ = routes.read(trace, case, limit)
             if probe == "strategy":
                 outcome = special.army(case, rows, rom)

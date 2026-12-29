@@ -4,6 +4,8 @@
 
 **A player who is stuck can use an unfinished save.** The [English manual, p. 6](https://cdn.sqexeu.com/sea/romancing-saga-3/manuals/switch_en.pdf#page=6) and [Japanese manual, p. 6](https://www.jp.square-enix.com/romasaga3/assets/img/ps4_jp.pdf#page=6) describe carrying progress into a new game. [GameCenter GX](https://gamecentergx.at-ninja.jp/rs3/re/newgame.html) explicitly reports pre-clear use. The local selector accepts existing entries and the success path calls inheritance without a clear test. This is strong evidence for the rescue use case. There is no evidence here that a missing, incompatible or damaged save qualifies.
 
+**Which rules apply to the playtest?** This page records remaster evidence and the original feasibility proposal. See [Enhanced save rules](phase8d.md) and [the implemented transfer policy](phase8e.md) for the SFC candidate. It accepts only its own 32 KiB saves. Stock import and a smaller-board fallback remain outside scope. The current 8E3b build uses independent slots and keeps pending development inside each saved game. The feasibility proposal and its open questions below are historical.
+
 ## Remaster entry and restart
 
 Numbers in this section refer to the pinned assembly in [the inventory](phase8.md). `inheritance.json` records method identities, field stores, call offsets, and decoded filter lists. These are static observations of this build, with exceptions called out. Check other releases separately.
@@ -74,7 +76,9 @@ See [save interchange and the exact codec table](phase6.md#6j--save-interchange)
 
 ## Proposed save contract for review
 
-The [8C1 board tests](phase8c1-board.md) establish the page capacity and document mapper exceptions. The transaction design below remains a proposal for 8C2.
+**Historical proposal.** [8E3a](phase8d.md) replaced donor locking with complete slot-local snapshots. [8E3b](phase8e.md) replaced the conservative caps and minigame policy with evidence from the supplied build. Use these later instructions when playing.
+
+The [8C1 board tests](phase8c1-board.md) establish the page capacity and document mapper exceptions. The [8C2 save proof](phase8c2.md) exercises the proposed sizes, transactions and refusal paths below. The proposal below predates the 8D and 8E decisions.
 
 **An 8 KiB rescue is feasible in principle** for a limited transfer. Require a valid donor and a distinct empty destination, preserve donor bytes, use only fresh defaults plus reviewed wallet, storage and mastery fields. Re-read the donor if needed after clearing scratch. No new persistent profile cache in this option. It cannot guarantee complete dormant-roster carry, virgin recruitment semantics and robust versioned rollback together. A 16 KiB board adds 8,192 bytes for extensions, short of even three extra complete slot copies plus sufficiently sized transaction metadata. A smaller slot count or reduced durability would be a separate decision.
 
@@ -93,4 +97,4 @@ The [8C1 board tests](phase8c1-board.md) establish the page capacity and documen
 4. Write an inactive destination page. Invalidate its marker first, write metadata and payload, verify readback and CRC, commit last, retain the old page. On load validate bounds before reading, then markers, generation, identity, CRC and semantic invariants. Select the latest valid generation with a defined wrap rule. Reject ties with conflicting contents. No valid copy means a clear error and no writes. CRC protects against accidental corruption only. A separate host backup still matters.
 5. Test every cut of initial creation, overwrite, migration and version rejection, including count overflow, interrupted headers and generation wrap. Test actual file close and power cycle, all slot pairs, eight starts by eight new heroes, late locks, altered names, absent and dead members, LP, spells, equipment locks, 32 stacks, full reserves, commander mode, all four gates, each Maze checkpoint and at least three chained cycles. Compare fresh event, actor, ranks and recruitment state at the first playable frame and after save/reload. Include the failure path with no destination.
 
-Choosing stock-size rescue versus the full model, the precise exceptions, tolerance for repeated default equipment, ordinary formation carry and minigame policy all require approval. No format change, file conversion or game hook was made here.
+At the end of the study these choices were still open. This research step made no changes to the game.

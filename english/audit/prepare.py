@@ -1,6 +1,7 @@
 """Isolate the user-provided reference compilers and historical test inputs."""
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -71,6 +72,27 @@ def stage(source):
         stage.rename(REFERENCE)
 
 
+def isolated_runner(home):
+    # Archived tools set HOME for their Lua inputs but do not know about
+    # macOS Foundation's separate settings and battery path. Interpose only
+    # at MESEN_BIN. Each invocation gets a distinct temporary profile.
+    wrapper = Path(home)/"mesen-test"
+    binary = Path(os.getenv("MESEN_BIN") or
+                  "/Applications/Mesen.app/Contents/MacOS/Mesen").expanduser().resolve()
+    command = [sys.executable,"-I","-B","-c","""
+import os, runpy, sys, tempfile
+from pathlib import Path
+helper, root, program = sys.argv[1:4]
+profile = Path(tempfile.mkdtemp(dir=root))
+env = runpy.run_path(helper)["environment"](profile)
+env["HOME"] = os.environ["HOME"]
+os.execve(program,[program,*sys.argv[4:]],env)
+""",str(ROOT/"tools/mesen.py"),str(Path(home).resolve()),str(binary)]
+    wrapper.write_text('#!/bin/sh\nexec '+shlex.join(command)+' "$@"\n')
+    wrapper.chmod(0o700)
+    return str(wrapper.resolve())
+
+
 def launch(name,*args):
     require(name in ("reference","trace","early","producers","middle","bridge","collect","labels","rowan","campaign","scenes","business","consumer","systems"),
             "Unrecognized reference job")
@@ -80,8 +102,7 @@ def launch(name,*args):
                  PYTHONUNBUFFERED="1",PYTHONNOUSERSITE="1")
         import PIL
         env["PYTHONPATH"]=str(Path(PIL.__file__).resolve().parents[1])
-        if os.environ.get("MESEN_BIN"):
-            env["MESEN_BIN"]=os.environ["MESEN_BIN"]
+        env["MESEN_BIN"]=isolated_runner(home)
         cmd=[sys.executable,"-B","-c","import runpy, sys; runpy.run_path(sys.argv.pop(1),run_name='__main__')",
              SCRIPTS/(name+".py"),OUT,*args]
         subprocess.run(cmd,cwd=REFERENCE,env=env,check=True)

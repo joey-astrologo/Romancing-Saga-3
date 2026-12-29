@@ -18,9 +18,9 @@ Physical records decoded and rebuilt exactly. Views reproduce existing assembly 
 | 5K | 3,222 | 37,751 | 260 | 331 | 65 | 100 | 76 | 2 |
 | 5L | 4,540 | 197,219 | 169 | 149 | 11 | 77 | 65 | 1 |
 | 5M | 1,057 | 8,085 | 0 | 39 | 1 | 19 | 11 | 0 |
-| 5N | 6,304 | 56,106 | 0 | 207 | 7 | 146 | 90 | 1 |
+| 5N | 6,304 | 56,106 | 0 | 207 | 7 | 146 | 91 | 1 |
 | 6C | 183 | 5,884 | 0 | 4 | 4 | 3 | 3 | 0 |
-| Total | 30,592 | 2,934,082 | 937 | 1,382 | 268 | 571 | 418 | 13 |
+| Total | 30,592 | 2,934,082 | 937 | 1,382 | 268 | 571 | 419 | 13 |
 
 ## Opaque intervals
 
@@ -164,7 +164,7 @@ Starts count physical resource IDs by first byte. Stored bytes split at bank bou
 | 5L | ArmyMapColors | 66 | 2,112 | 0 | 1 | 0 | 1 | 1 | 0 |
 | 5C | ArmyMessages | 255 | 5,929 | 0 | 1 | 0 | 1 | 1 | 0 |
 | 5C | ArmyMessagesIndex | 1 | 512 | 0 | 1 | 0 | 1 | 1 | 0 |
-| 5N | ArmyMotions | 3 | 379 | 0 | 1 | 0 | 2 | 1 | 0 |
+| 5N | ArmyMotions | 3 | 379 | 0 | 1 | 0 | 2 | 2 | 0 |
 | 5L | ArmyObjects | 16 | 8,192 | 0 | 1 | 0 | 2 | 1 | 0 |
 | 5C | ArmyOrders | 96 | 1,152 | 0 | 2 | 0 | 1 | 1 | 0 |
 | 5L | ArmyPaletteRows | 11 | 55 | 0 | 5 | 0 | 1 | 1 | 0 |

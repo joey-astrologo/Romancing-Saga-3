@@ -2,7 +2,9 @@
 
 [Plan](../PLAN.md) · [Development](../DEVELOPMENT.md) · [Bank budget](phase8c1-banks.md) · [Hardware, SRAM and CPU](phase8c1-board.md) · [Roadmap](phase8-roadmap.md)
 
-**Proceed to a disposable save proof after approval.** Keep the 8 MiB English ExHiROM architecture. Set aside one **16,384-byte research allocation at 4D:1400–53FF** for cold code and local data. Prefer independent **32 KiB** SRAM for the Enhanced edition. The starting use case is recovery from a valid unfinished save. This phase implemented no gameplay, import, migration, production save format or Enhanced build target.
+**Historical allocation study.** [8C2](phase8c2.md) used the original grant. [8F](phase8f.md) separately checked two interior owners in 44 with real menu and combat consumers. Keep the original study accounting below for comparison.
+
+**Original recommendation.** Keep the 8 MiB English ExHiROM architecture. Set aside one **16,384-byte research allocation at 4D:1400–53FF** for cold code and local data. Prefer independent **32 KiB** SRAM for the Enhanced edition. The starting use case is recovery from a valid unfinished save. This phase implemented no gameplay, import, migration, production save format or Enhanced build target.
 
 The evidence supports the next bounded experiment. A universal guarantee over arbitrary indirect pointers, future English edits and physical cartridges is unavailable. The production ledger still assigns every byte. Do not treat the other 55,040 perturbation bytes as available.
 
@@ -150,6 +152,8 @@ The first line is ROM-free. The 11 new unit tests also passed with file reads de
 * [Offline tests](../research/c1/test_c1.py) reject misaligned, overlapping, out-of-bank, oversized, duplicate, reserved, wrongly mapped or unsupported requests. They check checksum rollback, guard bytes, wrap and fixed transfers, direct and indirect evidence, frame stride, alias corruption, header sizes and the precise historical auto-map exception. Positive native controls remain essential.
 
 ## Decision requested before 8C2
+
+**Follow-up.** The proposed research limits were used for the [completed 8C2 proof](phase8c2.md). The original recommendation follows. See [decisions for 8D](phase8c2.md#decisions-for-8d) for the current gate.
 
 Approve or revise the **32 KiB separate board and 16 KiB research reservation** for the [next goal](phase8-roadmap.md#decisions-and-suggested-next-goal). Decide whether a real console and flash-cart test is mandatory before player-facing release. I recommend requiring that evidence before promising reliable saves on those devices. Neither approval is needed to retain these research results.
 

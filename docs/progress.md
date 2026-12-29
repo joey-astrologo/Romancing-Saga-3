@@ -31,7 +31,9 @@ A matching build answers one yes/no question. Report **physical representation**
 
 **6N checkpoint, 2026-12-28.** The core regression passed 311 ROM-free and 59 private tests, two clean builds and a warm rebuild. All 31,529 units repacked. The extended review passed, including the independent core and the [reference comparison](phase6.md#execution-evidence-by-input). See the [exception register summary](phase6.md#exceptions-and-next-investigations) for continuing work.
 
-The CPU observation comparison adds the extended scenarios. [The core table](coverage.md) still counts the original ten groups, including its original contract subset. Read the [full contract index](routines.md), [memory guide](memory.md) and [schema counts](formats.md) separately. 418 of 571 named resource consumer entries appeared in the core captures. This does not prove that all records feeding any of them were actually read. Cold runs can cover different PCs. Neither instruction hits nor decoded output sizes earn physical byte credit.
+The CPU observation comparison adds the extended scenarios. [The core table](coverage.md) still counts the original ten groups, including its original contract subset. Read the [full contract index](routines.md), [memory guide](memory.md) and [schema counts](formats.md) separately. At 6N, 418 of 571 named resource consumer entries appeared in the core captures. This does not prove that all records feeding any of them were actually read. Cold runs can cover different PCs. Neither instruction hits nor decoded output sizes earn physical byte credit.
+
+**Updated core sample in 8F3.** The [fixed army power-on test](integration.md) covers 240 more instruction starts in C3, 501 more instruction bytes, five more entries and the second reader of `ArmyMotions`. The current core sample has **104,922 starts, 229,406 bytes and 419 of 571 resource readers**. The 24 paired review scenarios bring the combined observation to 107,026 starts and 233,956 bytes. The table above retains the historical 6N counts. The Japanese ROM, instruction boundaries and ownership totals did not change.
 
 ## Phase 5 · Resource reconstruction
 

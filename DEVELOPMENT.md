@@ -10,11 +10,31 @@
 
 Read the [English build and editing guide](docs/english.md) before importing anything. `make test-english` is the ROM-free suite. `make english` links the private sources with the verified Japanese build. `make english-check` audits and repeats that link. `make english-regression` exercises the unedited baseline with the additional historical controls and three emulator implementations. Consult the [assessment](docs/phase7-report.md) and [development log](docs/phase7.md) for expected differences. Preserve the historical input archive and separate evidence directories. Do not run reference generators in a sibling checkout.
 
+## Enhanced development
+
+Read [build, controls and recovery](docs/phase8d.md) and [character and item policy](docs/phase8e.md). Use the ordinary Japanese and private English source inputs. The link does not need a remaster installation, English ROM or prior research results. Keep all products, saves, patches and captures under ignored private paths. Play in a dedicated save directory outside the build tree.
+
+| Command | Purpose |
+| --- | --- |
+| `make test-enhanced` | ROM-free ownership, format, journal interruption, inheritance and refusal checks |
+| `make enhanced` | Match Japanese, compose from the pinned English source sections and link the additional WLA-DX code into `build/enhanced/` |
+| `make enhanced-check` | After linking, repeat in an empty output directory, compare artifacts and verify the patch |
+| `make enhanced-repro` | Compare both cold and warm links in a temporary source tree with no initial objects, research, captures or prior builds |
+| `make enhanced-regression` | After linking, include the check above and regenerate all test saves before running the private emulator suites |
+
+For regression use the [8C1 emulator environment](docs/phase8c1.md#reproduction) with Mesen, Snes9x, bsnes and all three bsnes2014 cores, and the [English regression inputs](docs/english.md). Run the commands in order from the project root with `umask 077`. The emulator suites use isolated homes and generated media. Keep `build/enhanced/tests/` disposable and avoid simultaneous runs sharing those paths. See the [review sequence](docs/phase8d.md#repeating-the-review) for component checks.
+
+Use `python3 -B -m enhanced.tests.integration` after building **both** English and Enhanced to apply each BPS independently to the same clean Japanese input. This read-only check requires the unedited English control. It also compares the ownership ledger against both ROMs and reads all 255 menu labels from the linked images. For the controlled item fixtures and private reference checks see [8F](docs/phase8f.md).
+
+The current local candidate uses RS3N v5. Each of the three slots owns two complete pages. Let the emulator create its own 32 KiB file. See [first use](docs/phase8d.md#mesen-first-launch) for the confirmation on random memory. Keep earlier prototypes intact. No player file conversion, linked saves or export command is needed. See [8E3 development and native readers](docs/phase8e.md) for the schema and tests. A private BPS must reproduce the Enhanced image from clean Japanese Rev 1 in one application.
+
 ## Optional Phase 8 research
 
-See the [study and reproduction sequence](docs/phase8.md#repeat-the-study). Run `make test-phase8` without private inputs. After preparing the full private baseline, original research database, emulator fixtures and isolated Python readers, run `PYTHONPATH="$PWD/local/phase8/packages" make phase8-research`. Review [counts](research/baseline.json) and [bank partitions](docs/phase8-banks.md). All detailed results stay under ignored `build/phase8/`. Never add them to the public tree. These are opt-in research checks. Neither link depends on them. [Enhanced architecture](docs/phase8-roadmap.md) is a proposal.
+See the [study and reproduction sequence](docs/phase8.md#repeat-the-study). Run `make test-phase8` without private inputs. After preparing the full private baseline, original research database, emulator fixtures and isolated Python readers, run `PYTHONPATH="$PWD/local/phase8/packages" make phase8-research`. Review [counts](research/baseline.json) and [bank partitions](docs/phase8-banks.md). All detailed results stay under ignored `build/phase8/`. Never add them to the public tree. These research checks are optional for all three builds. See the [Enhanced roadmap](docs/phase8-roadmap.md).
 
 For [8C1 reproduction](docs/phase8c1.md#reproduction), use `make test-phase8c1` without ROMs. The optional `make phase8c1-boards` exercises synthetic media on disposable cartridges. After the full baseline sequence, `make phase8c1` includes those checks, the candidate audit, timing and gameplay comparisons and the [updated budget](docs/phase8c1-banks.md). Treat everything under `build/phase8c1/` as private. Neither production target reads these results.
+
+For the [8C2 save proof](docs/phase8c2.md#reproduction), use `make test-phase8c2` for the unit tests or `make phase8c2-host` to include every write prefix. Both work without ROMs. Run `make phase8c2` after the full 8C1 sequence with all listed cores. It uses only generated saves and isolated cartridges. Keep `build/phase8c2/` private.
 
 ## Private inputs
 

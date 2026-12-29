@@ -76,12 +76,12 @@ Open `build/enhanced/rs3-enhanced.sfc` in Mesen or Snes9x. The standalone `build
 
 **Mesen first launch** — Open the ROM normally. When saving for the first time on randomized memory, you may see **No saves found. Erase all data?** On a fresh cartridge press **Left**, then **A**. This initializes all three slots. The first write takes about two seconds. Wait for the save notice. If you expected existing saves, keep **No** selected and see [recovery](docs/phase8d.md#mesen-first-launch).
 
-1. Save during a regular Enhanced game. Any valid Enhanced slot works, even if you’re stuck before the ending.
-2. At the title menu press **X**. Pick a save with **Up/Down** and **A**. Review the gold, storage, mastery and character counts. **B** goes back.
-3. Press **A** to choose a protagonist and start over. Choose any hero, including the one you just played.
+1. Choose **New Game**. At **Start game with previous data?**, press **A** on **No** to start normally. Save during play. Even an unfinished adventure can be used for New Game+.
+2. To restart, choose **New Game** again. Press **Up** and **A** for **Yes**. Use **Up/Down** and **A** to select one of the three saves. **B** goes back.
+3. Check the party and slot number. At **Load this save data?**, the cursor starts on **No**. Choose **Yes** to pick any protagonist and begin their story with inherited progress. **Continue** still resumes a saved adventure.
 4. Use **Save** as usual. All three slots are available, even on a full board. Confirm replacement if you choose an occupied slot. You can save over the source itself.
 
-Every slot keeps its own progress for characters you recruit later. You can keep restarting without changing files. To undo the last completed save in a slot, select it on the **X** screen, press **Y** and confirm with **A**. Keep a separate backup for emulator or filesystem failures.
+Selecting a source leaves all saves untouched. Each slot keeps its own progress for later recruits. If a save is interrupted, **Continue** automatically uses a surviving valid copy when possible. There is no manual restore button. Keep a separate backup for emulator or filesystem failures.
 
 After the credits, reset and choose a manual save from the title. There is no automatic clear save.
 

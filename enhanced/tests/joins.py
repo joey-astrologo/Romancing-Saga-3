@@ -1,6 +1,6 @@
 """Cold reloads and original roster commands on synthetic field fixtures."""
 from tools import members
-from .media import TEST, cold, fixture, load_keys, only, page, play, pp, require, route
+from .media import PLUS, TEST, cold, fixture, load_keys, only, page, play, pp, require, route
 from .growth import donor, match, profile, template
 
 
@@ -77,8 +77,8 @@ def limits():
 def specialties():
     for source,dev in ((fixture(7),False),((TEST/"trained7").read_bytes(),True)):
         for pick in ("up","down"):
-            keys = route(0,0,1)[1] | pp.pulse({1065:pick})
-            w = play(1500,keys,[1450],seed=source)["ram"][1450]
+            keys = route(0,0,1)[1] | pp.pulse({PLUS+705:pick})
+            w = play(PLUS+1140,keys,[PLUS+1090],seed=source)["ram"][PLUS+1090]
             require(w[0xf309]==(8 if pick=="up" else 1) and w[0x1fc0]==1,"Specialty choice")
             if dev:
                 match(active(w,0),profile(page(source,0),0),"existing development")

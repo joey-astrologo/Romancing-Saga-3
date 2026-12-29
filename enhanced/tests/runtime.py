@@ -52,7 +52,7 @@ def capture(name,end,keys,seed,frames=()):
     syms = symbols()
     pcs = [0xff5d6f,0xc0ee43,0xc0ee47,0xc5ed20,0xc5ed24,0xc5eeb4,0xc5eeb8,0xc0d51f,0xc0d49c,
            0xc58095,0xc5ed2a,0xc5ed2e,0xc0d543]
-    pcs.extend(syms[k] for k in ("OpenPanel","Project","ConfirmRun","TitleReady","TitleBoot",
+    pcs.extend(syms[k] for k in ("MenuGate","Project","ValidateSource","NewGameFlow","TitleBoot",
                                   "StoreSnapshot","LoadSnapshot","BeginCarry","PermitRow"))
     monitor = (ROOT/"research/c1/monitor.lua").read_text()
     monitor = monitor[:monitor.index("local function note")] + monitor[monitor.index("local nmi,"):]
@@ -70,17 +70,14 @@ def check(rows, *, restart=2):
             and (session,sentinel)==(restart,167),"Execution counters")
     unexpected = [r for r in rows if r[0]=="foreign" and r[2:5]!=["C5EE53","write","7E1F80"]]
     require(not unexpected,f"Unexpected WRAM owner {unexpected[:4]}")
-    for row in rows:
-        if row[0]=="auditChannel":
-            enabled,ch,ctl,bank,lo,length = (int(v,16) for v in row[2:])
-            require(not enabled and bank==0x4d and (lo,length) in
-                    ((0x4800,2048),(symbols()["PanelColors"]&65535,128)),"Unexpected Enhanced DMA")
+    require(not any(r[0]=="auditChannel" for r in rows),"Unexpected direct Enhanced DMA")
     for row in rows:
         if row[0]!="cpu":
             continue
         pc,a,x,y,ps,bank,d,sp = (int(v,16) for v in row[2:])
         expected = 0x1e00 if pc==symbols()["Project"] else 0x600 if pc>>16==0xc5 or pc in (
-            symbols()["StoreSnapshot"],symbols()["LoadSnapshot"],symbols()["PermitRow"]) else 0
+            symbols()["StoreSnapshot"],symbols()["LoadSnapshot"],symbols()["PermitRow"],
+            symbols()["MenuGate"],symbols()["ValidateSource"]) else 0
         require(ps&0x30==0x20 and bank==126 and d==expected and floor<=sp<=0x1f7f,
                 f"ABI {row}")
     print("PASS",summary)
@@ -93,7 +90,7 @@ def full_board():
         for side in (0,1):
             seed = replace(seed,i,packet(original,i,65534+side),side)
     t,keys = route(7,0,0,{0,1,2})
-    rows,out = capture("fullTimingFinal",t+950,keys,seed,(390,530))
+    rows,out = capture("fullTimingFinal",t+950,keys,seed,(500,720,1000))
     check(rows)
     inspect(only(seed,out,0,0),0,0,True)
     before,after = [int(r[3],16) for r in rows if r[0]=="at" and r[2] in ("C5ED20","C5ED24")]
@@ -114,13 +111,13 @@ def first_board():
 def main():
     t,keys = route(7,0,1)
     seed = fixture()
-    rows,child = capture("restart",t+600,keys,seed,(240,360,450,535))
+    rows,child = capture("restart",t+600,keys,seed,(260,500,720,1000,1220))
     inspect(only(seed,child,1),1,0,True)
     follow,again = capture("reload",1650,save_keys(1),child)
     inspect(only(child,again,1,1),1,1,True)
     check(rows)
     check(follow)
-    for buttons,media,interval in ((keys,seed,range(8,19)),(save_keys(1),child,range(40,49))):
+    for buttons,media,interval in ((keys,seed,range(8,40)),(save_keys(1),child,range(40,49))):
         audio = play(1500,buttons,seed=media,audio=True)["audio"]
         for n in interval:
             samples,batches = audio[str(n)]

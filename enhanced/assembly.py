@@ -8,10 +8,10 @@ from english.assembler import assemble
 from tools.cartridge import require
 from . import HERE, START, STOP, labels as face, rules
 
-UNITS = ("identity","slots","validate","service","commit","write","carry","title","panel",
+UNITS = ("identity","slots","validate","service","commit","write","carry","title","party",
          "profiles","join","knowledge","forms","init","accessories")
 FEATURES = ["identity","journal","rescue","development","equipment","independent_slots",
-            "remaster_carry","first_use","workshop","cryptkeeper","accessories"]
+            "remaster_carry","first_use","workshop","cryptkeeper","accessories","native_new_game"]
 SCHEMA = 5
 
 
@@ -59,8 +59,10 @@ def install_hooks(plan,labels):
     hook("VolatileCursor",0xc5ee4e,"a5078f016030","LoadWide","eaea")
     hook("TradeRestart",0xc4bbe4,"a97f00a2c02fa049fa547eef","TradeStart","ea"*8)
     hook("PropagateLoadStatus",0xc58515,"2055f96400",None,"85002055f9")
-    hook("InstallTitleHint",0xff5d6f,"af00067e","TitleReady")
-    hook("ReadRescueKey",0xff5d85,"ad02d08980","TitleInput","ea")
+    hook("OpenNewGame",0xc00116,"220300c5","NewGameFlow")
+    hook("RouteLoadScreen",0xc53795,"208383",None,"2031ed")
+    hook("SourceHeader",0xc5845c,"a9058de64e","LoadHeading","ea")
+    hook("SourceOrContinue",0xc5850e,"a900850620caec","SubmitLoad","eaeaea")
     hook("FreshHero",0xc0ee43,"a9ff9d61f5e8e0e004d0f59c60f560","BeginCarry","60"+"ea"*10)
     hook("MemberHistory",0xc0ef15,"186930858d","TrackMember","ea")
     hook("RememberHerman",0xc036a5,"b900ef878d","ChangeForm","ea")
@@ -72,7 +74,7 @@ def program():
     unit = "\n".join((HERE/"asm"/(k+".asm")).read_text() for k in UNITS)
     with TemporaryDirectory() as tmp:
         source = Path(tmp)/"enhanced.asm"
-        source.write_text(unit+"\n")
+        source.write_text("\n".join(face.definitions())+"\n"+unit+"\n")
         data,listing,symbols = assemble(source,[])
     labels = {name:0x4d0000+int(word,16) for word,name in
               re.findall(r"^00:([a-fA-F0-9]{4}) (\S+)",symbols,re.M)}
@@ -106,7 +108,8 @@ def install(plan,stock):
     plan.place("Spells",0x4d4640,rules.magic(stock),"enhanced/rules.py","SpellSchool",64)
     plan.place("Heroes",0x4d4680,rules.heroes(stock),"enhanced/rules.py","MergeLevels",64)
     plan.place("CRC32",0x4d5000,table(),"enhanced/assembly.py","Feed",512)
-    plan.place("TitleFace",0x4d4800,face.font(),"enhanced/labels.py","TitleReady",256)
+    plan.place("NewGameText",face.INK,face.render(font),"enhanced/labels.py","NewLine",256)
+    face.bridge(plan,stock,labels)
     plan.place("GoodsLimits",0x4d4700,bytes(map(rules.cap,range(256))),"enhanced/rules.py","Project",256)
     plan.place("ArtMask",0x4d46e0,rules.mastery(),"enhanced/rules.py","Project",32)
     install_hooks(plan,labels)

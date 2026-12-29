@@ -2,13 +2,13 @@
 
 [How to play and recover saves](phase8d.md#8d2--from-an-unfinished-save) · [Remaster evidence](phase8-inheritance.md) · [Roadmap](phase8-roadmap.md)
 
-**8F3 local candidate, RS3N v5.** Pick any healthy Enhanced save, including an unfinished adventure. Choose any of the eight protagonists. The game starts the chosen story from the beginning. Old party members still need to be recruited. Stuck late in the game with one LP? Your new hero starts healthy. The old party's wallet, eligible equipment, development and learned abilities can help even if you switch heroes.
+**8F4 local candidate, RS3N v5.** Pick any healthy Enhanced save, including an unfinished adventure. Choose any of the eight protagonists. The game starts the chosen story from the beginning. Old party members still need to be recruited. Stuck late in the game with one LP? Your new hero starts healthy. The old party's wallet, eligible equipment, development and learned abilities can help even if you switch heroes.
 
 ### When all three slots are full
 
-Press **X** at the title, select the adventure to inherit with **Up/Down**, press **A** for the summary, then **A** to choose a hero. **B** goes back. Play until you can save. Pick **any** slot, including the source, and confirm replacement. There is no cycle counter or reserved slot. After the first successful save, you can overwrite both older copies of the source without affecting later recruits. **Y** on the source list offers a confirmed undo when that slot has two good pages. See [recovery and damaged media](phase8d.md#persistence-and-recovery) before using a board that reports an error.
+Choose **New Game**, answer **Yes** to using previous data and select a healthy slot. Verify the party and slot number, then answer **Yes** to choose a hero. **B** goes back. Play until you can save. Pick **any** slot, including the source, and confirm replacement. There is no cycle counter or reserved slot. After the first successful save, you can overwrite both older copies of the source without affecting later recruits. See [recovery and damaged media](phase8d.md#persistence-and-recovery) before using a board that reports an error.
 
-The [preview and restart](../enhanced/asm/carry.asm) share a calculation. **Party gold** includes the minimum. **Storage types** counts distinct eligible stacks after combining goods. **Arts and evasions** counts eligible mastered bits even when a new game also grants them. **Past members** counts eligible histories including former members still waiting to appear. An item cap warning indicates lost excess copies. Excluded objects are omitted without raising that warning. This is the transfer before opening events, shop access or fresh grants.
+The [party preview](phase8f4.md) identifies the saved adventure. Its HP, LP and roster describe that save. The [transfer](../enhanced/asm/carry.asm) runs once after character creation. The limits below apply before opening events, shop access or fresh grants. Eligible stacks above their cap lose the excess copies.
 
 ## How the rules were chosen
 

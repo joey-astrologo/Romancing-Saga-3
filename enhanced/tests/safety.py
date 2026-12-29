@@ -1,22 +1,18 @@
-"""Selectable, rejected, rollback and interruption cases on generated media."""
+"""Selectable, rejected, cancellation and interruption cases on generated media."""
 from concurrent.futures import ThreadPoolExecutor
 from tools import field_maps
 from .probe import image, run
-from .media import (ERASED, cold, fixture, inspect, load_keys, only,
+from .media import (CARRY, ERASED, NEW, cold, fixture, inspect, load_keys, only,
                     packet, page, play, pp, replace, require, seal, start, word)
 from .boards import save_keys
 
 
-def panel(seed,actions,box,notice=None,readonly=None):
-    keys = pp.pulse({120:"start",260:"x",**actions})
-    data = play(970,keys,[970],seed=seed)
-    w = data["ram"][970]
-    require(data["save"]==seed and w[0x1fa4]==box and w[0x1f93]==0,"Unexpected selection")
-    if notice is not None:
-        require(w[0x1fab]==notice,f"Notice {w[0x1fab]} vs {notice}")
-    if readonly is not None:
-        require(bool(w[0x1e1a])==readonly,"Media permission")
-    return w
+def question(seed):
+    keys = pp.pulse({**NEW,520:"up",570:"down",620:"y"})
+    data = play(710,keys,[710],seed=seed)
+    w = data["ram"][710]
+    require(data["save"]==seed and w[0x1fa4:0x1fa6]==bytes([1,1]) and
+            w[0x1fab]==2 and not w[0x1f93],"Unavailable sources must keep No selected")
 
 
 def bad_cases():
@@ -62,7 +58,7 @@ def bad_cases():
 def refuse(case):
     label,seed = case
     try:
-        panel(seed,{410:"a",480:"a",550:"a"},0,1)
+        question(seed)
     except ValueError as exc:
         raise ValueError(label) from exc
 
@@ -75,10 +71,7 @@ def refused_write(seed,i,target):
 def policy():
     seed = fixture()
     raw = page(seed,0)
-    panel(ERASED,{410:"a"},0,1,False)
-    panel(seed,{400:"a",520:"b",620:"b"},0)
-    panel(seed,{400:"a",550:"a",700:"b"},0)
-    panel(seed,{400:"y"},0,3)
+    question(ERASED)
     degraded = replace(seed,0,b"!"*4096,1)
     cold(degraded,7)
     refused_write(degraded,0,0)
@@ -89,17 +82,14 @@ def policy():
     out = play(1650,save_keys(),seed=wrapped)["save"]
     inspect(only(wrapped,out,0,1),0)
     require(cold(out,7)[0x1f84]==0x70,"Generation wrap")
-    backup = page(out,0,1)
-    panel(out,{400:"y",510:"b"},0)
-    restored = play(780,pp.pulse({120:"start",260:"x",410:"y",510:"a"}),seed=out)["save"]
-    undo = only(out,restored,0)
-    inspect(undo,0,1)
-    require(undo[58:4090]==raw[58:4090] and cold(restored,7)[0x1f84]==0x60,"Rollback")
+    require(page(out,0)==page(wrapped,0),"Lost previous generation")
+    keys = pp.pulse({120:"start",310:"x",410:"y",510:"a",680:"y"})
+    require(play(810,keys,seed=out)["save"]==out,"Unexpected rollback")
     for fill in (0,0x60):
         media = bytes([fill])*32768
         w,started = start(7,media)
         cold(started,7)
-    print("PASS virgin boards, cancellation, degraded isolation, wrap, undo")
+    print("PASS virgin boards, cancellation, degraded isolation, wrap, automatic backups")
 
 
 def late():
@@ -122,7 +112,7 @@ def late():
 
 def stale():
     seed = fixture()
-    for name,keys,n in (("staleTitle",pp.pulse({120:"start",260:"x",400:"a",550:"a"}),520),
+    for name,keys,n in (("staleTitle",pp.pulse(CARRY),1000),
                         ("staleSave",save_keys(),1280)):
         changed = packet(page(seed,0),g=7)
         code = """

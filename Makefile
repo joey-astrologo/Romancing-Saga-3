@@ -430,6 +430,7 @@ enhanced-menus: enhanced-check
 # Recreate disposable media before testing any consumer of those fixtures.
 enhanced-regression: enhanced-check enhanced-menus
 	@$(PYTHON) -B -m enhanced.tests.rescue
+	@$(PYTHON) -B -m enhanced.tests.new_game
 	@$(PYTHON) -B -m enhanced.tests.safety
 	@$(PYTHON) -B -m enhanced.tests.power
 	@$(PYTHON) -B -m enhanced.tests.boards

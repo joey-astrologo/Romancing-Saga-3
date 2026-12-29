@@ -1,3 +1,5 @@
+.DEFINE NewStage $1fa4 ; 0 normal, 1 question, 2 source list, 3 party
+.DEFINE SourceSlot $1fa6
 ; Production cartridge only. Save services use a separate D=1E00 and DBR=7E.
 ; The instrumented 8C2 cartridge is never linked. Keep its serialized selector
 ; rules here, with absolute Y access relocated to the private direct page.
@@ -6,13 +8,12 @@
 .DEFINE Last     $1f80 ; last menu cursor, session only
 .DEFINE Cache    $1f81 ; reusable preview scan
 .DEFINE Wanted   $1f82 ; previewed slot
-.DEFINE Expected $1f83 ; 16 bytes, preview or undo snapshot
+.DEFINE Expected $1f83 ; 16 bytes, selected page identity
 .DEFINE Restart  $1f93 ; 0 ordinary, 1 pending, 2 active
 .DEFINE ProfileSlot $1f95 ; source only until the first save, then the active slot
 .DEFINE ProfileG    $1f96 ; identity of the session's pending development
 .DEFINE ProfileC    $1f98
 .DEFINE ProfileY    $1f9c
-.DEFINE Undo     $1f9d
 .DEFINE Session  $1f9e
 .DEFINE Issue    $1f9f
 .DEFINE Merged   $1fc0 ; 32 one-byte consumption flags
@@ -193,7 +194,7 @@ Normal:
     rts
 Both:
     ; Adjacent generations suffice. Either page may hold a different
-    ; adventure. Preserve both fingerprints for stale undo requests.
+    ; adventure. Preserve both fingerprints for stale selections.
     rep #$20
     ldy.w #8
     lda [Ptr],y

@@ -2,17 +2,17 @@
 from concurrent.futures import ThreadPoolExecutor
 from english import journeys
 from .boards import save_keys
-from .media import ERASED, fixture, inspect, only, play, pp, require, route, select, start, word
+from .media import ERASED, PLAIN, PLUS, fixture, inspect, only, play, pp, require, route, select, start, word
 
 
 def trial(plus):
-    shift = 360 if plus else 0
+    shift = PLUS if plus else PLAIN
     # This tape meets a roaming enemy during the forest walk. Use its
     # battle commands through the return to field, then use the menu.
     t = 24000+shift
-    keys = {f+shift:k for f,k in journeys.keys(0).items() if (not plus or f>290) and f<24000}
-    if plus:
-        keys.update({f:k for f,k in route(0,0,1)[1].items() if f<620})
+    keys = {f+shift:k for f,k in journeys.keys(0).items() if 290<f<24000}
+    entry = route(0,0,1) if plus else route(0)
+    keys.update({f:k for f,k in entry[1].items() if f<shift+290})
     before = fixture() if plus else ERASED
     ticks = [t+960*n for n in range(3)]
     for s in ticks:

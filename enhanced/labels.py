@@ -1,32 +1,69 @@
-"""Small original title face. Five foreground bits per row with 8-pixel advance."""
-from tools.cartridge import require
+"""High-resolution Enhanced menu strings and bank C5 short-call adapters."""
+from struct import pack
 
-GLYPHS = {
-    " ":[0]*7,"!":[4,4,4,4,4,0,4],"+":[0,4,4,31,4,4,0],"-":[0,0,0,31,0,0,0],
-    ".":[0,0,0,0,0,6,6],"/":[1,1,2,4,8,16,16],":":[0,6,6,0,6,6,0],
-    ">":[16,8,4,2,4,8,16],"<":[1,2,4,8,4,2,1],"?":[14,17,1,2,4,0,4],
-    "0":[14,17,19,21,25,17,14],"1":[4,12,4,4,4,4,14],"2":[14,17,1,6,8,16,31],
-    "3":[30,1,1,14,1,1,30],"4":[2,6,10,18,31,2,2],"5":[31,16,16,30,1,1,30],
-    "6":[6,8,16,30,17,17,14],"7":[31,1,2,4,8,8,8],"8":[14,17,17,14,17,17,14],
-    "9":[14,17,17,15,1,2,12],
-    "A":[14,17,17,31,17,17,17],"B":[30,17,17,30,17,17,30],"C":[15,16,16,16,16,16,15],
-    "D":[30,17,17,17,17,17,30],"E":[31,16,16,30,16,16,31],"F":[31,16,16,30,16,16,16],
-    "G":[15,16,16,23,17,17,15],"H":[17,17,17,31,17,17,17],"I":[14,4,4,4,4,4,14],
-    "J":[7,2,2,2,2,18,12],"K":[17,18,20,24,20,18,17],"L":[16,16,16,16,16,16,31],
-    "M":[17,27,21,21,17,17,17],"N":[17,25,25,21,19,19,17],"O":[14,17,17,17,17,17,14],
-    "P":[30,17,17,30,16,16,16],"Q":[14,17,17,17,21,18,13],"R":[30,17,17,30,20,18,17],
-    "S":[15,16,16,14,1,1,30],"T":[31,4,4,4,4,4,4],"U":[17,17,17,17,17,17,14],
-    "V":[17,17,17,17,17,10,4],"W":[17,17,17,21,21,21,10],"X":[17,17,10,4,10,17,17],
-    "Y":[17,17,10,4,4,4,4],"Z":[31,1,2,4,8,16,31],
-}
+from english.interface import quadrant
+from english.menus import cells
+from tools.cartridge import require, sha
+
+# One low bitplane per Mode 5 cell, in native tile order. See NewLine.
+TEXT = (
+    ("Heading", "New Game+", 5),
+    ("Question", "Start game with previous data?", 12),
+    ("Confirm", "Load this save data?", 8),
+    ("Yes", "Yes", 2),
+    ("No", "No", 2),
+    ("Missing", "No usable save data.", 7),
+    ("Changed", "Save data changed.", 8),
+    ("Select", "Select a save", 5),
+    ("Unavailable", "Unavailable", 4),
+    ("Disabled", "Yes", 2),
+    ("Slot1", "Slot 1", 3),
+    ("Slot2", "Slot 2", 3),
+    ("Slot3", "Slot 3", 3),
+)
+INK = 0x4d4800
+# The Enhanced validation hook at ED2A branches over the entire original
+# checksum loop to ED7E. Only this unreachable span and its shadow are used.
+BRIDGE = 0xc5ed31
+CALLS = dict(OpenLoad=0x8383, Wait=0xf955, Buttons=0x3946, Vertical=0x38d5,
+             Cursor=0xe645, Sound=0xf360, Span=0xd84e, Bar=0xe6a8, Slot=0xecca,
+             Name=0x2a30, Vitals=0xd07a, Palette=0xe15d, Sprite=0xe0de, Pose=0xe20a)
 
 
-def font():
-    data = bytearray()
-    for n in range(32,96):
-        for bits in GLYPHS.get(chr(n),[0]*7)+[0]:
-            require(0<=bits<32,"Glyph width")
-            data.extend((255,bits<<2))
-        data.extend(bytes(16))
-    require(len(data)==2048,"Title font")
-    return bytes(data)
+def definitions():
+    for i,name in enumerate(CALLS):
+        yield f".DEFINE Native{name} ${BRIDGE+5+i*4:06x}"
+    pos = 0
+    for name,_,width in TEXT:
+        yield f".DEFINE Text{name} ${pos:04x}"
+        pos += 32*width
+    require(pos<=2048,"New Game text overflow")
+
+
+def render(font):
+    out = bytearray()
+    for name,text,width in TEXT:
+        # Bold has a plus-minus but no standalone plus. Draw this single
+        # sign at the baseline of the translated heading.
+        if text.endswith("+"):
+            row = cells(font,text[:-1],width)
+            for i in range(7):
+                for x,y in ((58+i,8),(61,5+i)):
+                    row[quadrant(x,y)] |= 128>>(x%8)
+        else:
+            row = cells(font,text,width,True)
+        if name=="Disabled":
+            row = bytes(v & (0xaa if i%2 else 0x55) for i,v in enumerate(row))
+        out.extend(row)
+    return out
+
+
+def bridge(plan,stock,labels):
+    before = stock[BRIDGE&0x3fffff:0x5ed7e]
+    require(sha(before)=="59bee28460450970b63b11fe80a6ef8bef10fb20363678c206aee2fde4459697",
+            "Unexpected C5 preview routine")
+    data = b"\x22"+labels["MenuGate"].to_bytes(3,"little")+b"\x60"
+    data += b"".join(pack("<BHB",0x20,addr,0x6b) for addr in CALLS.values())
+    require(len(data)<=len(before),"Native menu wrappers exceed displaced code")
+    plan.hook("MenuBridge",BRIDGE,before,data.ljust(len(before),b"\xea"),
+              "enhanced/labels.py","MenuGate",shadow="mirror")

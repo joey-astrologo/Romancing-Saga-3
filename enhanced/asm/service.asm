@@ -18,6 +18,12 @@ ClearSession:
     jml $c50003                 ; displaced long call, return to FF:5B61
 
 MenuCursor:
+    lda.w NewStage
+    cmp.b #2
+    bne StandardCursor
+    lda.w SourceSlot
+    rtl
+StandardCursor:
     stz.w Cache
     lda.w Last
     rtl
@@ -110,6 +116,15 @@ PreviewReady:
     bcs InvalidPreview
     jsr.w SetSlot
     jsr.w Snapshot
+    lda.w NewStage
+    cmp.b #2
+    bne PreviewAvailable
+    lda.b ReadOnly
+    bne InvalidPreview
+    lda.b Rows,x
+    cmp.b #1
+    bne InvalidPreview
+PreviewAvailable:
     lda.b Rows,x
     dec a
     cmp.b #2
@@ -209,7 +224,6 @@ StoreSnapshot:
     ldx.w #DP
     phx
     pld
-    stz.w Undo
     lda.w Setup
     beq StoreNormal
     jsr.w InitializeBoard
@@ -234,13 +248,7 @@ SaveTransaction:
     bne CannotSave
     lda.b ReadOnly
     bne CannotSave
-    lda.w Undo
-    bne HaveArgument
     lda.w SlotArg
-    bra CheckArgument
-HaveArgument:
-    lda.w Wanted
-CheckArgument:
     jsr.w CompareRow
     bcc CannotSave
     lda.b Rows,x
@@ -256,8 +264,6 @@ CheckArgument:
     bne CannotSave
     lda.b SlotId
     sta.w Last
-    lda.w Undo
-    bne CannotSave
     stz.w Borrowed
     ; The committed page contains every unconsumed profile. Switch the
     ; session only after WritePage has verified the final marker and CRC.
@@ -278,13 +284,6 @@ CannotSave:
 
 CheckSource:
     ldx.b Row
-    lda.w Undo
-    beq FromGame
-    lda.b Rows+15,x
-    beq SourceError
-    sec
-    rts
-FromGame:
     lda.w Restart
     beq Allow
     cmp.b #2

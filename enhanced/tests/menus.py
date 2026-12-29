@@ -4,7 +4,7 @@ from functools import partial
 from english.menu_checks import controller
 from .boards import save_keys
 from .first_use import OPEN, RANDOM, T
-from .media import play, pp, require, start
+from .media import ordinary_play, play, pp, require, start
 from .probe import ERASED, image
 
 
@@ -46,7 +46,7 @@ def overwrite(rom):
 
 if __name__=="__main__":
     raw = image()
-    controller(partial(play,vram=True),raw,ERASED)
+    controller(partial(ordinary_play,vram=True),raw,ERASED)
     for i in range(3):
         first_use(raw,i)
     overwrite(raw)

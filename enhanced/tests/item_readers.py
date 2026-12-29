@@ -5,7 +5,7 @@ from tools.review.cores import pixels
 from english import journeys
 from .accessory_play import BONUS, EQUIP, ITEMS, grant, menu
 from .availability import bag
-from .media import fixture, load_keys, play, pp, require
+from .media import fixture, load_keys, ordinary_play, play, pp, require
 from .probe import image
 
 
@@ -75,13 +75,14 @@ def forest(weapon):
     gear = [[0xf04b,"f6f7f8f9"],[0xf037,"15111312"],[0xf24b,"f6f7f8f9"],
             [0xf01a,"1e1e1e1e"],[0xf247,"08ffffff"],[0xf237,"15111312"],
             [0xf21a,"1e1e1e1e"],[0xf23f,"abacaaffffffffff"]]
-    first = 11300 if weapon else 10950
-    key = {f:v for f,v in journeys.keys(0).items() if f<10950}
-    if weapon:
-        key.update(pp.pulse({10950:"down",11100:"right"}))
-    key.update(pp.pulse({t:"a" for t in range(first,11900,30)}))
-    before,after = (11200,11800) if weapon else (11000,11500)
-    result = play(11900,key,[before,after],edits={9220:gear})
+    # After the New Game question the roaming encounter happens sooner.
+    # Stop the archived D-pad sequence on the magic or weapon command
+    # before directional repeat changes Khalid's selection.
+    stop = 10950 if weapon else 10540
+    key = {f:v for f,v in journeys.keys(0).items() if f<stop}
+    key.update(pp.pulse({t:"a" for t in range(stop+100,11900,30)}))
+    before,after = stop+50,11800
+    result = ordinary_play(11900,key,[before,after],edits={9220:gear})
     b,a = (result["ram"][t] for t in (before,after))
     require(b[0x2280]==4 and b[0x22cb:0x22cf]==ITEMS and b[0x229a:0x229e]==bytes([30])*4 and
             (b[0x942],b[0x93b])==((21,3) if weapon else (172,2)) and

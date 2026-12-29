@@ -53,7 +53,7 @@ def full():
     expected = bytes(0 if i in omitted else 9 if 246<=i<=249 else n for i,n in enumerate(counts))
     for state in (w,cold(out,7)):
         require(state[0xf36a:0xf46a]==expected and state[0x1f93]==2,"Full transfer")
-    require(w[0x1fa2]==227 and w[0x1fb0],"Preview saturation")
+    require(w[0x1fa2]==227 and w[0x1fb0],"Transfer saturation")
     print("PASS all 256 counts, 32 full stacks, 23 exclusions, 227 carried IDs")
 
 

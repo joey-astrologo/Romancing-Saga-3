@@ -1,4 +1,4 @@
-"""Controller-driven rescue, preview projection and old/new field comparison."""
+"""Controller-driven rescue, party selection and old/new field comparison."""
 from concurrent.futures import ThreadPoolExecutor
 from itertools import permutations
 from enhanced import rules
@@ -50,7 +50,7 @@ def run(i):
                 "World flags")
         require(memory[0xf000:0xf300:128]==compare[0xf000:0xf300:128],"Formation")
     require(w[0x1fb0]==1 and w[0x1fb2]==1 and (word(w,0x1fa0),w[0x1fa2],w[0x1fa3])==
-            (word(w,0xf31a),len(stacks),sum(bin(v).count("1") for v in rules.mastery())),"Preview")
+            (word(w,0xf31a),len(stacks),sum(bin(v).count("1") for v in rules.mastery())),"Transfer counters")
     (TEST/f"fork{i}").write_bytes(result)
     print("restart",i,src,dst,word(w,0xf31a))
 

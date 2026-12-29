@@ -51,22 +51,46 @@ def only(seed,updated,i,side=0):
     return new
 
 
+# Stock tapes start the character screen at frame 300. Leave time for
+# validation of all six pages and the longest party preview on each core.
+PLAIN, PLUS = 180, 960
+PREVIEW = 1000
+NEW = {120:"start",305:"up",340:"a"}
+PICKER = {**NEW,520:"up",560:"a"}
+CARRY = {**PICKER,820:"a",1030:"up",1070:"a"}
+
+
+def ordinary_keys(keys):
+    return pp.pulse({120:"start",260:"a",380:"a"}) | {
+        f+PLAIN:k for f,k in keys.items() if f>=300}
+
+
+def ordinary_play(end,buttons,marks=(),**kwargs):
+    """Run a shared English control after the extra question."""
+    if "edits" in kwargs:
+        kwargs["edits"] = {t+PLAIN:v for t,v in kwargs["edits"].items()}
+    data = play(end+PLAIN,ordinary_keys(buttons),[t+PLAIN for t in marks],**kwargs)
+    for key in ("ram","media","vram"):
+        if key in data:
+            data[key] = {t-PLAIN:v for t,v in data[key].items()}
+    return data
+
+
 def route(i,src=None,dst=None,occupied=None):
     t = ALT.get(i,WHEN[i])
     if src is None:
-        return t,pp.buttons(i,t,t+580)
-    shift = 360
-    keys = {120:"start",260:"x",400:"a",550:"a"}
+        return t+PLAIN,ordinary_keys(pp.buttons(i,t,t+580))
+    keys = dict(CARRY)
     occupied = {src} if occupied is None else occupied
     if src!=min(occupied):
-        keys[342] = "down" if (src-min(occupied))%3==1 else "up"
+        keys[750] = "down" if (src-min(occupied))%3==1 else "up"
     first = min(set(range(3))-occupied,default=src)
     if dst!=first:
-        keys[t+shift+317] = "down" if (dst-first)%3==1 else "up"
+        keys[t+PLUS+317] = "down" if (dst-first)%3==1 else "up"
     if dst in occupied:
-        keys[t+shift+465] = "a"   # explicit overwrite
-    return t+shift,pp.pulse(keys) | {
-        f+shift:k for f,k in pp.buttons(i,t,t+580).items() if f>=300}
+        keys[t+PLUS+465] = "a"   # explicit overwrite
+    return t+PLUS,pp.pulse(keys) | {
+        f+PLUS:k for f,k in pp.buttons(i,t,t+580).items() if f>=300}
 
 
 def arrival(w,i):
@@ -92,18 +116,16 @@ def start(i,seed=ERASED,src=None,dst=0,**kwargs):
     occupied = set(rows)
     t,keys = route(i,src,dst,occupied)
     field = None if i in (2,7) else (t,ACTORS[i],*ex.PLACES["forest"][:3])
-    marks = [t] if src is None else [535,t]
+    marks = [t] if src is None else [PREVIEW,t]
     data = play(t+600,keys,marks,seed=seed,field=field,**kwargs)
     w = data["ram"][t]
     arrival(w,i)
     require(all(s==seed for s in data["media"].values()),"Write before the first save")
     if src is not None:
-        preview = data["ram"][535]
-        require(preview[0x1fa4]==2 and preview[0x1fa6]==src,
-                "Before confirmation, expected a summary for the selected slot")
-        require(preview[0x1fa0:0x1fa4]==w[0x1fa0:0x1fa4] and
-                preview[0x1fb0:0x1fb3:2]==w[0x1fb0:0x1fb3:2] and
-                preview[0x14c00:0x14d00]==w[0xf36a:0xf46a],"Preview and transfer differ")
+        preview = data["ram"][PREVIEW]
+        require(preview[0x1fa4:0x1fa7]==bytes([3,1,src]) and not preview[0x1f93] and
+                preview[0x43de:0x44f0]==rows[src][HEADER:HEADER+0x112],
+                "Party preview, default No or pending source")
     require(w[0x1f93]==(0 if src is None else 2),f"Wrong session {i}")
     require(data["save"]!=seed,f"No commit for hero {i}, field at {data['arrived']}")
     side = int(dst in rows and rows[dst]==page(seed,dst))

@@ -1,355 +1,465 @@
-; Title hooks. A8 XY16 D=0 DBR=7E. The existing picture uses BG1 tiles
-; through 13D, BG2 through 9C. Reserve BG1 180..1BF and palettes 4..7
-; for this screen only. Drain all transfers through the field NMI queue.
-TitleReady:
-    ldx.b $0e
-    lda.b #$80
-    sta.b $00,x
-    lda.b #$40
-    sta.b $08,x
-    lda.b #$4d
-    sta.b $05,x
-    sta.b $0d,x
-    rep #$20
-    lda.w #$1800
-    sta.b $01,x
-    lda.w #$4800
-    sta.b $03,x
-    lda.w #$0800
-    sta.b $06,x
-    lda.w #$0040
-    sta.b $09,x
-    lda.w #PanelColors
-    sta.b $0b,x
-    lda.w #128
-    sta.b $0e,x
-    txa
-    clc
-    adc.w #16
-    sta.b $0e
-    sep #$20
-    jsr.w Hint
-    lda.l $7e0600
-    rtl
+; The New Game caller already chose selector 05. Use a complete menu
+; service per screen so each gets its own map, NMI queue and OAM reset.
+; No title graphics, field interrupts or gameplay buffers are borrowed.
+.DEFINE Answer     $1fa5 ; 0 Yes, 1 No, 2 B
+.DEFINE Notice     $1fab ; 1 changed, 2 no healthy source
+.DEFINE TextWidth  $1fac
+.DEFINE TextOffset $1fad ; word
+.DEFINE InkTile    $1fba ; word, VRAM tile number
 
-Hint:
-    lda.b #$39
-    sta.w Ink
-    ldx.w #HintText
-    ldy.w #0
-    jsr.w Print
-    ldx.b $0e
-    rep #$20
-    lda.w #$52ea
-    sta.b $01,x
-    lda.w #24
-    bra MapLength
-
-ShowPanel:
-    ldx.b $0e
-    rep #$20
-    lda.w #$51a0
-    sta.b $01,x
-    lda.w #768
-MapLength:
-    sta.b $06,x
-    lda.w #$4800
-    sta.b $03,x
-    txa
-    clc
-    adc.w #8
-    sta.b $0e
-    sep #$20
-    lda.b #$7f
-    sta.b $05,x
-    stz.b $08,x
-    lda.b #$80
-    sta.b $00,x
-    rts
-
-; Print one zero-terminated ASCII string into the 32-column map at 7F:4800.
-; Glyphs begin at 180 for space. Each word has priority and a palette.
-Print:
+NewGameFlow:
+    php
     phb
-    lda.b #$7f
+    sep #$20
+    rep #$10
+    lda.b #$7e
     pha
     plb
-PrintNext:
-    lda.l $4d0000,x
-    beq PrintEnd
-    clc
-    adc.b #$60
-    sta.w $4800,y
-    lda.l $7e1fa8
-    sta.w $4801,y
-    inx
-    iny
-    iny
-    bra PrintNext
-PrintEnd:
-    plb
-    rts
-
-; Original New and Continue tile rows, copied from the game's title data.
-RestoreChoices:
-    rep #$20
-    ldx.w #766
-    lda.w #0
-ClearPanel:
-    sta.l $7f4800,x
-    dex
-    dex
-    bpl ClearPanel
-    ldx.w #14
-RestoreRow:
-    lda.l $ff6321,x
-    sta.l $7f4998,x
-    lda.l $ff6331,x
-    sta.l $7f4a18,x
-    dex
-    dex
-    bpl RestoreRow
-    sep #$20
-    jsr.w ShowPanel
-    jsl.l $c0065e
-    jsr.w Hint
-    jsl.l $c0065e
-    rts
-
-; $D002 is the game's repeat/edge word. X opens the optional path.
-TitleInput:
-    lda.w $d002
-    bit.b #$40
-    bne OpenPanel
-    bit.b #$80
-    rtl
-OpenPanel:
-    phx
-    phy
-    lda.b #$e0
-    sta.w $ad01
-    stz.w Box
-    stz.w Pick
     stz.w Notice
-    stz.w Undo
-    jsr.w TitleScan
-    jsr.w FirstFilled
-PanelRefresh:
-    jsr.w Paint
-PanelLoop:
-    jsl.l $c0065e
-    lda.w $d003
-    bit.b #$80
-    bne PanelBack
-    lda.w Box
+    lda.b #$ff
+    sta.w SourceSlot
+AskNewGame:
+    stz.w Restart
+    lda.b #$ff
+    sta.w ProfileSlot
+    lda.b #1
+    jsr.w NewScreen
+    lda.w Answer
     cmp.b #2
-    bcs AcceptButton
-    lda.w $d003
-    bit.b #$0a
-    bne PanelUp
-    bit.b #$05
-    bne PanelDown
-    bit.b #$40
-    bne TestUndo
-AcceptButton:
-    lda.w $d002
-    bit.b #$80
-    beq PanelLoop
-    jsr.w ChooseInPanel
-    bcc PanelRefresh
-    ; Use the ordinary protagonist and name screens. Body data waits for
-    ; fresh leader initialization. Cancellation returns through TitleBoot.
-    stz.w $d58e
-    ply
-    plx
-    lda.b #$80
-    rtl
-PanelUp:
-    lda.w Pick
-    bne PanelPrev
+    beq ExitNewGame
+    cmp.b #1
+    beq ChooseHero
+PickSource:
+    lda.b #2
+    jsr.w NewScreen
+    lda.w $0600
+    bne AskNewGame
     lda.b #3
-PanelPrev:
-    dec a
-    bra SetPick
-PanelDown:
-    lda.w Pick
-    inc a
-    cmp.b #3
-    bcc SetPick
-    lda.b #0
-SetPick:
-    sta.w Pick
+    jsr.w NewScreen
+    lda.w Notice
+    bne AskNewGame
+    lda.w Answer
+    bne PickSource
+    lda.w Restart
+    cmp.b #1
+    bne AskNewGame
+ChooseHero:
+    stz.w NewStage
     stz.w Notice
-    bra PanelRefresh
-TestUndo:
-    lda.w Box
-    bne PanelLoop
-    jsr.w OfferUndo
-    bra PanelRefresh
-PanelBack:
-    lda.w Box
-    beq ReturnTitle
-    jsr.w BackOne
-    bra PanelRefresh
-ReturnTitle:
-    jsr.w RestoreChoices
-ReleasePad:
-    jsl.l $c0065e
-    lda.b $01
-    ora.b $02
-    bne ReleasePad
-    stz.w $d002
-    stz.w $d003
-    ply
-    plx
-    lda.b #0
+    lda.b #5
+    sta.w $0600
+    jsl.l $c50003
+    lda.w $0600
+    beq EndNewGame
+    lda.w Restart
+    stz.w Restart
+    beq AskNewGame
+    lda.b #$ff
+    sta.w ProfileSlot
+    bra PickSource
+ExitNewGame:
+    stz.w NewStage
+    lda.b #1
+    sta.w $0600
+EndNewGame:
+    plb
+    plp
     rtl
 
-TitleScan:
+NewScreen:
+    sta.w NewStage
+    lda.b #1
+    sta.w $0600
+    jsl.l $c50003
+    rts
+
+; Reached only through the normal selector 01 dispatch, DBR=7E D=0600.
+MenuGate:
+    lda.w NewStage
+    beq OrdinaryLoad
+    cmp.b #2
+    beq OpenSources
+    cmp.b #3
+    beq PreviewParty
+    jsr.w FindSource
+    jsr.w InitializePage
+    jsr.w DrawQuestion
+    jsr.w AnswerQuestion
+    stz.w Notice
+    rtl
+OrdinaryLoad:
+    jml NativeOpenLoad
+
+OpenSources:
+    jsr.w FindSource
+    lda.w Notice
+    bne NoSources
+    jsl.l NativeOpenLoad
+    lda.b $00
+    bne NoSources
+    ; The checked preview saved the selected identity. The party and
+    ; final handoff both require this same page, even across a long wait.
+    lda.b $dc
+    dec a
+    sta.w SourceSlot
+NoSources:
+    rtl
+
+PreviewParty:
+    jsr.w ValidateSource
+    bcc SourceChanged
+    jsr.w InitializePage
+    jsr.w DrawParty
+    jsr.w AnswerQuestion
+    lda.w Answer
+    bne PartyBack
+    jsr.w ValidateSource
+    bcc SourceChanged
+    phd
+    ldx.w #DP
+    phx
+    pld
+    ldx.b Row
+    jsr.w BindRow
+    pld
+    lda.b #1
+    sta.w Restart
+PartyBack:
+    rtl
+SourceChanged:
+    lda.b #1
+    sta.w Notice
+    rtl
+
+ValidateSource:
     phd
     ldx.w #DP
     phx
     pld
     jsr.w FreshScan
+    lda.b ReadOnly
+    bne BadSource
+    lda.w SourceSlot
+    jsr.w CompareRow
+    bcc BadSource
+    lda.b Rows,x
+    cmp.b #1
+    bne BadSource
+    pld
+    sec
+    rts
+BadSource:
+    pld
+    clc
+    rts
+
+; Preserve the cursor on Back. Never enter the stock no-saves reset.
+FindSource:
+    phd
+    ldx.w #DP
+    phx
+    pld
+    jsr.w FreshScan
+    lda.b ReadOnly
+    bne NoneEligible
+    lda.w SourceSlot
+    cmp.b #3
+    bcs SearchFirst
+    jsr.w SelectRow
+    lda.b Rows,x
+    cmp.b #1
+    beq HaveSource
+SearchFirst:
+    stz.w SourceSlot
+FindNext:
+    lda.w SourceSlot
+    jsr.w SelectRow
+    lda.b Rows,x
+    cmp.b #1
+    beq HaveSource
+    inc.w SourceSlot
+    lda.w SourceSlot
+    cmp.b #3
+    bcc FindNext
+NoneEligible:
+    lda.b #2
+    sta.w Notice
+HaveSource:
     pld
     rts
-FirstFilled:
-    stz.w Pick
-PickTest:
-    jsr.w PickRow
+
+; At C5:850E. Only Continue may issue operation 0. The source picker
+; returns success to CloseLoadMenu after the stock operation 2 preview.
+SubmitLoad:
+    lda.w NewStage
+    bne SourceOnly
+    stz.b $06
+    jml NativeSlot
+SourceOnly:
+    lda.b #0
+    rtl
+
+; After drawing all three previews, use only free BG2 tiles $3C0..$3FF.
+; Stock English Play Time, Empty and Location still own the preceding tiles.
+LoadHeading:
+    lda.w NewStage
+    cmp.b #2
+    bne LoadRow
+    jsl.l NativeWait
+    ldy.w #$03c0
+    sty.w InkTile
+    ldy.w #$0404
+    jsr.w NewHeading
+    ldy.w #$040b
+    ldx.w #TextSelect
+    lda.b #5
+    jsr.w NewLine
+    ; Distinguish rejected media from an ordinary empty slot. Each
+    ; unavailable row references the same four-cell strip.
+    ldx.w #0
+    ldy.w #$0c0e
+UnavailableRow:
     lda.w DP+Rows,x
-    cmp.b #1
-    beq PickDone
-    inc.w Pick
-    lda.w Pick
+    cmp.b #2
+    bcc NextPreviewRow
+    phx
+    phy
+    ldx.w #$03e8
+    stx.w InkTile
+    ldx.w #TextUnavailable
+    lda.b #4
+    jsr.w NewLine
+    ply
+    plx
+NextPreviewRow:
+    rep #$20
+    tya
+    clc
+    adc.w #$0600
+    tay
+    txa
+    clc
+    adc.w #16
+    tax
+    sep #$20
+    cpx.w #48
+    bcc UnavailableRow
+LoadRow:
+    lda.b #5
+    sta.w $4ee6
+    rtl
+
+InitializePage:
+    stz.b $a7
+    stz.b $a8
+    stz.b $8a
+    lda.b #$5c
+    sta.b $8d
+    stz.b $05
+    jsl.l NativeWait
+    ; Clear BG2 including any names from the previous screen. Only the
+    ; menu NMI writes VRAM. Publish a complete transfer with address last.
+    rep #$20
+    ldx.w #$07fe
+ClearPage:
+    stz.w $2b28,x
+    dex
+    dex
+    bpl ClearPage
+    lda.w #$0800
+    sta.w $2b26
+    lda.w #$5c00
+    sta.w $2b24
+    lda.w #$0180
+    sta.w InkTile
+    sep #$20
+    jsr.w AwaitText
+    lda.w NewStage
     cmp.b #3
-    bcc PickTest
-    stz.w Pick
-PickDone:
+    beq PartyHeading
+    ldy.w #$0100
+    sty.b $91
+    ldy.w #$040e
+    bra NewHeading
+PartyHeading:
+    ldy.w #$03a0
+    sty.w InkTile
+    ldy.w #$0415
+NewHeading:
+    phy
+    sty.b $08
+    lda.b #5
+    sta.b $06
+    stz.b $07
+    jsl.l NativeBar
+    ply
+    ldx.w #TextHeading
+    lda.b #5
+    bra NewLine
+
+DrawQuestion:
+    ldy.w #$0b0a
+    ldx.w #TextQuestion
+    lda.b #12
+    jsr.w NewLine
+    lda.w Notice
+    beq CenterChoices
+    ldy.w #$170c
+    cmp.b #2
+    bne ChangedMessage
+    ldx.w #TextMissing
+    lda.b #7
+    bra ExplainChoice
+ChangedMessage:
+    ldx.w #TextChanged
+    lda.b #8
+ExplainChoice:
+    jsr.w NewLine
+CenterChoices:
+    ldy.w #$0f0f
+    jsr.w DrawAnswers
+    ldy.w #$7866
+    sty.b $06
     rts
-PickRow:
-    lda.w Pick
+
+DrawAnswers:
+    phy
+    ldx.w #TextYes
+    lda.w Notice
+    cmp.b #2
+    bne ShowYes
+    ldx.w #TextDisabled
+ShowYes:
+    lda.b #2
+    jsr.w NewLine
+    ply
+    rep #$20
+    tya
+    clc
+    adc.w #$0300
+    tay
+    sep #$20
+    ldx.w #TextNo
+    lda.b #2
+
+; A width in 16-pixel cells, Y row:column, X source offset. Expand the
+; translated ink into bitplane zero. Queue the map after the glyph DMA.
+NewLine:
+    sty.w TextOffset
+    sta.w TextWidth
     rep #$20
     and.w #$00ff
     asl a
     asl a
     asl a
     asl a
-    tax
+    asl a
+    asl a
+    sta.w $2b26
+    ldy.w #0
     sep #$20
+CopyInk:
+    lda.l $4d4800,x
+    sta.w $2b28,y
+    lda.b #0
+    sta.w $2b29,y
+    inx
+    iny
+    iny
+    cpy.w $2b26
+    bcc CopyInk
+    rep #$20
+    lda.w InkTile
+    sta.b $0e
+    asl a
+    asl a
+    asl a
+    sta.w $2b24
+    sep #$20
+    jsr.w AwaitText
+    lda.w TextOffset
+    sta.b $06
+    lda.w TextOffset+1
+    sta.b $08
+    lda.w TextWidth
+    sta.b $0c
+MapText:
+    ldy.w #$5c00
+    sty.b $0a
+    ldy.w #0
+    sty.b $10
+    jsl.l NativeSpan
+    ldy.b $0e
+    sty.w InkTile
+    jsl.l NativeWait
+    rts
+AwaitText:
+    jsl.l NativeWait
+    lda.w $2b24
+    cmp.b #$ff
+    bne AwaitText
     rts
 
-BackOne:
-    stz.w Notice
-BackSource:
-    stz.w Box
-    lda.w Origin
-    sta.w Pick
-    rts
-
-OfferUndo:
-    lda.w DP+ReadOnly
-    bne Busy
-    jsr.w PickRow
-    lda.w DP+Rows+15,x
-    beq Busy
-    lda.w Pick
-    sta.w Origin
-    jsr.w SaveSelection
-    lda.b #3
-    sta.w Box
-    stz.w Notice
-    rts
-Busy:
-    lda.b #3
-    sta.w Notice
-    rts
-
-SaveSelection:
-    phd
-    ldx.w #DP
-    phx
-    pld
-    lda.w Pick
-    jsr.w SetSlot
-    jsr.w Snapshot
-    pld
-    rts
-
-ChooseInPanel:
-    lda.w Box
-    cmp.b #3
-    bne TestReady
-    jmp.w ConfirmUndo
-TestReady:
+AnswerQuestion:
+    ldy.b $06
+    sty.w TextOffset
+    lda.b #1
+    sta.w Answer
+    lda.b #$13
+    sta.b $a7
+    sta.b $a8
+    jsr.w PointAtAnswer
+ShowQuestion:
+    jsl.l NativeWait
+    inc.b $8a
+    lda.b $8a
+    cmp.b #15
+    bcc ShowQuestion
+ReleaseQuestion:
+    jsl.l NativeWait
+    jsl.l NativeButtons
+    lda.b $03
+    ora.b $04
+    bne ReleaseQuestion
+WaitAnswer:
+    jsl.l NativeWait
+    jsl.l NativeVertical
+    lda.b $06
+    beq CheckAnswer
+    lda.w Notice
     cmp.b #2
-    bne Choosing
-    jmp.w ConfirmRun
-Choosing:
-    lda.w DP+ReadOnly
-    bne RejectPick
-    jsr.w PickRow
-    lda.w DP+Rows,x
-    cmp.b #1
-    bne RejectPick
-    lda.w Pick
-    sta.w Origin
-    jsr.w SaveSelection
-    phd
-    ldx.w #DP
-    phx
-    pld
-    jsr.w PreviewGoods
-    pld
-    lda.b #2
-    sta.w Box
+    bne ChangeAnswer
+    lda.b #1
+    sta.b $06
+    jsl.l NativeSound
+    bra WaitAnswer
+ChangeAnswer:
+    lda.w Answer
+    eor.b #1
+    sta.w Answer
+    jsr.w PointAtAnswer
+CheckAnswer:
+    jsl.l NativeButtons
+    lda.b $06
+    beq WaitAnswer
+    cmp.b #2
+    bne FadeQuestion
+    sta.w Answer
+FadeQuestion:
+    jsl.l NativeWait
+    dec.b $8a
+    bne FadeQuestion
+    rts
+PointAtAnswer:
+    ldy.w TextOffset
+    sty.b $06
+    lda.w Answer
+    beq PlaceAnswer
     clc
+    lda.b $07
+    adc.b #24
+    sta.b $07
+PlaceAnswer:
+    lda.b #0
+    jsl.l NativeCursor
     rts
-RejectPick:
-    lda.b #1
-RejectWith:
-    sta.w Notice
-    clc
-    rts
-
-ConfirmRun:
-    jsr.w TitleScan
-    lda.w DP+ReadOnly
-    bne Changed
-    phd
-    ldx.w #DP
-    phx
-    pld
-    lda.w Origin
-    jsr.w CompareRow
-    bcc ConfirmStale
-    jsr.w BindRow
-    pld
-    lda.b #1
-    sta.w Restart
-    sec
-    rts
-ConfirmStale:
-    pld
-Changed:
-    jsr.w BackSource
-    bra RejectPick
-ConfirmUndo:
-    phd
-    ldx.w #DP
-    phx
-    pld
-    lda.b #1
-    sta.w Undo
-    jsr.w SaveTransaction
-    stz.w Undo
-    lda.b Result
-    pha
-    jsr.w FreshScan
-    pla
-    pld
-    cmp.b #0
-    bne Changed
-    jsr.w BackSource
-    lda.b #4
-    bra RejectWith

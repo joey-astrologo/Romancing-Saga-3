@@ -1,24 +1,24 @@
 """Long controller-only coverage beyond the first controllable field."""
 from concurrent.futures import ThreadPoolExecutor
 from english import journeys
-from .media import (fixture, inspect, load_keys, only, page, play,
+from .media import (PLUS, fixture, inspect, load_keys, only, page, play,
                     pp, require, route, word)
 
 
 def journey(i):
     donor = fixture()
-    keys = {n:b for n,b in route(i,0,1)[1].items() if n<620}
+    keys = {n:b for n,b in route(i,0,1)[1].items() if n<PLUS+290}
     # Knowledge changes the army menu and the input frame that wins.
-    keys.update({n+360+(5 if i==2 and n>=1150 else 0):b
+    keys.update({n+PLUS+(5 if i==2 and n>=1150 else 0):b
                  for n,b in journeys.keys(i).items() if n>290})
-    t = journeys.ENDS[i]+360
+    t = journeys.ENDS[i]+PLUS
     if i==7:
         # Sample the palace battle through its first rounds, before any loss.
         t = end = 25500
     else:
         end = t+600
         keys.update({n:b for n,b in pp.buttons(2,t,t+580).items() if n>=t})
-    data = play(end,keys,[*range(1500,t,150),t],seed=donor)
+    data = play(end,keys,[*range(1140+PLUS,t,150),t],seed=donor)
     rows = data["ram"]
     events = iter(word(w,0xd51b) for w in rows.values())
     require(all(v in events for v in journeys.PATHS[i]),"Missed story event")

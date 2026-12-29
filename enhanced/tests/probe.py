@@ -30,6 +30,13 @@ def run(name,end,keys,body="",frames=(),finish="",seed=ERASED,raw=None,refresh=F
     script.write_text((ROOT/"tests/mesen/routes.lua").read_text()+"""
 local keys="""+lua(keys)+"""
 local screens="""+lua(dict.fromkeys(frames,"png"))+"""
+local function captureView()
+    local raw=emu.getScreenBuffer()
+    assert(#raw==256*239 or #raw==512*478)
+    local rgb={}
+    for i=1,#raw do rgb[i]=string.format("%06X",raw[i]&0xffffff) end
+    record("screen","view",table.concat(rgb))
+end
 local sram=emu.memType.snesSaveRam
 assert(emu.getMemorySize(sram)==32768)
 local f=assert(io.open(os.getenv("HOME").."/seed.mss","rb"))
@@ -48,7 +55,7 @@ local function cpu(pc)
 end
 """+body+f"""
 run({end},function(n) return keys[n] end,function(n)
-    if screens[n] then screen("view") end
+    if screens[n] then captureView() end
     {observe}
 end,function()
     {finish}
@@ -67,7 +74,6 @@ end)
             n = int(fields[1])
             screens.add(n)
             pixels = bytes.fromhex(fields[3])
-            require(len(pixels)==256*239*3,"Unexpected screen")
             (folder/f"{n}.png").write_bytes(png(pixels))
         else:
             records.append(fields)
@@ -80,6 +86,9 @@ end)
 def png(pixels):
     def chunk(name,data):
         return pack(">I",len(data))+name+data+pack(">I",zlib.crc32(name+data))
-    rows = b"".join(b"\0"+pixels[i:i+768] for i in range(0,len(pixels),768))
-    return (b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",pack(">IIBBBBB",256,239,8,2,0,0,0))+
+    require(len(pixels) in (256*239*3,512*478*3),"Unexpected screen")
+    width,height = (256,239) if len(pixels)==256*239*3 else (512,478)
+    stride = width*3
+    rows = b"".join(b"\0"+pixels[i:i+stride] for i in range(0,len(pixels),stride))
+    return (b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",pack(">IIBBBBB",width,height,8,2,0,0,0))+
             chunk(b"IDAT",zlib.compress(rows))+chunk(b"IEND",b""))

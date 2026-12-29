@@ -20,9 +20,9 @@ Read [build, controls and recovery](docs/phase8d.md) and [character and item pol
 | `make enhanced` | Match Japanese, compose from the pinned English source sections and link the additional WLA-DX code into `build/enhanced/` |
 | `make enhanced-check` | After linking, repeat in an empty output directory, compare artifacts and verify the patch |
 | `make enhanced-repro` | Compare both cold and warm links in a temporary source tree with no initial objects, research, captures or prior builds |
-| `make enhanced-regression` | After linking, include the check above and regenerate all test saves before running the private emulator suites |
+| `make enhanced-regression` | Run `enhanced-check`, replay the menus and regenerate the disposable saves for the emulator suites |
 
-For regression use the [8C1 emulator environment](docs/phase8c1.md#reproduction) with Mesen, Snes9x, bsnes and all three bsnes2014 cores, and the [English regression inputs](docs/english.md). Run the commands in order from the project root with `umask 077`. The emulator suites use isolated homes and generated media. Keep `build/enhanced/tests/` disposable and avoid simultaneous runs sharing those paths. See the [review sequence](docs/phase8d.md#repeating-the-review) for component checks.
+For regression use the [8C1 emulator environment](docs/phase8c1.md#reproduction) with Mesen, Snes9x, bsnes and all three bsnes2014 cores, and the [English regression inputs](docs/english.md). Run the commands in order from the project root with `umask 077`. The emulator suites use isolated homes and generated media. Keep `build/enhanced/tests/` disposable and avoid simultaneous runs sharing those paths. See the [review sequence](docs/phase8d.md#repeating-the-review) for component checks. For the [New Game+ controls and captures](docs/phase8f4.md#replay-and-evidence), run `python3 -B -m enhanced.tests.rescue` followed by `python3 -B -m enhanced.tests.new_game` after linking.
 
 Use `python3 -B -m enhanced.tests.integration` after building **both** English and Enhanced to apply each BPS independently to the same clean Japanese input. This read-only check requires the unedited English control. It also compares the ownership ledger against both ROMs and reads all 255 menu labels from the linked images. For the controlled item fixtures and private reference checks see [8F](docs/phase8f.md).
 

@@ -40,12 +40,6 @@ Plan:
 EmptyTarget:
     lda.b #$ff
     sta.b Head+20
-    lda.w Undo
-    beq FromSession
-    ldy.w #7
-    lda [Target],y              ; rollback restores the prior mode too
-    bra SetMode
-FromSession:
     lda.w Restart
     lsr a                       ; normal 0, active NG+ 2
 SetMode:
@@ -55,15 +49,6 @@ SetMode:
     eor.w #$ffff
     sta.b Head+10
     sep #$20
-    lda.w Undo
-    beq PackedSave
-    lda.b Target+2
-    sta.b Source+2
-    rep #$20
-    lda.b Target
-    sta.b Source
-    bra PrepareCRC
-PackedSave:
     lda.b #$7e
     sta.b Source+2
     rep #$20
@@ -83,7 +68,6 @@ PackedSave:
     rts
 BodyAccepted:
     rep #$20
-PrepareCRC:
     jsr.w StartCRC
     lda.w #DP+Head
     sta.b Ptr
@@ -112,8 +96,6 @@ UseSource:
 ; Once the base has been written the same 2,730-byte buffer is available for
 ; the profile and extension tail. No live map, party or graphics buffer loan.
 StageTail:
-    lda.w Undo
-    bne UsePrevious
     jsr.w PrepareProfiles
     rep #$20
     lda.w #TailIn
@@ -121,10 +103,10 @@ StageTail:
     jsr.w UseSource
     sep #$20
     jsr.w CheckProfiles
-    bcs UsePrevious
+    bcs EmitSaveTail
     clc
     rts
-UsePrevious:
+EmitSaveTail:
     rep #$20
     ldy.w #$ae4
     lda.w #4090

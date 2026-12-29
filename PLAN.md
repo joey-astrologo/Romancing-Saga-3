@@ -2,7 +2,7 @@
 
 [Overview](README.md) · [Findings](docs/feasibility.md) · [Development](DEVELOPMENT.md) · [Progress](docs/progress.md)
 
-**Status** — Phases 0 through 7 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. See the [English engineering assessment](docs/phase7-report.md) and [editing guide](docs/english.md). [Phase 8.1](docs/phase8.md), [8C1](docs/phase8c1.md) and [8C2](docs/phase8c2.md) cover research and isolated experiments. The [Enhanced New Game+ candidate](docs/phase8d.md) is ready for local playtesting through [8F3](docs/phase8f.md). The Phantom Dungeon is next for discussion. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
+**Status** — Phases 0 through 7 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. See the [English engineering assessment](docs/phase7-report.md) and [editing guide](docs/english.md). [Phase 8.1](docs/phase8.md), [8C1](docs/phase8c1.md) and [8C2](docs/phase8c2.md) cover research and isolated experiments. The [Enhanced New Game+ candidate](docs/phase8d.md) is ready for local playtesting through [8F4](docs/phase8f4.md). The Phantom Dungeon is next for discussion. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
 
 ## Phase 0 · Feasibility — complete
 
@@ -155,13 +155,14 @@ The [storage guide](docs/storage.md) describes the private inputs for each build
 - [x] **8D2** [Playable rescue](docs/phase8d.md). Title selection, preview, fresh starts, 32 KiB journal and recovery. Tested all eight openings and six slot pairs.
 - [x] **8E1** [Personal development](docs/phase8e.md). Merge once on first appearance, test all 64 leader pairs, ordinary recruitment and full reserves.
 - [x] **8E2** [Exceptions and cycles](docs/phase8e.md). First equipment, alias, world reset and consecutive restart tests. The 8E3 work below supersedes its slot and inheritance rules.
-- [x] **8E3a** [Independent slots](docs/phase8d.md). All nine source and destination pairs, full boards, overwrite confirmation, cancellation, undo, cold loads and delayed recruitment after reuse.
+- [x] **8E3a** [Independent slots](docs/phase8d.md). All nine source and destination pairs, full boards, overwrite confirmation, cancellation, automatic recovery, cold loads and delayed recruitment after reuse.
 - [x] **8E3b** [Remaster inheritance](docs/phase8e.md). Match applicable development, equipment, mastery, formation, army and Trade behavior. Record SFC differences and native reader tests.
 - [x] **8E4** [Safe first save](docs/phase8d.md#mesen-first-launch). Handle random power-on SRAM with consent and revalidation. Preserve prior saves, recovery and overwrite behavior.
 - [x] **8E5** [Isolated playtests](docs/phase8d.md#isolation-and-extended-play). Exercise real battles, recruitment, repeated saving, credits and manual reset.
 - [x] **8F1** [Availability](docs/phase8f.md). Developed Dragon Scale Shield and Cryptkeeper substitution. Test Taotie rewards without adding an encounter.
 - [x] **8F2** [Four accessories](docs/phase8f.md). Implement, test and inherit them using disposable grants.
 - [x] **8F3** [Local candidate](docs/phase8d.md#combined-local-candidate). Compare builds, patches, owners, loader behavior and regressions. Stop for review.
+- [x] **8F4** [Native New Game+](docs/phase8f4.md). Select and confirm a previous party inside New Game. Keep ordinary Continue, automatic fallback and three independent saves. Remove manual restore.
 - [ ] **8G–I** Phantom Dungeon, permanent rewards, remaining episodes and encounters, then separately approved story and mechanics changes.
 - [ ] **8J** Independent verification and patch, including recovery and compatibility evidence.
 

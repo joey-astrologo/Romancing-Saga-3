@@ -1,30 +1,12 @@
-; Title preview and actual merge call the same projection. Reads use the
-; selected page at Ptr. The destination is private title scratch or fresh
-; storage after C0:EDE4. Never inherit story, money reserves or party state.
+; Apply the selected page only after normal protagonist setup.
 .DEFINE Goods    $20 ; destination for 256 counts
 .DEFINE Cap      $23
 .DEFINE Item     $24
 .DEFINE Wallet   $1fa0
 .DEFINE Stacks   $1fa2
 .DEFINE Learned  $1fa3
-.DEFINE Box      $1fa4
-.DEFINE Pick     $1fa5
-.DEFINE Origin   $1fa6
-.DEFINE Ink      $1fa8
-.DEFINE Number   $1fa9 ; word
-.DEFINE Notice   $1fab
 .DEFINE Clipped  $1fb0
 .DEFINE HeroesReady $1fb2
-
-; D=1E00. Point at a known, freshly selected page and compute the preview.
-PreviewGoods:
-    lda.b #$7f
-    sta.b Goods+2
-    rep #$20
-    lda.w #$4c00
-    sta.b Goods
-    sep #$20
-    jmp.w Project
 
 ; Called as the selected hero finishes the normal C0:EE4E reserve reset.
 ; Hero, name, specialty, formation and all flags have fresh game values.
@@ -117,9 +99,6 @@ Project:
 HaveCash:
     sta.w Wallet
     sep #$20
-    lda.b Goods+2
-    cmp.b #$7e
-    bne ReadCounts
     rep #$20
     lda.w Wallet
     sta.w $f31a

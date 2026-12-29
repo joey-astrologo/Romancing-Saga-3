@@ -64,7 +64,7 @@ The menu reuses the English name atlas, accessory icon and two-line help rendere
 
 ## 8F3 · Integration record
 
-[Build and test instructions](phase8d.md#repeating-the-review) · [Candidate hashes](phase8d.md#combined-local-candidate) · [Loader modes](phase8c1-board.md)
+[Build and test instructions](phase8d.md#repeating-the-review) · [Historical 8F3 hashes](phase8d.md#combined-local-candidate) · [Current 8F4 build](phase8f4.md#local-build) · [Loader modes](phase8c1-board.md)
 
 ### Space and reader evidence
 

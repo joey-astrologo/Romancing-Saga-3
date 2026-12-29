@@ -69,20 +69,22 @@ def cancel():
     print("PASS occupied source cancel")
 
 
-def undo():
+def backup():
     seed = full(0)
     before = select(seed)[0]
     _,fresh = start(7,seed,0,0)
-    keys = pp.pulse({120:"start",260:"x",420:"y",545:"a"})
-    restored = play(970,keys,seed=fresh)["save"]
-    pg = only(fresh,restored,0)
-    inspect(pg,0,1)
-    require(pg[58:4090]==before[58:4090] and not cold(restored,7)[0x1f93],"Ordinary undo mode")
-    again = play(970,keys,seed=restored)["save"]
-    ng = only(restored,again,0,1)
-    inspect(ng,0,2,True)
-    require(ng[58:4090]==page(fresh,0,1)[58:4090] and cold(again,7)[0x1f93]==2,"NG+ undo mode")
-    print("PASS undo across ordinary and NG+")
+    require(page(fresh,0)==before and cold(fresh,7)[0x1f93]==2,"Automatic backup")
+    # The original title can move its cursor on X. The old shortcut
+    # sequence now reaches the New Game question with No selected.
+    keys = pp.pulse({120:"start",310:"x",420:"y",545:"a",700:"y"})
+    data = play(970,keys,[380,500,970],seed=fresh)
+    require(data["save"]==fresh and all(data["ram"][t][0x1fa4]==0 for t in (380,500))
+            and data["ram"][970][0x1fa4:0x1fa6]==bytes([1,1])
+            and not data["ram"][970][0x1f93],"Exposed rollback")
+    # Spoil the new commit. Continue can still load the older ordinary run.
+    damaged = replace(fresh,0,page(fresh,0,1)[:-1]+bytes(1),1)
+    require(not cold(damaged,7)[0x1f93],"Fallback to previous ordinary page")
+    print("PASS private backup, inert undo inputs and automatic recovery")
 
 
 def continuous():
@@ -121,7 +123,7 @@ def continuous():
 
 def main():
     with ThreadPoolExecutor(4) as pool:
-        checks = [pool.submit(f) for f in (cancel,undo,continuous)]
+        checks = [pool.submit(f) for f in (cancel,backup,continuous)]
         list(pool.map(pair,product(range(3),repeat=2)))
         for f in checks:
             f.result()

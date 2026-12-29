@@ -26,7 +26,7 @@ These screenshots come from **Blackberry**, the earlier English translation buil
 
 You’ll need **Python 3.9+**, **Make**, and the WLA-DX tools `wla-65816` and `wla-spc700` 10.7a and `wlalink` 5.22a on your `PATH`. See the [toolchain instructions](docs/walkthrough.md#install-and-verify) for setup.
 
-Both builds use your own [headerless Japanese v1.1 ROM](#target-fingerprint). Put it at `private/roms/rs3-jp-v1.1.sfc` or set `ROM` to an absolute path outside `build/`. The English edition also needs private translation sources. Both builds work without the old translation checkout. Git excludes private inputs and generated games.
+All editions use your own [headerless Japanese v1.1 ROM](#target-fingerprint). Put it at `private/roms/rs3-jp-v1.1.sfc` or set `ROM` to an absolute path outside `build/`. English and Enhanced also need private translation sources. All three builds work without the old translation checkout. Git excludes private inputs and generated games.
 
 **Restoring an existing setup?** In a fresh checkout without `private/`, keep the backup and its `.sha256` file together and run the following first. See [backups and recovery](docs/storage.md) for details.
 
@@ -62,6 +62,32 @@ make english-check
 To regenerate the patch for an existing verified build, run `make english-patch`. Apply it only to an unmodified Japanese v1.1 dump. The English ROM already contains the translation.
 
 **Updating an earlier English copy** — Apply the [menu update](docs/english.md#english-menu-update) to a fresh, headerless Japanese v1.1 ROM. Back up your in-game save, keep the same English ROM filename and restart the emulator. Choose Continue to load your save. Avoid loading a save state made with the older ROM.
+
+### Enhanced · New Game+ preview
+
+With the same inputs as English, run the following from the project root.
+
+```sh
+make enhanced
+make enhanced-check
+```
+
+Open `build/enhanced/rs3-enhanced.sfc` in Mesen or Snes9x. The standalone `build/enhanced/rs3-enhanced.bps` applies directly to clean Japanese v1.1. **Let the emulator create its own 32 KiB save.** Keep the Enhanced filename and a dedicated save folder. Existing Enhanced v5 battery saves work. Keep Japanese, English and older prototype saves separate.
+
+**Mesen first launch** — Open the ROM normally. When saving for the first time on randomized memory, you may see **No saves found. Erase all data?** On a fresh cartridge press **Left**, then **A**. This initializes all three slots. The first write takes about two seconds. Wait for the save notice. If you expected existing saves, keep **No** selected and see [recovery](docs/phase8d.md#mesen-first-launch).
+
+1. Choose **New Game**. At **Start game with previous data?**, press **A** on **No** to start normally. Save during play. Even an unfinished adventure can be used for New Game+.
+2. To restart, choose **New Game** again. Press **Up** and **A** for **Yes**. Use **Up/Down** and **A** to select one of the three saves. **B** goes back.
+3. Check the party and slot number. At **Load this save data?**, the cursor starts on **No**. Choose **Yes** to pick any protagonist and begin their story with inherited progress. **Continue** still resumes a saved adventure.
+4. Use **Save** as usual. All three slots are available, even on a full board. Confirm replacement if you choose an occupied slot. You can save over the source itself.
+
+Selecting a source leaves all saves untouched. Each slot keeps its own progress for later recruits. If a save is interrupted, **Continue** automatically uses a surviving valid copy when possible. There is no manual restore button. Keep a separate backup for emulator or filesystem failures.
+
+After the credits, reset and choose a manual save from the title. There is no automatic clear save.
+
+Enhanced also changes two [item sources](docs/phase8f.md). After developing the Dragon Scale Shield you can buy another for 9,999 and a Dragon Scale. Cryptkeeper carries the Runic Staff. The original Staff of Glory quest reward remains. The four new accessories are available only in test fixtures until their Phantom Dungeon events are implemented.
+
+See [save recovery and tested emulators](docs/phase8d.md) and [what carries over](docs/phase8e.md). This local playtest uses **RS3N version 5**. Physical cartridges remain untested.
 
 ## Playtesting
 

@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from tools.mesen import environment
+
 from ..cartridge import require, sha, verify
 from ..spc import program, walk, vector
 from . import audio
@@ -26,7 +28,7 @@ def observe(image,folder,refresh):
         cart.write_bytes(image)
         with (folder/"mesen.log").open("wb") as log:
             subprocess.run([exe,"--testrunner","--timeout=90",cart,SCRIPT],cwd=home,
-                           env=dict(os.environ,HOME=str(home)),stdout=log,stderr=subprocess.STDOUT,
+                           env=environment(home),stdout=log,stderr=subprocess.STDOUT,
                            timeout=110,check=True)
         require(cart.read_bytes()==image,"SPC test cartridge changed")
         data.write_bytes((home/"visit").read_bytes())

@@ -1,0 +1,24 @@
+{
+  "profile": "8C1-research",
+  "mapper": "ExHiROM",
+  "source": "11c9050306e47da1ecaae01da2ef6250f3a7f4a986344b81db8b36e13af174e0",
+  "ledger": "81d43e1d8e62101461fb4f88d76109f9fc086eff5d02efbc7910ba8b1bd1c5a7",
+  "regions": [
+    ["402000", "408000", "hold"],
+    ["440000", "445F00", "hold"],
+    ["4D0000", "4D1400", "guard"],
+    ["4D1400", "4D5400", "trial"],
+    ["4D5400", "4D5800", "guard"]
+  ],
+  "reserved": [
+    ["00FF00", "00FF0D", "reset"], ["00FFB0", "010000", "primary header and vectors"],
+    ["40FF00", "40FF0D", "reset copy"], ["40FFB0", "410000", "secondary header and vectors"],
+    ["430000", "436000", "item growth"], ["4D5800", "4E0000", "English event plane"],
+    ["700000", "800000", "mapper risk and WRAM shadows"]
+  ],
+  "demonstration": [
+    {"name": "cold", "at": "4D1400", "size": 8192, "bank": "4D", "alignment": 256, "access": "jsl"},
+    {"name": "local", "at": "4D3400", "size": 4096, "bank": "4D", "alignment": 256, "access": "local16"},
+    {"name": "lookup", "at": "4D4400", "size": 4096, "bank": "4D", "alignment": 256, "access": "long24"}
+  ]
+}

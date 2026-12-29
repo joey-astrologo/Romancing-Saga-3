@@ -41,6 +41,19 @@ hook(0xc5497d,function(pc,op)
     local s=emu.getState()
     record("cpu",pc,op,s["cpu.ps"],s["cpu.dbr"],s["cpu.d"],s["cpu.a"],s["cpu.x"],s["cpu.y"],s["cpu.sp"])
 end,0xc5579e)
+-- Take a synchronous pre-render sample for the offer. At turbo speed
+-- Mesen can otherwise publish the previous portrait frame at endFrame.
+-- Keep the original frame number, controls and full RGB assertion.
+emu.addEventCallback(function()
+    if frame+1~=8350 then return end
+    local v={}
+    for i=0,65535 do
+        v[i+1]=string.format("%02X",emu.read(i,emu.memType.snesVideoRam))
+    end
+    -- Bound each field for host readers that also render decimal traces.
+    local raw=hex(0,131072)..table.concat(v)
+    for i=1,#raw,1024 do record("offerStart",i,raw:sub(i,i+1023)) end
+end,emu.eventType.startFrame)
 local keys={[7860]="select",[8040]="a",[8160]="a",[8400]="b",[8520]="b",[8640]="b"}
 if route=="conflict" then keys[8280]="a" end
 run(8800,function(f)

@@ -8,7 +8,7 @@ Each module has one primary role. Shared routines count once. An entry is a uniq
 
 | Subsystem | Modules | Starts | Bytes | Live starts | Live bytes | Entries | Live entries |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Army | 43 | 20,249 | 44,065 | 10,685 | 23,395 | 652 | 282 |
+| Army | 43 | 20,249 | 44,065 | 10,925 | 23,896 | 652 | 287 |
 | CPU sound interface | 6 | 1,677 | 3,540 | 1,002 | 2,061 | 25 | 16 |
 | Combat and battle interface | 71 | 37,117 | 80,404 | 15,801 | 34,341 | 1,217 | 641 |
 | Combat presentation | 30 | 22,073 | 49,883 | 11,684 | 26,269 | 789 | 467 |
@@ -25,7 +25,7 @@ Each module has one primary role. Shared routines count once. An entry is a uniq
 | Tournament and commander | 5 | 2,146 | 4,524 | 1,606 | 3,373 | 53 | 41 |
 | Trade and shared services | 65 | 22,346 | 48,700 | 12,837 | 27,729 | 580 | 335 |
 | World and atlas | 9 | 6,047 | 13,424 | 4,191 | 9,337 | 76 | 47 |
-| **Total** | 404 | 198,317 | 434,412 | 104,682 | 228,905 | 5,221 | 2,837 |
+| **Total** | 404 | 198,317 | 434,412 | 104,922 | 229,406 | 5,221 | 2,842 |
 
 The original register (see [expanded contracts](routines.md)) covers 18 routines (458 bytes). 94 section starts lack a known incoming edge under the current static model. See the integration notes for the interpretation of alternate entries and overlapping streams.
 
@@ -41,7 +41,7 @@ These rows overlap. Bytes refer to distinct physical instructions per group. Fix
 | menus | 8,209 | 17,729 | 8,209 | 0 |
 | opening | 17,144 | 36,609 | 17,144 | 0 |
 | persistence | 5,814 | 12,428 | 5,814 | 0 |
-| reach | 65,571 | 143,408 | 65,571 | 0 |
+| reach | 65,811 | 143,909 | 65,811 | 0 |
 | special | 18,937 | 41,097 | 18,937 | 0 |
 | story | 21,675 | 48,132 | 21,675 | 0 |
 | survey | 1,290 | 2,952 | 1,290 | 0 |
@@ -55,7 +55,7 @@ Other includes VM records, names, the battle directory, header and vectors. Reso
 | C0 | 28,800 | 11,447 | 64,140 | 1,088 | 0 | 0 | 0 | 80 | 228 |
 | C1 | 22,293 | 11,879 | 50,472 | 3,035 | 10,752 | 0 | 0 | 0 | 1,277 |
 | C2 | 29,774 | 10,577 | 64,718 | 670 | 0 | 0 | 0 | 0 | 148 |
-| C3 | 28,091 | 13,824 | 61,567 | 3,421 | 15 | 0 | 0 | 0 | 533 |
+| C3 | 28,091 | 14,064 | 61,567 | 3,421 | 15 | 0 | 0 | 0 | 533 |
 | C4 | 22,538 | 12,984 | 49,100 | 2,465 | 1,454 | 0 | 0 | 0 | 12,517 |
 | C5 | 27,622 | 19,587 | 59,960 | 1,578 | 303 | 0 | 0 | 0 | 3,695 |
 | C6 | 1,547 | 935 | 3,221 | 32 | 7,747 | 7,542 | 0 | 0 | 46,994 |

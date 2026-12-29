@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+
+from tools.mesen import environment
 import time
 
 from .cartridge import physical, require, sha, verify
@@ -21,7 +23,7 @@ def _capture(image, script, folder, refresh):
                "/Applications/Mesen.app/Contents/MacOS/Mesen").expanduser().resolve()
     require(exe.is_file(), "Set MESEN_BIN to the Mesen executable")
     controls = script.with_name("julian.lua").read_bytes()
-    key = dict(controls=sha(controls), rom=sha(image), script=sha(script.read_bytes()), emulator=sha(exe.read_bytes()),
+    key = dict(profile='isolated-v1', controls=sha(controls), rom=sha(image), script=sha(script.read_bytes()), emulator=sha(exe.read_bytes()),
                route="julian-v1", seed="cold", inputs="controller only")
     folder.mkdir(parents=True, exist_ok=True)
     meta = folder / "run.json"
@@ -42,7 +44,7 @@ def _capture(image, script, folder, refresh):
         meta.unlink(missing_ok=True)
         with (folder / "mesen.log").open("wb") as log:
             subprocess.run([exe, "--testrunner", "--timeout=45", cart, script],
-                           cwd=home, env=dict(os.environ, HOME=str(home)), stdout=log,
+                           cwd=home, env=environment(home), stdout=log,
                            stderr=subprocess.STDOUT, timeout=60, check=True)
         require(cart.read_bytes() == image, "Emulator modified the input copy")
         trace = (home / "pilot.tsv").read_text()

@@ -1,0 +1,333 @@
+; Validate at Ptr. No untrusted lengths or unchecked ID indexing.
+; 0 erased, 1 good, 3 torn or bad CRC, 4 unsupported (including unsafe fields).
+Validate:
+    rep #$20
+    ldy.w #4094
+    lda [Ptr],y
+    cmp.w #$a55a
+    beq Marked
+    cmp.w #$ffff
+    bne Torn
+Erased:
+    dey
+    dey
+    lda [Ptr],y
+    cmp.w #$ffff
+    bne Torn
+    cpy.w #0
+    bne Erased
+    sep #$20
+    lda.b #0
+    rts
+Torn:
+    sep #$20
+    lda.b #3
+    rts
+Marked:
+    ldy.w #0
+    lda [Ptr],y
+    cmp.w #$5352
+    bne Unknown
+    iny
+    iny
+    lda [Ptr],y
+    cmp.w #$3258
+    bne Unknown
+    iny
+    iny
+    lda [Ptr],y
+    cmp.w #$0101
+    bne Unknown
+    jsr.w FullCRC
+    lda [Ptr],y
+    cmp.b CrcLo
+    bne Torn
+    iny
+    iny
+    lda [Ptr],y
+    cmp.b CrcHi
+    bne Torn
+    ldy.w #8
+    lda [Ptr],y
+    iny
+    iny
+    eor [Ptr],y
+    cmp.w #$ffff
+    bne Unknown
+    iny
+    iny
+    lda [Ptr],y
+    cmp.w #58
+    bne Unknown
+    iny
+    iny
+    lda [Ptr],y
+    cmp.w #2730
+    bne Unknown
+    iny
+    iny
+    lda [Ptr],y
+    cmp.w #1056
+    bne Unknown
+    iny
+    iny
+    lda [Ptr],y
+    cmp.w #246
+    beq Identity
+Unknown:
+    sep #$20
+    lda.b #4
+    rts
+Identity:
+    sep #$20
+    ldy.w #6
+    lda [Ptr],y
+    cmp.b SlotId
+    bne Unknown
+    iny
+    lda [Ptr],y
+    sta.b Kind
+    ldy.w #21
+    lda [Ptr],y
+    cmp.b #33
+    bne Unknown
+    dey
+    lda [Ptr],y
+    cmp.b #$ff
+    beq Root
+    cmp.b #3
+    bcs Unknown
+    cmp.b SlotId
+    beq Unknown
+    lda.b Kind
+    cmp.b #1
+    bne Unknown
+    ldy.w #28
+    bra Padding
+Root:
+    lda.b Kind
+    bne Unknown
+    ldy.w #22
+Padding:
+    lda [Ptr],y
+    bne Unknown
+    iny
+    cpy.w #58
+    bne Padding
+    jsr.w CheckBody
+    bcc Unknown
+    lda.b #1
+    rts
+
+; Slot-seeded stock checksum. Carry propagates within each group of four.
+CheckBody:
+    lda.b SlotId
+    rep #$20
+    and.w #$ff
+    inc a
+    ldy.w #60
+Group:
+    clc
+    adc [Ptr],y
+    iny
+    iny
+    adc [Ptr],y
+    iny
+    iny
+    adc [Ptr],y
+    iny
+    iny
+    adc [Ptr],y
+    iny
+    iny
+    cpy.w #$ae4
+    bne Group
+    ldy.w #58
+    cmp [Ptr],y
+    bne Invalid
+    ldy.w #58+$111
+    lda [Ptr],y
+    cmp.w #10001
+    bcs Invalid
+    sep #$20
+    dey
+    lda [Ptr],y
+    beq Invalid
+    cmp.b #7
+    bcs Invalid
+    sta.b Count
+    ldx.w #32
+ClearIDs:
+    stz.b Seen,x
+    dex
+    bpl ClearIDs
+    ldy.w #60
+    lda [Ptr],y
+    cmp.b #8
+    bcs Invalid
+Party:
+    jsr.w CheckID
+    bcc Invalid
+    lda.b Count
+    beq NextID
+    dec.b Count
+NextID:
+    rep #$20
+    tya
+    clc
+    adc.w #41
+    tay
+    sep #$20
+    cpy.w #60+246
+    bne Party
+    ldy.w #58+$2e3
+ReserveID:
+    jsr.w CheckID
+    bcc Invalid
+    rep #$20
+    tya
+    clc
+    adc.w #48
+    tay
+    sep #$20
+    cpy.w #58+$6d3
+    bne ReserveID
+    bra Inventory
+Invalid:
+    sep #$20
+    clc
+    rts
+CheckID:
+    lda [Ptr],y
+    cmp.b #$ff
+    bne Present
+    lda.b Count
+    bne Invalid
+    sec
+    rts
+Present:
+    cmp.b #33
+    bcs Invalid
+    jsr.w IndexA
+    lda.b Seen,x
+    bne Invalid
+    inc.b Seen,x
+    sec
+    rts
+Inventory:
+    ldy.w #58+$121
+Bag:
+    lda [Ptr],y
+    iny
+    cmp.b #$ff
+    beq Unused
+    lda [Ptr],y
+    beq Invalid
+    cmp.b #100
+    bcs Invalid
+    bra NextStack
+Unused:
+    lda [Ptr],y
+    bne Invalid
+NextStack:
+    iny
+    cpy.w #58+$161
+    bne Bag
+Storage:
+    lda [Ptr],y
+    cmp.b #100
+    bcs Invalid
+    iny
+    cpy.w #58+$169
+    bne More
+    ldy.w #58+$1d5
+More:
+    cpy.w #58+$1e5
+    bne Storage
+
+    ldy.w #$ae4
+    stz.b Count
+Profile:
+    lda [Ptr],y
+    cmp.b Count
+    bne BadProfile
+    iny
+    lda [Ptr],y
+    iny
+    cmp.b #0
+    beq Absent
+    cmp.b #1
+    beq Levels
+    cmp.b #3
+    bne BadProfile
+Levels:
+    ldx.w #12
+Level:
+    lda [Ptr],y
+    cmp.b #64
+    bcs BadProfile
+    iny
+    dex
+    bne Level
+    rep #$20
+    tya
+    clc
+    adc.w #18
+    tay
+    sep #$20
+    bra NextProfile
+Absent:
+    ldx.w #30
+ZeroProfile:
+    lda [Ptr],y
+    bne BadProfile
+    iny
+    dex
+    bne ZeroProfile
+NextProfile:
+    inc.b Count
+    cpy.w #$f04
+    bne Profile
+    sec
+    rts
+BadProfile:
+    clc
+    rts
+
+; Reflected IEEE CRC32. AXY=16 throughout. Y ends at the CRC field.
+FullCRC:
+    jsr.w StartCRC
+    lda.w #4090
+    sta.b Limit
+    jsr.w Feed
+FinishCRC:
+    lda.b CrcLo
+    eor.w #$ffff
+    sta.b CrcLo
+    lda.b CrcHi
+    eor.w #$ffff
+    sta.b CrcHi
+    rts
+StartCRC:
+    lda.w #$ffff
+    sta.b CrcLo
+    sta.b CrcHi
+    ldy.w #0
+    rts
+Feed:
+    lda [Ptr],y
+    eor.b CrcLo
+    and.w #$ff
+    asl a
+    tax
+    lda.b CrcLo+1
+    eor.l $4d3c00,x
+    sta.b CrcLo
+    lda.b CrcHi+1
+    and.w #$ff
+    eor.l $4d3e00,x
+    sta.b CrcHi
+    iny
+    cpy.b Limit
+    bne Feed
+    rts

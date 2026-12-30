@@ -75,7 +75,7 @@ def orders(ops):
     return result
 
 
-def extract():
+def reader():
     import dnfile
     from dncil.cil.body.reader import read_method_body_from_bytes
     from dncil.clr.token import Token
@@ -106,6 +106,12 @@ def extract():
                 v = str(v) if v is not None else None
             yield ins.offset, op, v
 
+    return pe,names,body
+
+
+def extract():
+    pe,names,body = reader()
+    md = pe.net.mdtables
     tables = literals(body(10780), {
         "monster_base_data", "monster_act_ai_data", "monster_drop_item_data", "sp_battle_data",
         "item_basic_data", "item_weapon_data", "item_shield_data", "item_armor_data",

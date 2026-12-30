@@ -61,6 +61,8 @@ This is a **search backlog**. For example Triumvirate variants and transformed s
 
 ## Maps and the Phantom Maze
 
+See [8G1a and 8G1b](phase8g1.md) for the subsequent map and texture readers, movement overlays, arrival discrepancy and offline SFC previews. The [8G1c field experiment](phase8g1c.md) used synthetic exits to test native rendering and return behavior. The [8G1d walking trial](phase8g1d.md) checks actual terrain and a temporary hub connection independently of story progression. The [27-room playtest](phase8g1e.md) connects the reviewed fields and models conditional travel with private choices.
+
 **Only one substantial new playable complex is supported by the available evidence.** [Japanese map research](https://gamecentergx.at-ninja.jp/rs3/re/labyrinth.html), [the English route](https://www.neoseeker.com/romancing-saga-3/Phantom_Maze) and [a Japanese version review](https://www.kitcc.org/~pyansu/romasaga3.html) agree on the dungeon. It has **27 registered maps**, not 27 successive dungeon floors. Other added scene variants and debug rooms require separate classification. Absence of another dungeon is not proven.
 
 * `BgMap.ReadFloorList` (5694) points to `etc/floor_list.bin`. `MapInfo` (6789/6793) supplies the word offset and record model for `map_info.bin`. Resolve archive names by CRC32 with strict extents. 726 FLOR entries include 10 negative placeholders. Of 732 distinct record intervals, 730 parse exactly. 36 backward transitions in the directory rule out treating successive IDs as monotonically increasing boundaries. Bound by the next distinct physical start. Review trailing material around 568 and 571, with `f14b1` the unresolved named entry.
@@ -101,6 +103,8 @@ Here `inN` abbreviates `d40inN` and `evN` abbreviates `d40evN`. The pairs in the
 | ev3 | 919 | 64×96 | Boy and childhood, first staging | 4 / 9 |
 | ev4 | 920 | 64×96 | Alternate staging in the same episode | 4 / 9 |
 | ev5 | 921 | 96×64 | Later Boy memory | 5 / 9 |
+
+The [8G2 private chapter](phase8g2.md) implements discovery through the first checkpoint and lists the differences and remaining tests. The following requirements describe the wider source study.
 
 ### State and revisit requirements
 

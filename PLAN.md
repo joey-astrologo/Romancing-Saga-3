@@ -2,7 +2,7 @@
 
 [Overview](README.md) · [Findings](docs/feasibility.md) · [Development](DEVELOPMENT.md) · [Progress](docs/progress.md)
 
-**Status** — Phases 0 through 7 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. See the [English engineering assessment](docs/phase7-report.md) and [editing guide](docs/english.md). [Phase 8.1](docs/phase8.md), [8C1](docs/phase8c1.md) and [8C2](docs/phase8c2.md) cover research and isolated experiments. The [Enhanced New Game+ candidate](docs/phase8d.md) is ready for local playtesting through [8F4](docs/phase8f4.md). The Phantom Dungeon is next for discussion. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
+**Status** — Phases 0 through 7 are complete. [4A–4M evidence](docs/phase4.md), [4N reconciliation](docs/integration.md) and [measured progress](docs/progress.md) describe the scope. See [Phase 5 results](docs/phase5.md) and [resource coverage](docs/resource-coverage.md). See the [Japanese assessment](docs/phase6.md#6n--final-reconciliation) for the limits of tested changes. See the [English engineering assessment](docs/phase7-report.md) and [editing guide](docs/english.md). [Phase 8.1](docs/phase8.md), [8C1](docs/phase8c1.md) and [8C2](docs/phase8c2.md) cover research and isolated experiments. The [Enhanced New Game+ candidate](docs/phase8d.md) is ready for local playtesting through [8F4](docs/phase8f4.md). The [revised Phantom Dungeon memories](docs/phase8g1b2.md) passed visual review. The [native rendering experiment](docs/phase8g1c.md) passed in Mesen. Review the permanent space and movement plan next. There is too little evidence to estimate the effort for full documentation from the size of the ROM.
 
 ## Phase 0 · Feasibility — complete
 
@@ -163,7 +163,21 @@ The [storage guide](docs/storage.md) describes the private inputs for each build
 - [x] **8F2** [Four accessories](docs/phase8f.md). Implement, test and inherit them using disposable grants.
 - [x] **8F3** [Local candidate](docs/phase8d.md#combined-local-candidate). Compare builds, patches, owners, loader behavior and regressions. Stop for review.
 - [x] **8F4** [Native New Game+](docs/phase8f4.md). Select and confirm a previous party inside New Game. Keep ordinary Continue, automatic fallback and three independent saves. Remove manual restore.
-- [ ] **8G–I** Phantom Dungeon, permanent rewards, remaining episodes and encounters, then separately approved story and mechanics changes.
+- [x] **8G1a–b** [Offline map and graphics study](docs/phase8g1.md) with a disposable save plan for the first playable rooms.
+- [x] **8G1b2** [Memory art and foreground study](docs/phase8g1b2.md) approved for native testing.
+- [x] **8G1c** [Native field and foreground tests](docs/phase8g1c.md) on disposable images.
+- [x] **8G1d** [Walk the hub, Floor 1 and intact Floor 11](docs/phase8g1d.md) in Mesen. Measured placement and identified fragmentation.
+- [x] **8G1e** [Prove guarded fragmented storage and a reversible field action](docs/phase8g1e.md#reader-and-event-contract) with Mesen.
+- [x] **8G1** [Connect the 27 private rooms](docs/phase8g1e.md) with provisional script access, isolated starts, save exchange and review routes.
+- [x] **8G2a–d** [First playable Phantom Maze chapter](docs/phase8g2.md) with packed layouts, Anna and world entry, Sphinx, Floors 1–5, Khalid, Pale Nymph, necklace and first checkpoint. Private review only.
+- [x] **8G2e–g** [Connected play, boss checks and event storage](docs/phase8g2-review.md). The Sphinx banner correction and paged reader remain independent experiments.
+- [x] **8H1a** [Second relay research](docs/phase8h1a.md). Trace the family scene, Taotie, grants, drops, development and gate states. No playable extension.
+- [x] **8G2h–j** [Patrols, repeated visits and dialogue compression](docs/phase8-study.md). Compare the first five floors, exercise all eight openings and measure optional storage.
+- [x] **8H1a2 and 8H4a** [Gate and Yama experiments](docs/phase8-study.md). Isolated native tests cover closure order and guarded healing at 65,535 HP. Campaign and boss integration remain open.
+- [x] **8G2 combat review** [Check 20 battle layouts in both rendering modes](docs/phase8g2-formations.md) and estimate the remaining roaming groups.
+- [ ] **8G2 battle graphics** Resolve all nine flagged layouts, enforce the 20-block limit and retest during attacks and removals. Keep enemy stats and rosters. Apply the approved Sphinx’s Riddle caption.
+- [ ] **8G2 fixed patrols** Adopt the 36 remaster patrol loops on Floors 1–5 in the next revision. Keep the [morning playtest](docs/phase8g2-playtest.md) as the pursuit baseline. Compare contacts and Courtyard returns before considering any combat tuning.
+- [ ] **8H1b–I** Review the first chapter before connecting Floor 6. Decide on the storage changes, then tackle the remaining memories, encounters and summit, followed by separately approved story and mechanics changes.
 - [ ] **8J** Independent verification and patch, including recovery and compatibility evidence.
 
 See [the proposed goals, workload and exit tests](docs/phase8-roadmap.md). Preserve both production links and the English BPS byte for byte. Keep additions outside the matching and translation owners. Protect saves and require positive allocation evidence. No game changes are part of 8.1.

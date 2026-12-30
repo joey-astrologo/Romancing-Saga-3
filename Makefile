@@ -450,3 +450,83 @@ enhanced-regression: enhanced-check enhanced-menus
 	@$(PYTHON) -B -m enhanced.tests.accessory_limits
 	@$(PYTHON) -B -m enhanced.tests.accessory_play
 	@$(PYTHON) -B -m enhanced.tests.item_readers
+
+# Optional private art lab. Independent of all three cartridge builds.
+.PHONY: test-phase8g1 phase8g1
+test-phase8g1:
+	@$(PYTHON) -B -m unittest research.maze.test_maze research.maze.test_memories
+
+phase8g1: test-phase8g1
+	@$(PYTHON) -B -m research.maze
+	@$(PYTHON) -B -m research.maze.verify
+
+# Private 8G1c lab. Requires the verified Enhanced image and Mesen.
+.PHONY: test-phase8g1c phase8g1c phase8g1c-replay
+test-phase8g1c: test-phase8g1
+	@$(PYTHON) -B -m unittest research.maze.test_field
+
+phase8g1c: phase8g1 test-phase8g1c
+	@$(PYTHON) -B -m research.maze.trial
+
+phase8g1c-replay: test-phase8g1c
+	@$(PYTHON) -B -m research.maze.verify
+	@$(PYTHON) -B -m research.maze.trial
+
+# Opt-in 8G1d walking trial. No release target generates a dungeon or test save.
+.PHONY: test-phase8g1d phase8g1d maze-playtest maze-prepare
+test-phase8g1d: test-phase8g1c
+	@$(PYTHON) -B -m unittest research.maze.test_walking
+
+phase8g1d: test-phase8g1d
+	@$(PYTHON) -B -m research.maze.verify
+	@$(PYTHON) -B -m research.maze.walktest
+
+maze-playtest maze-prepare:
+	@$(PYTHON) -B -m research.maze.verify
+	@$(PYTHON) -B -m research.maze.playtest $(if $(filter maze-playtest,$@),--launch)
+
+# One shared private map pack. Preserve the offline lab and release entry points.
+.PHONY: test-phase8g1e phase8g1e phase8g1-full
+test-phase8g1e: test-phase8g1d
+	@$(PYTHON) -B -m unittest research.maze.test_atlas
+
+phase8g1e: test-phase8g1e
+	@$(PYTHON) -B -m research.maze.verify
+	@$(PYTHON) -B -m research.maze.split_test
+
+phase8g1-full: phase8g1e
+	@$(PYTHON) -B -m research.maze.route_test
+
+# Private first chapter. Separate profiles and saves on every invocation.
+.PHONY: test-phase8g2 phase8g2 phase8g2-full
+test-phase8g2: test-phase8g1e
+	@$(PYTHON) -B -m unittest research.maze.test_episode
+
+phase8g2 phase8g2-full: test-phase8g2
+	@$(PYTHON) -B -m research.maze.verify
+	$(if $(filter phase8g2-full,$@),@$(PYTHON) -Bu -m research.maze.budget)
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.campaign $(if $(filter phase8g2-full,$@),--full)
+
+# Independent regression and capacity study. Never installs a playtest.
+.PHONY: test-phase8g2-night phase8g2-night
+test-phase8g2-night: test-phase8g2
+	@$(PYTHON) -B -m unittest research.maze.test_overnight
+
+phase8g2-night: test-phase8g2-night
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.overnight
+
+# Read-only chapter comparison and separate disposable harnesses.
+.PHONY: test-phase8g2-study phase8g2-study
+test-phase8g2-study: test-phase8g2-night
+	@$(PYTHON) -B -m unittest research.maze.test_study
+
+phase8g2-study: test-phase8g2-study
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.study
+
+# Two rendering phases for every group in the original private episode.
+.PHONY: phase8g2-formations
+phase8g2-formations:
+	@$(PYTHON) -B -m unittest research.maze.test_formations
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.formations

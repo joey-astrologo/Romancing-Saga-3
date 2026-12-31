@@ -40,6 +40,16 @@ For the [full private walkthrough](docs/phase8g1e.md), run `make test-phase8g1e`
 
 For the [first playable Phantom Maze chapter](docs/phase8g2.md), run `make test-phase8g2` for the offline tests. With the prepared art, builds and private dependencies use `make phase8g2` for fresh launchers or `make phase8g2-full` for the Mesen gallery, Snes9x checks and storage report. Open `build/phase8/maze-episode/index.html` and select Continue, slot 1 in a numbered launcher. Keep its saves separate from the lab and released builds.
 
+For the [private preview through Point 2](docs/phase8h1b.md), run `make test-phase8h1b` offline or `make phase8h1b` with the prepared inputs. Open `build/phase8/maze-second/index.html` for the isolated starts, maps and captures. The playtest stops on Floor 10.
+
+For the [private preview through Point 3](docs/phase8h2b.md), use `make test-phase8h2b` offline or `make phase8h2b` with the same private inputs and emulators. Open `build/phase8/maze-third/index.html` and start with **27-boy-open.command**. This target creates a separate session and stops at Floor 15.
+
+For the [private preview through Point 4](docs/phase8h2d.md), use `make test-phase8h2d` offline or `make phase8h2d` with the same private setup. Open `build/phase8/maze-fourth/index.html`. Use **39-point3.command** for the new floors or **42-woods-away.command** for the Woodland. Each new profile inherits the SNES port mappings present when the guide was built.
+
+For the [Temple and Woodland revision](docs/phase8h2e.md), run `make test-phase8h2e` offline or `make phase8h2e` with the private inputs. Open `build/phase8/maze-stairs/stairs.html` to compare the two walks. The full build writes the launcher guide to `build/phase8/maze-stairs/index.html`. Start with 33 for the diagonal descent and two gold bell tips and 42 for Woodland. Keep previous launchers and saves with their original builds.
+
+For the [fixed patrol revision](docs/phase8g2-stable.md), run `make test-phase8g2-stable` offline or `make phase8g2-stable` for the complete private review and a new isolated session. Use `build/phase8/maze-revision/index.html` to find its launchers and compare the battle captures.
+
 For the [connected chapter review](docs/phase8g2-review.md), use `make test-phase8g2-night` offline or `make phase8g2-night` with the same private inputs and emulators. The latter checks the original chapter, two event storage variants and an isolated Sphinx caption correction. It includes the [second relay research controls](docs/phase8h1a.md). Open `build/phase8/maze-expedition/index.html` for results. This target keeps existing sessions intact and writes separate, private evidence.
 
 For the [patrol, persistence, storage, Gate and Yama study](docs/phase8-study.md), run `make test-phase8g2-study` offline or `make phase8g2-study` with the prepared chapter inputs. Open `build/phase8/maze-study/index.html` for the five patrol plots. The companion `report.json` includes all experiments. Use `MAZE_COLD=1` for fresh Mesen traces in this separate folder. No playtest installation is required.

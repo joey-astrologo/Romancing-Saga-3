@@ -1,5 +1,7 @@
 # 8G2 · Phantom Maze, the first five floors
 
+For the updated launchers and results see the [fixed patrol revision](phase8g2-stable.md). This page describes the original chapter.
+
 [Roadmap](phase8-roadmap.md) · [Source inventory](phase8-content.md#state-and-revisit-requirements) · [Separate 27-room lab](phase8g1e.md) · [Development](../DEVELOPMENT.md)
 
 This is an opt-in playtest. The three normal builds and their save workflows remain independent. Keep the cartridge, data files and test saves local. Use only the numbered launchers for these tests. The released game has no map descriptors for these new rooms.

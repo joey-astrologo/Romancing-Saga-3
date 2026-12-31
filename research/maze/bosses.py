@@ -1,4 +1,4 @@
-"""Pinned evidence for two playable encounters and one research-only row."""
+"""Pinned evidence for all three bosses, checking each linked profile."""
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -59,15 +59,22 @@ def constants():
 def audit(ext,tables):
     stock = compare.stock(ext.stock)
     image = ext.raw
-    p, = [a for a,b,k in ext.writes if k=="episode profiles" and b-a==50]
-    # Decode the two linked copies with the production schema. Only this
+    linked = 5 if 180 in ext.encounters else 4 if 179 in ext.encounters else 3 if 178 in ext.encounters else 2
+    p, = [a for a,b,k in ext.writes if k=="episode profiles" and b-a==25*linked]
+    # Decode the linked copies with the production schema. Only this
     # temporary buffer sees them substituted for ordinary FE enemy records.
     scratch = bytearray(image)
-    for i,(_,enemy,_) in enumerate(BOSSES[:2]):
+    bosses = BOSSES+([(6579,219,"wanderlust")] if linked>=4 else [])+([(6580,169,"zahhak")] if linked==5 else [])
+    for i,(_,enemy,_) in enumerate(bosses[:linked]):
         a = 0x3e3f8b+25*enemy
         scratch[a:a+25] = image[p+25*i:p+25*i+25]
     live = compare.stock(bytes(scratch))
-    require(image[0x3e0000:0x3f0000]==ext.stock[0x3e0000:0x3f0000],"Global FE edits")
+    original = bytearray(ext.stock[0x3e0000:0x3f0000])
+    if linked>=4:
+        from .atlas import pointer
+        for offset in (0xd114,0xd124,0xd20d):
+            original[offset:offset+4] = b"\x22"+pointer(ext.small)
+    require(image[0x3e0000:0x3f0000]==original,"Unexpected global FE edit")
     path = checked(PRIVATE/"reference/work/rs3.sqlite")
     with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)) as db:
         _,names = compare.names(db)
@@ -80,7 +87,7 @@ def audit(ext,tables):
     require(all(a["effect"]==(tables["skill_enemy"][i][25]-1)%256 and
                 a["evasion"]==(tables["skill_enemy"][i][39]-1)%256
                 for i,a in live["EnemyAttacks"].items()),"Effect or evasion ID alignment changed")
-    for script,enemy,key in BOSSES:
+    for script,enemy,key in bosses:
         base,actual = stock["Enemies"][enemy],live["Enemies"][enemy]
         row = tables["monster_base_data"][enemy]
         values = row[7:19]+row[20:24]+[row[j]%256 for j in (25,27)]+[(row[29]-int(row[29]!=-1))%256]+row[30:33]
@@ -90,7 +97,7 @@ def audit(ext,tables):
         def project(d):
             return {k:d[k] for k in ref}
         delta = compare.deltas(project(actual),ref)
-        if script<6578:
+        if script-6400 in ext.encounters:
             require(not delta and ext.encounters[script-6400]["ids"]==[enemy],"Local profile drift")
         pages,attacks = {},{}
         for page in (ref["primary"],ref["secondary"]):
@@ -112,7 +119,7 @@ def audit(ext,tables):
         require([0 if n==255 else n+1 for n in ids]+[drop["prize"]]==
                 tables['monster_drop_item_data'][ref["drop"]],"Changed reward rule")
         result[key] = dict(script=script,enemy=enemy,reference=ref,ordinary=project(base),
-            comparison="ordinary only" if script==6578 else "linked",
+            comparison="linked" if script-6400 in ext.encounters else "ordinary only",
             differences=delta,pages=pages,attacks=attacks,reward=drop,
             items=[names["items"][i][1] for i in ids if i!=255])
     return result

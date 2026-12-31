@@ -107,6 +107,8 @@ class Paged(episode.Script):
                 lib.intern(unit)
         for k in keys:
             lib.entries[self.labels[k]] = lib.chain([self.blocks[k]])
+        if hasattr(self,"link_variants"):
+            self.link_variants(lib)
         args = lib.write(cart)
         self.addresses = dict(zip(self.labels,lib.addresses))
         return args

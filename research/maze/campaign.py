@@ -45,39 +45,8 @@ def budget(ext):
 
 
 def maps(grounds,rooms,story):
-    for i,key in enumerate(allrooms.ROOMS[:6]):
-        name = f"Floor {i}" if i else "Entrance"
-        rgb = rooms[key].reference[0]
-        image = f"room-{i}.png"
-        Image.fromarray(((rgb<<3)|(rgb>>2)).astype("u1")).save(DEST/image)
-        h,w = rgb.shape[:2]
-        marks = []
-        def mark(x,y,color,label,r=5):
-            marks.append(f'<circle cx="{x*8+4}" cy="{y*8+4}" r="{r}" fill="{color}" '
-                         f'stroke="#10111a" stroke-width="1.5"><title>{escape(label)}</title></circle>')
-        for x,y,dest,*_ in rooms[key].exits:
-            a = story.actions.get((key,(x,y)))
-            if a and a[0]==13:
-                event = list(story.vm.labels)[a[1]]
-                if event.startswith("voice"):
-                    mark(x,y,"#f9e68b","Fragment "+event[5:],3)
-                else:
-                    mark(x,y,"#98e7ff",dict(warp="Enter",gate="Checkpoint",wish="Memory")[event])
-            elif i:
-                mark(x,y,"#98e7ff","Hub" if dest==896 else f"Floor {dest-896}")
-        if not i:
-            mark(32,61,"#98e7ff","World map")
-        data = story.actors[key]
-        for p in range(0,len(data),9):
-            x,y = data[p+1:p+3]
-            script = int.from_bytes(data[p+5:p+7],"little")
-            if script>=6400:
-                mark(x,y,"#ff846b",f"Encounter {script}",4)
-            else:
-                mark(x,y,"#e6aeff","Khalid’s memory" if i else "Sphinx",7)
-        mark(*grounds[key].check(ground.STARTS[key]),"#74e2ac","Arrival")
-        yield f"""<details><summary>{name}</summary><svg viewBox="0 0 {w} {h}" aria-label="{name}">
-        <image href="{image}" width="{w}" height="{h}"/><g>{''.join(marks)}</g></svg></details>"""
+    from . import map_view
+    return map_view.maps(grounds,rooms,story,DEST)
 
 
 def check_sessions(folder,report):
@@ -122,7 +91,16 @@ The first checkpoint is the end of this chapter.</p>
 <strong>Continue → slot 1</strong>. Each launcher keeps its own progress.
 Keep these saves with their test build. Most parties have boosted stats.</p>""",
         f'<code>{escape(str(folder))}</code><table>']
-    for i,(key,help_text) in enumerate(HELP.items()):
+    help_rows = HELP.copy()
+    if report.get("routes"):
+        help_rows.update(map="Walk north to the Sphinx and press A. You can also go south to the world map and re-enter.",
+                         encounter="Step north into Floor 1. Walk five more steps north and wait for a passing enemy.")
+        content.insert(1, """<h2>Fixed patrols · Chapter 1</h2>
+<p>Start with 01. On Floor 5, head south from the seal to the figure, choose to protect the
+princess, then return north with the necklace. Point 1 is the stopping point. Save in slot 2
+to keep the start in slot 1.</p><p><a href="battles.html">Compare all 20 battles</a> ·
+<a href="#maps">See the 36 patrols</a>. Red lines show their paths.</p>""")
+    for i,(key,help_text) in enumerate(help_rows.items()):
         file = folder/f"{i:02}-{key}.command"
         require(file.is_file(),"Missing launcher")
         content.append(f'<tr><td><strong>{i:02} &nbsp; {key}</strong></td><td>{escape(help_text)}</td></tr>')
@@ -132,6 +110,14 @@ red a moving enemy’s starting point. Hover over a marker for details.</p>
 <input type="checkbox" id="clean"> <label for="clean">Hide markers</label>""")
     content.extend(maps(g,r,story))
     content.append('</section><h2 id="captures">Mesen review</h2>')
+    if report.get("caption"):
+        banner = report["caption"]
+        frame = min(banner["samples"],key=lambda n:abs(n-banner["frames"][0]-25))
+        link = f"tests/caption-revised/{frame}.png"
+        require((DEST/link).is_file(),"Missing Sphinx capture")
+        content.append(f'<h2>Guardian action</h2><div class="cards"><figure><img src="{link}" '
+                       f'alt="{escape(banner["title"])}"><figcaption>{escape(banner["title"])} '
+                       f'· Frame {frame}</figcaption></figure></div>')
     if not report.get("images"):
         content.append("<p>Run <code>make phase8g2-full</code> for recorded scenes and checks.</p>")
     for tag,title in (("anna","Anna in Lance"),("map","World map"),("refusal","Turn back"),

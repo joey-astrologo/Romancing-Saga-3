@@ -25,7 +25,7 @@ def compile_core(**values):
     return code,{n:int(p,16) for p,n in re.findall(r'^00:([0-9A-Fa-f]+) (\w+)',symbols,re.M)}
 
 
-def verify_flags(stock):
+def verify_flags(stock,second=False,third=False,fourth=False):
     _,records,missing = field_maps.scan(stock)
     idx = []
     for addr,r in records.items():
@@ -37,6 +37,12 @@ def verify_flags(stock):
                 idx.append(stock[i+2-int(special)])
                 i += 5+special
             require(i==0x380000+addr+r['sites'][0x3ef9],"Chest stream alignment")
+    if fourth:
+        require(not set(idx)&{10,11,92,93,94,95,185,186},"Fourth relay chest conflict")
+    if third:
+        require(not set(idx)&(set(range(153,160))|{205,206}),"Third relay chest conflict")
+    if second:
+        require(not set(idx)&(set(range(187,192))|set(range(229,232))),"Second relay chest conflict")
     require(len(set(idx))==len(idx)==211 and not set(idx)&(set(range(216,224))|set(range(236,240))),
             "Reserved episode bits used by treasure")
 
@@ -46,7 +52,7 @@ def assign(bits,address=FLAGS,clear=0):
 
 
 def say(*lines,lead=0):
-    return dialogue.speech(" ".join(dialogue.variant(i,lead) for i in lines))
+    return dialogue.speech(" ".join(dialogue.variant(i,lead) for i in lines),lines)
 
 
 def wait(n):
@@ -173,6 +179,10 @@ def regions(cart):
 
 class Episode:
     script = Script
+    placement = None
+
+    def options(self,cart):
+        return {}
 
     def __init__(self,tables=None):
         self.tables = tables
@@ -284,23 +294,28 @@ class Episode:
                                                (24,53),(24,49),(24,51))),1):
             self.actor(key,(x,y),a['picture'],0,192 if i<4 else 128)
         opening = show(0,False)+show(7,False)+bytes((0x4e,0xfa,0))
-        for frame in range(1,49):
-            opening += bytes((0x2b,1,0x4e,0xfa,frame))
+        if not getattr(v,"smooth",False):
+            for frame in range(1,49):
+                opening += bytes((0x2b,1,0x4e,0xfa,frame))
         opening += wait(8)
-        v.add("scene",opening+talk(1,20510)+face(1,2)+wait(6)+talk(1,20520)+talk(3,20526,20529)+
-              talk(1,20540)+talk(3,20546)+talk(1,20549)+talk(2,20558)+talk(3,20566)+
-              talk(2,20572)+wait(8)+talk(1,20589)+
-              v.menu(("I'll protect her!","protect"),("I can't do it.","refuse")))
-        v.add("refuse",talk(1,20612)+talk(2,20622,20624)+talk(1,20634,20636)+
-              assign(SEEN)+show(0,True)+b"\x4b\xff\x10\x00"+END)
-        fade = b""
-        for on,n in ((False,5),(True,4),(False,3),(True,2),(False,5)):
-            fade += b"".join(show(i,on) for i in (3,4,5,6))+show(7,not on)+wait(n)
-        v.add("protect",talk(1,20656)+talk(2,20663)+talk(255,20673)+face(1,3)+
-              fade+talk(7,20690)+self.boss(177,"princess"))
-        v.add("princess",show(7,False)+face(1,2)+talk(2,20713)+talk(1,20720)+
-              talk(2,20723)+talk(2,20735)+show(2,False)+wait(8)+talk(1,20753)+
-              show(0,True)+b"\x4b\xff\x10\x00"+v.jump("prize"))
+        if getattr(v,"third",False):
+            from . import staging
+            staging.courtyard(self,opening)
+        else:
+            v.add("scene",opening+talk(1,20510)+face(1,2)+wait(6)+talk(1,20520)+talk(3,20526,20529)+
+                  talk(1,20540)+talk(3,20546)+talk(1,20549)+talk(2,20558)+talk(3,20566)+
+                  talk(2,20572)+wait(8)+talk(1,20589)+
+                  v.menu(("I'll protect her!","protect"),("I can't do it.","refuse")))
+            v.add("refuse",talk(1,20612)+talk(2,20622,20624)+talk(1,20634,20636)+
+                  assign(SEEN)+show(0,True)+b"\x4b\xff\x10\x00"+END)
+            fade = b""
+            for on,n in ((False,5),(True,4),(False,3),(True,2),(False,5)):
+                fade += b"".join(show(i,on) for i in (3,4,5,6))+show(7,not on)+wait(n)
+            v.add("protect",talk(1,20656)+talk(2,20663)+talk(255,20673)+face(1,3)+
+                  fade+talk(7,20690)+self.boss(177,"princess"))
+            v.add("princess",show(7,False)+face(1,2)+talk(2,20713)+talk(1,20720)+
+                  talk(2,20723)+talk(2,20735)+show(2,False)+wait(8)+talk(1,20753)+
+                  show(0,True)+b"\x4b\xff\x10\x00"+v.jump("prize"))
         v.add("prize",assign(SEEN|64)+v.test(240,"oath",192,0xf484)+
               v.test(240,"oath2",160,0xf484)+v.jump("grant"))
         v.add("oath",talk(0,20771,20783)+v.jump("grant"))
@@ -347,9 +362,11 @@ class Episode:
             cart.records[n] = bytes(rec)
 
     def install(self,cart):
-        verify_flags(cart.stock)
+        verify_flags(cart.stock,getattr(self.vm,"second",False),getattr(self.vm,"third",False),getattr(self.vm,"fourth",False))
         args = regions(cart)
-        args.update(encounters.install(cart,self.tables))
+        args.update(encounters.install(cart,self.tables,self.placement,getattr(self.vm,"second",False),
+                                       getattr(self.vm,"third",False),getattr(self.vm,"fourth",False)))
+        args.update(self.options(cart))
         args.update(MemoryCode=self.memory_code,EnterCode=0xd00+self.vm.labels['enter'],
                     PlaceArt=cart.put(bytes(cells(dialogue.font(),"Phantom Maze",10)),"place name"))
         args.update(self.vm.write(cart))

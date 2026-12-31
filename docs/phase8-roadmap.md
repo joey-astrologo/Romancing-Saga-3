@@ -48,12 +48,14 @@ Effort is recommended reasoning intensity. Work is a relative **engineering** es
 | **8G1e · Storage and event transfer** [Complete](phase8g1e.md#reader-and-event-contract) | Extra High | Forced cross-bank splits, measured bounds, scripted hub choice, cancellation and destination rejection. |
 | **8G1 · Map and script extension** [Private test complete](phase8g1e.md) | Extra High | One opt-in image, 27 isolated starts, 54 transfers, Mesen and Snes9x exchange. Story gates use temporary choices. |
 | **8G2 · First playable Maze segment** [Private review](phase8g2.md) | Extra High | Anna reveal, hub, Sphinx, first five rooms, Khalid memory, Pale Nymph and necklace, return and checkpoint. Verify before/after Muse, refusal, death, party variants, full bag, save/load and NG+. Re-estimate the remaining floors from this segment. |
-| **8G2e–g · [Chapter review](phase8g2-review.md)** | Extra High | Connected controller routes, loss and reload, boss comparison, isolated banner correction and paged event storage verified. Awaiting playtest. |
+| **8G2e–g · [Chapter review](phase8g2-review.md)** | Extra High | Connected controller routes, loss and reload, boss comparison, isolated banner correction and paged event storage verified. See the [subsequent field review](phase8g2-stable.md). |
 | **8H1a · [Tatiana and gate research](phase8h1a.md)** | Extra High | Family scene, Taotie, rewards, workshop and relay evidence recorded. No playable extension. |
 | **8G2h–j · [Patrols and persistence](phase8-study.md)** | Extra High | Compare prescribed routes with both walks, test eight openings and inventory limits, cost an optional dictionary reader. Review encounter pressure first. |
 | **8H1a2 and 8H4a · [Gate and HP probes](phase8-study.md)** | Extra High | Native Gate flag tests and a guarded 65,535 HP experiment. Full campaign progression and Yama integration remain open. |
-| **8H1b · Second block** | Extra High · 3–6 | After review, connect the second block, Taotie, Mage Ring, rare drops and Pattern development. Verify all gate counts and checkpoint states, repeat entry and a safe return. |
-| **8H2 · Boy and Julian** | Extra High · 5–9 | Two late blocks, existing-world detour, associated memories, Wanderlust, Zahhak, Expert Ring and Deathshard. Reconcile fixed formations, alternate actors, party branches, progression, warps and reward claims. |
+| **8H1b · [Second block](phase8h1b.md)** | Extra High | Private playtest through Point 2. Verify Tatyana, the reward paths, Taotie Pattern development, all 39 battle pairs, both seal readings and safe returns. |
+| **8H1c–8H2b · [Third block](phase8h2b.md)** | Extra High | Private playtest through Point 3. Scene and railing fixes, fourth Gate, the Boy’s interlude, 52 patrols, Temple, Bridge, Wanderlust and the Expert Ring. |
+| **8H2c–8H2d · [Fourth block](phase8h2d.md)** | Extra High | Private through Point 4. Includes English window sizing, scene polish, 46 new patrols, Woodland, Zahhak, Deathshard and checkpoint returns. |
+| **8H2e · [Temple and Woodland revision](phase8h2e.md)** | Private review | Correct the stair route, tower outlines, flight and conversation depth. Compare with the preceding Point 4 build. |
 | **8H3 · Summit and integration** | Extra High · 4–7 | Resolve Yama's HP behavior and action logic, final reward and Sarah sequence. Exercise victory, loss, retreat restrictions, NG+ reset, all hero endings, optional content disabled and no new locks. |
 | **8I · Other story and selected fixes** | High to Extra High · 2–6 | Separate approval per scene or mechanic. Start with four-gate guidance and mayor choices. Verify hard-to-reach variants by script comparison, then by input. Require a reproducible bug and agreed behavior before changing stock mechanics. Defer platform conveniences. |
 | **8J · Independent release review** | Extra High · 4–8 | Repeat clean and warm links, all three target suites, independent BPS application, exact differences, recovery, performance, older and current cores, explicit maps and physical smoke tests where available. Publish no private evidence. Report limitations before a release decision. |
@@ -93,9 +95,9 @@ The upper estimate approaches the entire 528.5 KiB lower-window screen and excee
 2. Review [inheritance](phase8e.md), especially repeated starter gear, the two sets after Herman’s transformation, the bank reset and SFC-specific limits. All three slots can be reused.
 3. Check [the item changes](phase8f.md) before deciding on the next phase. The workshop sale and staff substitution are playable. The other four accessories need permanent story rewards.
 
-**For discussion after 8G2 · Review before Tatiana**
+**For discussion after 8H2e · Review Point 4**
 
-Try the [first chapter](phase8g2.md#play-locally), including both outcomes in the Courtyard. Review the [encounter counts and Sphinx banner](phase8g2-review.md) before 8H1b. The paged test leaves 99,042 usable bytes or 38,108 after adding the full text projection. Review the [gate and reward decisions](phase8h1a.md#gate-boundary) before extending Point 1. The [27-room lab](phase8g1e.md#play-locally) stays separate.
+Try [the revised memory scenes](phase8h2e.md) with 33 and 42. Use [the fourth relay starts](phase8h2d.md#start-a-playtest) in the new folder to review the last checkpoint before the summit. The directory has 207 local IDs and 297 records overall.
 
 **Completed goal, 8C2 · Extra High**
 

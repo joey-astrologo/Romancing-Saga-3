@@ -530,3 +530,48 @@ phase8g2-study: test-phase8g2-study
 phase8g2-formations:
 	@$(PYTHON) -B -m unittest research.maze.test_formations
 	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.formations
+
+# Revised chapter in a new, isolated session. Leave the first review intact.
+.PHONY: test-phase8g2-stable phase8g2-stable
+test-phase8g2-stable: test-phase8g2-study
+	@$(PYTHON) -B -m unittest research.maze.test_formations research.maze.test_revision
+
+phase8g2-stable: test-phase8g2-stable
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.stabilize
+
+# Connected relay preview. Never write a patch or open an existing session.
+.PHONY: test-phase8h1b phase8h1b
+test-phase8h1b: test-phase8g2-stable
+	@$(PYTHON) -B -m unittest research.maze.test_second
+
+phase8h1b: test-phase8h1b
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.relay
+
+# Private third relay review. Separate launchers and disposable emulator media.
+.PHONY: test-phase8h2b phase8h2b
+test-phase8h2b: test-phase8h1b
+	@$(PYTHON) -B -m unittest research.maze.test_third
+
+phase8h2b: test-phase8h2b
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.third_run
+
+# Point 4 review uses new sessions and does not build a release patch.
+.PHONY: test-phase8h2d phase8h2d
+test-phase8h2d: test-phase8h2b
+	@$(PYTHON) -B -m unittest research.maze.test_fourth
+
+phase8h2d: test-phase8h2d
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.fourth_run
+
+# Keep the original Point 4 gallery and playtest profiles for comparison.
+.PHONY: test-phase8h2e phase8h2e
+test-phase8h2e: test-phase8h2d
+	@$(PYTHON) -B -m unittest research.maze.test_staging
+
+phase8h2e: test-phase8h2e
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.fourth_run --polish

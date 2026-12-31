@@ -22,7 +22,7 @@ def display(r):
     return rgb,mask
 
 
-def fit(g,r):
+def fit(g,r,priority=None):
     source,mask = r.reference
     if len(r.layers)==2:
         r.layers.reverse()
@@ -66,9 +66,11 @@ def fit(g,r):
             delta = int((pattern!=0).sum())-area
             if area>=delta:
                 base[y,x] |= depth.HIGH
-            if delta and pattern.min() and near[y,x]:
+            if delta and pattern.min() and (near[y,x] or priority and (x,y) in priority):
                 tile = np.where(edge,pattern,0).astype("u1")
                 data,word = native.encode([tile],[(int(base[y,x])>>10&7)-1],(1,1))
+                if priority and (x,y) in priority:
+                    weight[data] += 100000
                 candidates[data].append((y,x,int(word[0,0])))
                 weight[data] += min(area,delta)*(100 if abs(cx-x)<=1 and cy-3<=y<=cy else 1)
         chars = bytearray(r.chars())

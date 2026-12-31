@@ -1,6 +1,10 @@
 # Phantom Maze playtest · Entrance to Point 1
 
-**Start with 01-map.command** in Finder. Choose **Continue → slot 1**. Walk south out of the entrance, then look just above and slightly right of Fort Edessa on the Pidona map. One trip through Floor 5 is enough for the main review.
+For the updated launchers and results see the [fixed patrol revision](phase8g2-stable.md). This page describes the original chapter.
+
+**Start with 01-map.command** in Finder. Choose **Continue → slot 1**. Walk south out of the entrance, then look just above and slightly right of Fort Edessa on the Pidona map.
+
+**The playtest ends on Floor 5.** Once the hub’s Point 1 takes you back to the Floor 5 podium, you’ve finished the route. There’s no exit to Floor 6 in this build.
 
 In Finder press **⌘⇧G** and paste `build/phase8/playtest/episode-nmh47nty` relative to the project folder. The [chapter guide](phase8g2.md) explains how to locate a regenerated session. Use the numbered launcher so Mesen loads its own saves. Save to **slot 2 or 3**. Quit Mesen before switching starts. To check a save, reopen the same launcher and Continue from the slot you used.
 

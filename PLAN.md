@@ -175,9 +175,16 @@ The [storage guide](docs/storage.md) describes the private inputs for each build
 - [x] **8G2h–j** [Patrols, repeated visits and dialogue compression](docs/phase8-study.md). Compare the first five floors, exercise all eight openings and measure optional storage.
 - [x] **8H1a2 and 8H4a** [Gate and Yama experiments](docs/phase8-study.md). Isolated native tests cover closure order and guarded healing at 65,535 HP. Campaign and boss integration remain open.
 - [x] **8G2 combat review** [Check 20 battle layouts in both rendering modes](docs/phase8g2-formations.md) and estimate the remaining roaming groups.
-- [ ] **8G2 battle graphics** Resolve all nine flagged layouts, enforce the 20-block limit and retest during attacks and removals. Keep enemy stats and rosters. Apply the approved Sphinx’s Riddle caption.
-- [ ] **8G2 fixed patrols** Adopt the 36 remaster patrol loops on Floors 1–5 in the next revision. Keep the [morning playtest](docs/phase8g2-playtest.md) as the pursuit baseline. Compare contacts and Courtyard returns before considering any combat tuning.
-- [ ] **8H1b–I** Review the first chapter before connecting Floor 6. Decide on the storage changes, then tackle the remaining memories, encounters and summit, followed by separately approved story and mechanics changes.
+- [x] **8G2 battle graphics** [Chapter 1 revision](docs/phase8g2-stable.md). Resolve the nine flagged layouts, enforce the 20-block limit, check attacks and removals, and apply the approved Sphinx’s Riddle caption. Enemy stats and rosters stay unchanged.
+- [x] **8G2 field fixes** Restore walking poses for all six actors in [Khalid’s memory](docs/phase8g2-formations.md#khalids-memory). Verify the final poses and retry. Include the Sphinx on the initial 01 landing and check its absence after victory.
+- [x] **8G2 fixed patrols** Adopt the 36 remaster patrol loops on Floors 1–5. Compare contacts and Courtyard returns with the [morning playtest](docs/phase8g2-playtest.md).
+- [x] **8G2 floor doors** [Eight approaches](docs/phase8h1b.md) keep the player visible. Open the panel and request the cue at the threshold. Verify both directions.
+- [x] **8G2 Courtyard scrolling** [Check the six actors](docs/phase8h1b.md) on first visit and retry. Hold the camera still and move one pixel every three frames.
+- [x] **8H1b** [Connect Point 1 through Point 2](docs/phase8h1b.md). Include Tatyana’s memory, Taotie, rewards, paged events, the Gate readings and both return paths. Private review only.
+- [x] **8H1c–8H2b** [Third relay playtest](docs/phase8h2b.md). Refine the first two memories and railing depth. Connect the Boy interlude, Floors 11–15, Wanderlust, the Expert Ring and Point 3.
+- [x] **8H2c–8H2d** [Fourth relay playtest](docs/phase8h2d.md). Refine scene depth, fit English windows, extend event dispatch and connect Point 3 through Floor 20, the Woodland, Zahhak, the Deathshard and Point 4.
+- [x] **8H2e** [Temple and Woodland](docs/phase8h2e.md). Fit bell outlines, restage the stairs, keep the flying enemy above the bell and bring the parents in front of the tree.
+- [ ] **8H3–I** Review Point 4 before starting the summit. Plan any additional story and mechanics changes separately.
 - [ ] **8J** Independent verification and patch, including recovery and compatibility evidence.
 
 See [the proposed goals, workload and exit tests](docs/phase8-roadmap.md). Preserve both production links and the English BPS byte for byte. Keep additions outside the matching and translation owners. Protect saves and require positive allocation evidence. No game changes are part of 8.1.

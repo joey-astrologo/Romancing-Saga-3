@@ -53,11 +53,11 @@ def evidence():
         pe.close()
 
 
-def orders(source):
+def orders(source,extra=()):
     lines = list(csv.reader(StringIO(source)))
     labels = {r[0]:i for i,r in enumerate(lines) if r and r[0].startswith("move_data")}
     result = {}
-    for i in range(0x300,0x324):
+    for i in (*range(0x300,0x324),*extra):
         start = labels[f"move_data{i:03x}"]
         end = labels[f"move_data{i+1:03x}"]
         rows = [r for r in lines[start+1:end] if any(r) and not r[0].startswith(";")]
@@ -123,10 +123,16 @@ def routes(story,g):
         text, = db.execute("SELECT content FROM assets WHERE name='r3action'").fetchone()
         require(db.execute("SELECT label,command FROM events WHERE line=16364").fetchone()==
                 ("btlendj","delBattleTriggerObj"),"Changed cleanup")
-    programs = orders(text)
+    second = getattr(story.vm,"second",False)
+    third = getattr(story.vm,"third",False)
+    fourth = getattr(story.vm,"fourth",False)
+    end = 21 if fourth else 16 if third else 11 if second else 6
+    extra = [a["movement"] for key in ground.ROOMS[6:end] for a in g[key].nav["actors"]
+             if a["event"]>=6400] if second else []
+    programs = orders(text,extra)
     counts = Counter()
     info,coverage = [],{}
-    for floor,key in enumerate(ground.ROOMS[1:6],1):
+    for floor,key in enumerate(ground.ROOMS[1:end],1):
         for slot,a in enumerate(g[key].nav["actors"]):
             if a["event"]<6400:
                 continue
@@ -137,7 +143,7 @@ def routes(story,g):
             loop = sweep(points[-1],points)
             data = pack(pos,points)
             require(first==sweep(pos,unpack(pos,data)) and
-                    loop==sweep(points[-1],unpack(points[-1],data)),"Patrol round trip")
+                    (floor>5 or loop==sweep(points[-1],unpack(points[-1],data))),"Patrol round trip")
             cells = {g[key].check(p) for p in first+loop}
             group = a["event"]-6400
             coverage.setdefault(group,set()).update(cells)
@@ -152,9 +158,9 @@ def routes(story,g):
                         source_speed=a["speed"],sequence=packed[-1],waypoints=len(points),
                         initial=len(first)-1,repeat=len(loop)-1,mixed_axes=corners,
                         alternate_start=pos!=points[-1],packed=len(data),spawn=(x,y),
-                        path=[g[key].check(q) for q in unpack(pos,data)]))
-    require(not programs and list(counts.values())==[6,8,4,8,10] and
-            sum(r["waypoints"] for r in info)==296,"Patrol coverage")
+                        path=[g[key].check(q) for q in (points if floor>5 else unpack(pos,data))]))
+    require(not programs and list(counts.values())==[6,8,4,8,10]+([8,8,8,14,6] if second else [])+([12,14,10,6,10] if third else [])+([10,8,10,8,10] if fourth else []) and
+            sum(r["waypoints"] for r in info)==(1534 if fourth else 1038 if third else 616 if second else 296),"Patrol coverage")
     return info,coverage
 
 

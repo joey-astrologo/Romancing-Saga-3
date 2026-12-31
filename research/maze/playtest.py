@@ -66,7 +66,18 @@ end,battery)
                         f"Continue or movement failed at {t} for {name}: {actual}")
 
 
-def export(scenario,raw,data,xy,*,bundle=None,episode=None):
+def controllers():
+    """Read just the two SNES ports. Never copy other profile settings or paths."""
+    profile = Path.home()/PROFILE/"settings.json"
+    if not profile.is_file():
+        return {}
+    snes = json.loads(profile.read_text(encoding="utf-8-sig"))["Snes"]
+    keys = {"Mapping1","Mapping2","Mapping3","Mapping4","TurboSpeed","Type"}
+    return {port:{k:v for k,v in snes[port].items() if k in keys}
+            for port in ("Port1","Port2") if port in snes}
+
+
+def export(scenario,raw,data,xy,*,bundle=None,episode=None,ports=None):
     """Create only below an ignored root. This takes no source or destination paths."""
     if episode is None:
         name = SCENARIOS[scenario]
@@ -94,6 +105,8 @@ def export(scenario,raw,data,xy,*,bundle=None,episode=None):
     for config in home.rglob("settings.json"):
         settings = json.loads(config.read_text())
         settings.pop("Debug")
+        if ports:
+            settings.setdefault("Snes",{}).update(ports)
         config.write_text(json.dumps(settings))
     battery = home/PROFILE/"Saves"/(stem+".srm")
     battery.parent.mkdir()

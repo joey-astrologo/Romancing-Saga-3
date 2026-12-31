@@ -109,6 +109,13 @@ class Atlas(scatter.Cart):
         bits = plane(marks,0x420000+start*8,(end-start)*8)
         addr = 0x414000+start
         require(not any(self.stock[addr:addr+len(bits)]),"Existing marker bits")
+        # Plane edges covering only unmarked bytes are not writes. Leave the
+        # two-byte guard outside the first and last nonempty marker.
+        if getattr(getattr(story,"vm",None),"fourth",False):
+            left = len(bits)-len(bits.lstrip(b"\0"))
+            addr += left
+            bits = bits[left:].rstrip(b"\0")
+            require(bits,"Missing transfer markers")
         self.writes.append((addr,addr+len(bits),"choice marks"))
         self.image[addr:addr+len(bits)] = bits
         # Size the code with dummy addresses. The second link uses actual bank offsets.
@@ -134,7 +141,7 @@ class Atlas(scatter.Cart):
         area[0] += size+len(vectors)+4+len(resources)*32
         # Preserve one contiguous area for the next story experiment.
         # Leave the room payloads to use the shorter fragments first.
-        reserve = 12288 if motifs else 0
+        reserve = getattr(story,"reserve",12288) if motifs else 0
         area[0] += reserve
         require(area[0]<=area[1],"Transfer bank too small")
         bank_limit = area[0]

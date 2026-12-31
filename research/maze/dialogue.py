@@ -1,5 +1,6 @@
 """Wrap and measure the locally supplied reference in the existing bold font."""
-from contextlib import closing
+from contextlib import closing,contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 import json
 import re
@@ -41,12 +42,12 @@ def font():
     return Font(json.loads((CATALOG/'bold.json').read_text()))
 
 
-def rows(text):
+def rows(text,width=208):
     line = ""
     for word in text.split():
         joined = (line+" "+word).strip()
-        if font().size(joined)>208:
-            require(line and font().size(word)<=208,"Oversize word")
+        if font().size(joined)>width:
+            require(line and font().size(word)<=width,"Oversize word")
             yield line
             line = word
         else:
@@ -60,7 +61,62 @@ def line(s):
     return b"".join(font().cells(s,(font().size(s)+15)//16))
 
 
-def speech(s):
+_review = ContextVar("maze_windows",default=None)
+
+
+@contextmanager
+def measured(log):
+    token = _review.set(log)
+    try:
+        yield
+    finally:
+        _review.reset(token)
+
+
+@lru_cache(None)
+def presets():
+    path = checked(PRIVATE/"reference/work/rs3.sqlite")
+    with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)) as db:
+        commands = dict(db.execute("SELECT line, command FROM events WHERE line BETWEEN 19400 AND 27374"))
+    result = {}
+    size = None
+    for i in range(19400,27375):
+        cmd = (commands.get(i) or "").split(";")[0].strip()
+        match = re.match(r"winSize\s*([SML])",cmd)
+        if match:
+            size = match[1]
+        elif cmd in ("end","quit","endMes"):
+            size = None
+        if i in catalog():
+            result[i] = size
+    return result
+
+
+def fitted(text,ids,log):
+    # Original descriptors have 8x2, 9x3 and 14x4 text cells. Reserve
+    # one cell on each line for English rounding and the pause prompt.
+    wanted = presets().get(ids[0]) if ids else None
+    parts = [p for p in text.split("⏸") if p.strip()]
+    require(parts,"Empty dialogue")
+    for tag,width,height,opening in (("S",112,2,b"\x4f\x1a"),("M",128,3,b"\x4d"),("L",208,4,b"")):
+        if wanted and "SML".index(tag)<"SML".index(wanted):
+            continue
+        if any(font().size(w)>width for p in parts for w in p.split()):
+            continue
+        wrapped = [list(rows(part,width)) for part in parts]
+        if tag=="L" or max(map(len,wrapped))<=height:
+            break
+    else:
+        raise ValueError("No suitable dialogue window")
+    pages = [p[j:j+height] for p in wrapped for j in range(0,len(p),height)]
+    log.append((ids,wanted,tag,len(pages),max(font().size(r) for p in pages for r in p)))
+    body = b"\x2c\x4f\x40".join(b"\x24".join(map(line,p)) for p in pages)
+    return opening+b"\x28"+body+b"\x2c\x2a"+(b"\x4f\x1d" if opening else b"")
+
+
+def speech(s,ids=()):
+    if _review.get() is not None:
+        return fitted(s,ids,_review.get())
     pages = []
     for p in s.split("⏸"):
         lines = list(rows(p))

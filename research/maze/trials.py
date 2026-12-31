@@ -14,6 +14,7 @@ YES = OFFER+" 1600:2320:65a"
 TRAVEL = "910down 1200:1238:1up 1270:1279:1right 1450a"
 CHALLENGE = "920a 1060:1950:55a 1960:7470:7a"
 WISH = "920a 1060:2890:60a 3000:9360:7a"
+CROSSING = "910up 1280:1312:1up"
 DECLINE = "920a 1060:2220:60a 2280down 2340a 2400:2620:60a"
 
 
@@ -130,6 +131,14 @@ class Trial:
         return w
 
     def world(self):
+        if getattr(self.vm,"fixed_patrols",False):
+            # Talk to the actual 01 guardian without leaving for the world map.
+            direct = self.play("guardian-01","map","930:1250:1up 1310a",[900,1440])
+            w = direct[900]
+            expect(w,896,1,32,60)
+            require(w[0xd9da] and (word(w,0xd9ea),word(w,0xd9ec))==(256,232),
+                    "Missing starter guardian")
+            self.block(direct[1440],"sphinx")
         for i in (0,1,3):
             r = self.play(f"world-{i}",replace(self.starts["map"],flags=i),
                           TRAVEL+" 1840:2150:1up 2200a",[1300,1760,2350])
@@ -168,11 +177,21 @@ class Trial:
         w = self.play("first","floor1","910up 1250:1800:60a",[1150,1530])
         self.block(w[1150],"arrival_0")
         expect(w[1530],897,7,30,77)
-        w = self.play("contact","encounter","910up 2140:8450:7a",[1340,4860,7900])
-        expect(w[1340],897,7,30,77)
-        require(tuple(word(w[4860],0x2000+128*i)&511 for i in range(4))==
+        if getattr(self.vm,"fixed_patrols",False):
+            # The landing is now safe. Step onto a route, defeat its first
+            # occupant and check the surviving symbols after returning.
+            w = self.play("contact","encounter",CROSSING+" 2120:4750:7a",[1200,2850,4800])
+            expect(w[1200],897,7,30,77)
+            battle = w[2850]
+            expect(w[4800],897,7,30,72)
+            require(sum(bool(x) for x in w[4800][0xd9da:0xdb1b:64])==5,"Symbol removal")
+        else:
+            w = self.play("contact","encounter","910up 2140:8450:7a",[1340,4860,7900])
+            expect(w[1340],897,7,30,77)
+            battle = w[4860]
+            expect(w[7900],897,7)
+        require(tuple(word(battle,0x2000+128*i)&511 for i in range(4))==
                 tuple(self.ext.encounters[145]['ids']),"Floor one group")
-        expect(w[7900],897,7)
         seen = set()
         for i,name in enumerate(allrooms.ROOMS[1:6],1):
             for x,y,dest,tx,ty in r[name].exits:
@@ -250,14 +269,22 @@ class Trial:
         w = self.play("blocked",starts.Start(901,41,17,7),"910up 1050:1560:60a",[980,1650])
         self.block(w[980],"silent_0")
         expect(w[1650],901,7)
-        stay = self.play("stay","relay","910up 1120a 1240down 1340a",[1580])[1580]
+        second = getattr(self.vm,"second",False)
+        back = "910up 1120a 1240down 1340a" if second else "910up 1120:1390:60a"
+        stay = self.play("stay","relay","910up 1120a 1240down 1340down 1430a" if second else
+                         "910up 1120a 1240down 1340a",[1580])[1580]
         expect(stay,901,63,41,16)
-        w = self.play("return","relay","910up 1120:1390:60a",[1400,2210],save=1460)
-        expect(w[1400],896,63,32,26)
+        arrival,commit,end = (1550,1620,2390) if second else (1400,1460,2210)
+        w = self.play("return","relay",back,[arrival,end],save=commit)
+        expect(w[arrival],896,63,32,26)
         self.reload("return",896,63,(32,26))
         w = self.play("resume",self.saves["return"],"910:936:1up 1140:1430:60a",[1570],slot=1)
-        expect(w[1570],901,63,41,17)
-        require(not w[1570][0xdc5a],"Memory resurrected")
+        if second:
+            expect(w[1570],902,63,13,77)
+            require(w[1570][0xf501]&8,"Missing second arrival")
+        else:
+            expect(w[1570],901,63,41,17)
+            require(not w[1570][0xdc5a],"Memory resurrected")
         w = self.play("begin-again","resume","910up 1100a 1260down 1360a",[1560])[1560]
         expect(w,897,63,30,77)
         w = self.play("cancel-resume","resume","910up 1100a 1300b",[1620])[1620]
@@ -351,6 +378,20 @@ class Trial:
            {2820:[918,7,1,0xd00+self.vm.labels['protect'],0x805b,4500]}),
           ("relay","relay","910up 1120:1390:60a",[1070,1190,1490],{1490:[896,63,0]}),
           ("resume","resume","910up 1110:1430:60a",[1080,1160,1580],{1580:[901,63,0]})]
+        if getattr(self.vm,"fixed_patrols",False):
+            # Mesen can still be finishing the guardian event at 6400.
+            # Demand an idle, victorious field after the full challenge tape.
+            for label,_,_,frames,expected in tests:
+                if label=="sphinx":
+                    frames.append(7450)
+                    expected[7450] = expected.pop(6400)
+            tests = [row if row[0]!="contact" else
+                     ("contact","encounter",CROSSING,[1250,1720,3200],{1250:[897,7,0]})
+                     for row in tests]
+        if getattr(self.vm,"second",False):
+            tests = [row for row in tests if row[0] not in ("relay","resume")]
+            tests.extend([("relay","relay","910up 1120:1390:60a",[1070,1190,1490],{1490:[902,63,0]}),
+                          ("resume","resume","910up 1110:1430:60a",[1080,1160,1580],{1580:[902,63,0]})])
         route_test.batch([(row[0],self.mesen,row) for row in tests],images)
         return images
 

@@ -17,8 +17,9 @@ local function finish(tag)
     emu.stop(0)
 end
 local prev,nextstep,move,last,stuck,writing,retired="",0,0,"",0,nil,false
+local wait17=nil
 local function decide(n)
-    if n<2230 then return approach[n] end
+    if n<(fourth and 1460 or 2230) then return approach[n] end
     if writing then return menu[n-writing] end
     local area=w(0xd0a7)
     local x,y=w(0xd9aa),w(0xd9ac)
@@ -27,13 +28,26 @@ local function decide(n)
     local field=ptr(0x1300)==0xff00b1
     local active=field and b(0x76)==0
     local state=table.concat({area,x,y,flags,fragment,field and 1 or 0,b(0x76),w(0xd51b)},".")
+    if second then
+        state=state.."."..b(0xf506).."."..b(0xf501)
+    end
+    if third then state=state.."."..b(0xf4fd).."."..b(0xf503) end
+    if fourth then state=state.."."..b(0xf4f5).."."..b(0xf501).."."..b(0xf4eb) end
     if state~=prev then
+        if fourth then record("wood",b(0xf4f5),b(0xf501),b(0xf4eb)) end
+        if third then record("memory",b(0xf4fd),b(0xf503),b(0xf4b0),b(0xf491)) end
         prev=state
+        if second then record("progress",b(0xf506),b(0xf501),b(0xf4b0),b(0xf4da)) end
         record("step",area,x,y,flags,fragment,ptr(0x1300),b(0x76),w(0xd51b),w(0x2000),w(0x2014),b(0x1306))
     end
     if not active then
         if n%7<3 then return "a" end
         return
+    end
+    if fourth and area==913 then
+        -- Allow the two dragons to pass before entering the corridor.
+        wait17=wait17 or n+pause
+        if n<wait17 then return end
     end
     if area==896 and flags&32~=0 then
         writing=n+120
@@ -45,6 +59,9 @@ local function decide(n)
     end
     if x%8~=0 or y%8~=0 then return end
     local lookup=(flags&16~=0 and area==901) and 1901 or area
+    if second and area==906 and b(0xf506)&128~=0 then lookup=1906 end
+    if third and area==911 and b(0xf4fd)&64~=0 then lookup=1911 end
+    if fourth and area==916 and b(0xf501)&4~=0 then lookup=1916 end
     local row=paths[lookup]
     local k=row and row[x//8+128*(y//8)]
     if area==896 then k=flags&2==0 and "a" or "up" end
@@ -67,7 +84,7 @@ local function output(n)
     end
     if writing and n==writing+720 then return "hub" end
     if n>2600 and w(0xd0a7)==0 then return "loss" end
-    if n>=240000 then return "timeout" end
+    if n>=(fourth and 90000 or 240000) then return "timeout" end
 end
 emu.addEventCallback(function() if not retired then press(key) end end,emu.eventType.inputPolled)
 key=approach[0]

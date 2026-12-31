@@ -1,4 +1,4 @@
-"""Private rendering audit of the pinned first chapter. No installed session needed."""
+"""Private rendering audit of a private chapter. No installed session needed."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -37,10 +37,14 @@ end
 def capture(raw,n,data):
     key = "group-"+str(n)
     menu,initial = {176:(1800,"920a 1060:1500:55a"),
-                    177:(3120,"920a 1060:2800:60a")}.get(n,(1360,"910up"))
+                    177:(3120,"920a 1060:2800:60a"),
+                    178:(3890,"920a 1050:3320:7a"),
+                    179:(4870,"920a 1050:4350:7a"),
+                    180:(4520,"920a 1050:3820:7a")}.get(n,(1360,"910up"))
     end = menu+1050
     keys = trials.buttons(initial+f" {menu+60}:{end}:7a")
-    rows,after = probe.run(key,end,keys,frames=[menu],seed=data,raw=raw,body=OBSERVER,
+    rows,after = probe.run(key,end,keys,frames=[menu],seed=data,raw=raw,body=OBSERVER.replace("table.concat(colors)",
+                               "hex(0x7600,160),table.concat(colors)") if n==180 else OBSERVER,
                            observe=f"observe(n,{menu})",refresh=field.COLD)
     require(after==data and [r[0] for r in rows]==["command","mapped"] and
             int(rows[0][2],16)==n,f"Missing rendering phase for {n}")
@@ -51,7 +55,10 @@ def capture(raw,n,data):
 
 def cases(grounds,vm,julian):
     sources = {}
-    for floor,key in enumerate(allrooms.ROOMS[1:6],1):
+    second = getattr(vm,"second",False)
+    third = getattr(vm,"third",False)
+    fourth = getattr(vm,"fourth",False)
+    for floor,key in enumerate(allrooms.ROOMS[1:21 if fourth else 16 if third else 11 if second else 6],1):
         for a in grounds[key].nav["actors"]:
             if a["event"]<6400:
                 continue
@@ -60,23 +67,43 @@ def cases(grounds,vm,julian):
                 sources[n] = (floor,trials.symbol(julian,grounds[key],a))
     for n,floor,key in ((176,0,"sphinx"),(177,5,"khalid-member")):
         sources[n] = (floor,starts.seed(julian,starts.cases(vm)[key]))
-    require(set(sources)==set(range(145,163))|{176,177},"Incomplete formation coverage")
+    expected = set(range(145,163))|{176,177}
+    if second:
+        sources[178] = (10,starts.seed(julian,starts.cases(vm)["tatyana-away"]))
+        expected.update(range(163,176),range(183,188),[178])
+    if third:
+        from .encounters import THIRD
+        sources[179] = (15,starts.seed(julian,starts.cases(vm)["boy-away"]))
+        expected.update(k-6400 for k in THIRD)
+    if fourth:
+        from .encounters import FOURTH
+        sources[180] = (20,starts.seed(julian,starts.cases(vm)["woods-away"]))
+        expected.update(k-6400 for k in FOURTH)
+    require(set(sources)==expected,"Incomplete formation coverage")
     return sources
 
 
-def cells(record):
+def cells(record,overlay=None):
     """MapEnemyBlocks, C1:17D9. Each 32px block owns four 16px map cells."""
     width,height,left,top = record[3:7]
-    require(0<width*height<=20 and not record[35]&0xf0,"Unsupported enemy layout")
+    alternate = record[35]&0xf0==0x40
+    require(0<width*height<=20 and (not record[35]&0xf0 or
+            alternate and overlay is not None and len(overlay)==width*height*8),"Unsupported enemy layout")
     for j,block in enumerate(record[15:15+width*height]):
         tile = 0x40+((block<<4)&0x1c0)+4*(block&3)
         attrs = 0x2000|(record[13]<<10)
         for dy,dx in ((0,0),(0,1),(1,0),(1,1)):
             x,y = left+2*(j%width)+dx,top+2*(j//width)+dy
-            yield x,y,attrs|(tile+32*dy+2*dx)
+            value = attrs|(tile+32*dy+2*dx)
+            if alternate:
+                # C1:186A uses a separate packed palette index for each 16px cell.
+                src = trials.word(overlay,8*j+4*dy+2*dx)
+                require(src&511==value&511,"Wrong overlay tile owner")
+                value = 0x2000|((src<<1)&0x1c00)|(src&511)
+            yield x,y,value
 
 
-def inspect(ids,bounds,sprites,mapped,tilemap):
+def inspect(ids,bounds,sprites,mapped,tilemap,overlay=None):
     require(len(bounds)==45 and len(sprites)==len(mapped)==180 and len(tilemap)==1024,
             "Truncated rendering snapshot")
     images,claims,invalid,conflicts = [],{},[],[]
@@ -92,7 +119,7 @@ def inspect(ids,bounds,sprites,mapped,tilemap):
         blocks = list(obj[15:15+w*h])
         invalid.extend(b for b in blocks if b>=20)
         images.append(dict(enemy=enemy,x=16*x,y=16*y,width=w*32,height=h*32,blocks=blocks))
-        for col,row,value in cells(bg):
+        for col,row,value in cells(bg,overlay):
             offset = 32*row+col
             require(offset<512,"Write outside enemy map")
             if offset in claims:
@@ -109,13 +136,14 @@ def inspect(ids,bounds,sprites,mapped,tilemap):
         issues.append("pool")
     if conflicts:
         issues.append("overlap")
-    return dict(issues=issues,images=images,blocks=sum(len(a["blocks"]) for a in images),
+    return dict(issues=issues,images=images,allocated=len({b for a in images for b in a["blocks"]}),
+                blocks=sum(len(a["blocks"]) for a in images),
                 invalid=invalid,conflicts=conflicts,verified_cells=len(claims))
 
 
 def check(raw,n,ids,floor,data):
     command,mapped = capture(raw,n,data)
-    stats = inspect(ids,*(bytes.fromhex(s) for s in (command[3],command[4],mapped[3],mapped[2])))
+    stats = inspect(ids,*(bytes.fromhex(s) for s in (command[3],command[4],mapped[3],mapped[2],*mapped[6:])))
     return dict(group=n,floor=floor,command=int(command[1]),mapped=int(mapped[1]),
                 range_over=mapped[4],time_over=mapped[5],**stats)
 
@@ -155,7 +183,7 @@ def survey(rom,grounds,tables,checks):
                 result[script]["floors"].append(floor)
     require(len(result)==74,"Changed roaming group count")
     for row in checks:
-        if row["group"]<176:
+        if not 176<=row["group"]<=178:
             expected = result[6400+row["group"]]
             require(expected["blocks"]==row["blocks"] and
                     expected["ids"]==[a["enemy"] for a in row["images"]],"Footprint mismatch")
@@ -187,7 +215,8 @@ def main():
     print(HOME/"index.html")
 
 
-def write(groups,estimates):
+def write(groups,estimates,filename="index.html"):
+    last = max(g["floor"] for g in groups)
     flagged = sum(bool(g["issues"]) for g in groups)
     parts = [f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -203,43 +232,43 @@ section{{margin:1.5rem 0;padding:1rem;border:1px solid #504961;border-radius:12p
 figure{{margin:0}}img{{width:100%;image-rendering:pixelated}}label{{color:#ffda96;cursor:pointer}}
 #only:checked~section:not(.issue){{display:none}}input{{accent-color:#a0e6df}}
 </style>
-<small>8G2　 /　 MESEN　 /　 PRIVATE PLAYTEST</small>
+<small>{"8H1b" if last==10 else "8G2"}　 /　 MESEN　 /　 PRIVATE PLAYTEST</small>
 <h1>Phantom Maze · Battle layouts</h1>
-<p><strong>{flagged} of {len(groups)} groups flagged</strong> across the entrance and Floors 1–5.
+<p><strong>{flagged} of {len(groups)} groups flagged</strong> across the entrance and Floors 1–{last}.
 Each pair shows the same battle before and during the first turn. The game switches
 from separate sprites to a shared background. Compare the edges of enemies where they meet.</p>
 <p>A flagged group can have several issues. A clear sample covers the measured positions,
 allocated graphics blocks and map writes. Other animations and party formations can still vary.</p>
 <nav><a href="#g149">Floor 3 flower</a><a href="#g155">Floor 4 blob</a>
-<a href="#g162">Floor 5 hair</a><a href="report.json">Measurements</a></nav>
+<a href="#g157">Floor 5 Pyroclast</a><a href="#g162">Floor 5 hair</a><a href="report.json">Measurements</a></nav>
 <input type="checkbox" id="only"><label for="only"> Show flagged groups only</label>"""]
     for g in sorted(groups,key=lambda g:(g["floor"],g["group"])):
         n = g["group"]
-        location = {176:"Hub · Sphinx",177:"Floor 5 · Pale Nymph"}.get(n,f'Floor {g["floor"]}')
+        location = {176:"Hub · Sphinx",177:"Floor 5 · Pale Nymph",178:"Floor 10 · Taotie"}.get(n,f'Floor {g["floor"]}')
         labels = {"pool":"Outside graphics pool","outside":"Outside enemy area",
                   "overlap":f'{len(g["conflicts"])} map cells overwritten'}
         title = " · ".join(labels[k] for k in g["issues"]) or "Clear in both samples"
         kind = "issue" if g["issues"] else "clear"
         parts.append(f"""<section class="{kind}" id="g{n}"><h2>{location} · Group {n}</h2>
-<strong>{title}</strong> · {g["blocks"]} / 20 blocks · {len(g["images"])} enemies<div class="pair">""")
+<strong>{title}</strong> · {g["allocated"]} / 20 distinct blocks · {len(g["images"])} enemies<div class="pair">""")
         for step,label,file in [("command","Command menu",g["command"]),("mapped","During action","mapped")]:
             src = f'tests/group-{n}/{file}.png'
             require((HOME/src).is_file(),"Missing capture")
             parts.append(f'<figure><a href="{src}"><img loading="lazy" src="{src}" alt="Group {n} {label}"></a>'
                          f'<figcaption>{label} · Frame {g[step]}</figcaption></figure>')
         parts.append('</div></section>')
-    parts.append("""<h2>Later floors · Estimates only</h2>
-<p>Of the other 56 roaming groups, these exceed the 20-block pool if each enemy gets its
+    parts.append(f"""<h2>Later floors · Estimates only</h2>
+<p>Of the other {sum(min(row["floors"])>last for row in estimates.values())} roaming groups, these exceed the 20-block pool if each enemy gets its
 own graphics. The last column estimates sharing identical graphics. These groups are
 outside the playable chapter. No placement or in-game result is implied.</p>
 <table style="text-align:left;border-spacing:1em .3em">
 <tr><th>Floor</th><th>Script</th><th>Blocks</th><th>Shared</th></tr>""")
     for script,row in estimates.items():
-        if min(row["floors"])>5 and row["blocks"]>20:
+        if min(row["floors"])>last and row["blocks"]>20:
             parts.append(f'<tr><td>{min(row["floors"])}</td><td>{script}</td>'
                          f'<td>{row["blocks"]}</td><td>{row["distinct_blocks"]}</td></tr>')
     parts.append("</table>")
-    (HOME/"index.html").write_text("\n".join(parts)+"\n</html>\n")
+    (HOME/filename).write_text("\n".join(parts)+"\n</html>\n")
 
 
 if __name__=="__main__":

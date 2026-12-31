@@ -118,16 +118,34 @@ ValidIndex:
 Dispatch:
     lda.w $D51C
     cmp.b #$0D
+.IFDEF ChapterFour
+    bne NativeDispatch
+    lda.b $7A
+    cmp.b #$40
+    bcc NativeDispatch
+    cmp.b #$70
+    bcc PrivateDispatch
+NativeDispatch:
+    brl Pass
+PrivateDispatch:
+.ELSE
     bne Pass
     lda.b $7A
     cmp.b #$40
     bcc Pass
     cmp.b #$70
     bcs Pass
+.ENDIF
     ldy.w #1
     lda.b [$78],y
     cmp.b #$F0
+.IFDEF ChapterFour
+    bcs TryEscape
+    brl Jump
+TryEscape:
+.ELSE
     bcc Jump
+.ENDIF
 .IFDEF PageCount
     cmp.b #$FB
     bne OrdinaryEscape
@@ -136,14 +154,59 @@ Dispatch:
     lda.b [$78],y
     brl PagedPoint
 OrdinaryEscape:
+.IFDEF ChapterFour
+    cmp.b #$F0
+    bne NotFarLead
+    rep #$20
+    lda.w $F000
+    and.w #7
+    inc a
+    asl a
+    tay
+    lda.b [$78],y
+    brl PagedPoint
+NotFarLead:
+.ENDIF
 .ENDIF
     rep #$20
     inc.b $78
     sep #$20
+.IFDEF ChapterThree
+    cmp.b #$F1
+    bne NotExpert
+    brl Deposit
+NotExpert:
+    cmp.b #$F2
+    bne NotDream
+    brl Dream
+NotDream:
+    cmp.b #$F3
+    bne NotBoy
+    brl BoyCheck
+NotBoy:
+    cmp.b #$F4
+    bne NotStageAction
+    brl StageAction
+NotStageAction:
+.ENDIF
     cmp.b #$FA
     bne NotMarch
     brl March
 NotMarch:
+.IFDEF ChapterTwo
+    cmp.b #$FE
+    bne NotStride
+    brl Stride
+NotStride:
+    cmp.b #$F6
+    bne NotRing
+    brl StoreRing
+NotRing:
+    cmp.b #$F5
+    bne NotRoster
+    brl Roster
+NotRoster:
+.ENDIF
     cmp.b #$FC
     bne NotStore
     brl StorePrize
@@ -349,8 +412,8 @@ Arrival:
 Invalid:
     jml $C0B1B3
 
-; LocateEncounter is called for scenario 19. Only the six live d40
-; maps and the first memory may select these private rows.
+; LocateEncounter is called for scenario 19. Only the connected floors,
+; hub and linked memory scenes may select these private rows.
 Lookup:
     rep #$20
     lda.l $7ED0A7
@@ -358,18 +421,82 @@ Lookup:
     beq TryGroup
     cmp.w #$0380
     bcc StockGroup
+.IFDEF ChapterTwo
+    cmp.w #$0397
+    beq TryGroup
+.IFDEF ChapterThree
+    cmp.w #$0398
+    beq TryGroup
+    cmp.w #$0399
+    beq TryGroup
+.IFDEF ChapterFour
+    cmp.w #922
+    beq TryGroup
+    cmp.w #917
+.ELSE
+    cmp.w #$0390
+.ENDIF
+.ELSE
+    cmp.w #$038B
+.ENDIF
+.ELSE
     cmp.w #$0386
+.ENDIF
     bcs StockGroup
 TryGroup:
     lda.w $1306
     and.w #$00FF
+.IFDEF ChapterFour
+    cmp.w #96
+    bcc StockGroup
+    cmp.w #109
+    bcs OriginalIDs
+    clc
+    adc.w #103
+    bra Group
+OriginalIDs:
+.ENDIF
     cmp.w #145
     bcc StockGroup
+.IFDEF ChapterTwo
+.IFDEF ChapterThree
+.IFDEF ChapterFour
+    cmp.w #181
+.ELSE
+    cmp.w #180
+.ENDIF
+    bcc Group
+    cmp.w #183
+    bcc StockGroup
+    cmp.w #199
+    bcc Group
+    cmp.w #220
+    bcc StockGroup
+    cmp.w #224
+    bcc Group
+    cmp.w #245
+    bcc StockGroup
+.IFDEF ChapterFour
+    cmp.w #254
+    beq StockGroup
+    bra Group
+.ELSE
+    cmp.w #250
+.ENDIF
+.ELSE
+    cmp.w #179
+    bcc Group
+    cmp.w #183
+    bcc StockGroup
+    cmp.w #188
+.ENDIF
+.ELSE
     cmp.w #163
     bcc Group
     cmp.w #176
     bcc StockGroup
     cmp.w #178
+.ENDIF
     bcs StockGroup
 Group:
     and.w #$00ff
@@ -405,7 +532,19 @@ GroupData:
     lda.b #$FE
     cpx.w #Groups
     bcc ApplyBank
+.IFDEF ChapterTwo
+.IFDEF ChapterThree
+.IFDEF ChapterFour
+    cpx.w #Groups+3552
+.ELSE
+    cpx.w #Groups+3360
+.ENDIF
+.ELSE
+    cpx.w #Groups+1376
+.ENDIF
+.ELSE
     cpx.w #Groups+1056
+.ENDIF
     bcs ApplyBank
     lda.b #GroupBank
 ApplyBank:
@@ -419,6 +558,27 @@ Profile:
     cmp.b #$19
     bne ProfileDone
     ldy.w $1436
+.IFDEF ChapterTwo
+.IFDEF ChapterThree
+.IFDEF ChapterFour
+    cpy.w #Groups+1126
+    bne NotZahhak
+    ldy.w #Bosses+100
+    bra WriteBoss
+NotZahhak:
+.ENDIF
+    cpy.w #Groups+1094
+    bne NotWanderlust
+    ldy.w #Bosses+75
+    bra WriteBoss
+NotWanderlust:
+.ENDIF
+    cpy.w #Groups+1062
+    bne NotMeal
+    ldy.w #Bosses+50
+    bra WriteBoss
+NotMeal:
+.ENDIF
     cpy.w #Groups+998
     beq FirstBoss
     cpy.w #Groups+1030
@@ -442,6 +602,44 @@ Spawn:
     lda.w $D0A7
     cmp.w #$0380
     beq Guardian
+.IFDEF ChapterTwo
+.IFDEF ChapterThree
+.IFDEF ChapterFour
+    cmp.w #916
+    bne NotFourth
+    lda.w $B914
+    cmp.w #ForestCode
+    bne NativeActor
+    sep #$20
+    lda.w $F501
+    and.b #4
+    bne Absent
+    bra DefaultActor
+NotFourth:
+.ENDIF
+    cmp.w #911
+    bne NotChild
+    lda.w $B914
+    cmp.w #ChildCode
+    bne NativeActor
+    sep #$20
+    lda.w $F4FD
+    and.b #64
+    bne Absent
+    bra DefaultActor
+NotChild:
+.ENDIF
+    cmp.w #$038A
+    bne NotFamily
+    lda.w $B914
+    cmp.w #FamilyCode
+    bne NativeActor
+    sep #$20
+    lda.w $F506
+    bmi Absent
+    bra DefaultActor
+NotFamily:
+.ENDIF
     cmp.w #$0385
     bne NativeActor
     lda.w $B914
@@ -481,14 +679,23 @@ Filled:
     brl Skip
 
 ; Interpolate the two parties toward x=16/14/12 and x=24.
-; 2 pixels per frame pair. Their walk phases stop at the marks.
+; ChapterTwo halves the stride and doubles the number of steps.
+; Both versions stop the walking poses at the same marks.
 March:
+.IFDEF ChapterTwo
+    lda.b #0
+MarchTick:
+    pha
+.ELSE
     ldy.w #1
     lda.b [$78],y
+.ENDIF
     rep #$20
     and.w #$00FF
     pha
+.IFNDEF ChapterTwo
     asl a
+.ENDIF
     clc
     adc.w #32
     sta.w $D9EA
@@ -500,7 +707,9 @@ March:
     sta.w $DA6A
     pla
     pha
+.IFNDEF ChapterTwo
     asl a
+.ENDIF
     eor.w #$FFFF
     sec
     adc.w #288
@@ -509,15 +718,45 @@ March:
     sta.w $DB2A
     pla
     sep #$20
+.IFDEF ChapterTwo
+    lsr a
+.ENDIF
     lsr a
     lsr a
     and.b #3
+.IFDEF Patrols
+    cmp.w $D9E4
+    beq MarchDone
+    pha
+    lda.b #$80
+    tsb.w $D9E7
+    tsb.w $DA27
+    tsb.w $DA67
+    tsb.w $DAA7
+    tsb.w $DAE7
+    tsb.w $DB27
+    pla
+.ENDIF
     sta.w $D9E4
     sta.w $DA24
     sta.w $DA64
     sta.w $DAA4
     sta.w $DAE4
     sta.w $DB24
+MarchDone:
+.IFDEF ChapterTwo
+    pla
+    cmp.b #96
+    beq MarchEnd
+    pha
+    jsl $C006E7
+    jsl $C006E7
+    jsl $C006E7
+    pla
+    inc a
+    brl MarchTick
+MarchEnd:
+.ENDIF
     lda.b #2
     brl Skip
 
@@ -528,6 +767,82 @@ Stage:
     rep #$20
     pha
     lda.w $D0A7
+.IFDEF ChapterThree
+    cmp.w #896
+    bcs MazeStages
+    lda.w $D51B
+    cmp.w #harborCode
+    beq OnlyCast
+    cmp.w #villageCode
+    beq AnotherWorld
+    cmp.w #recountCode
+    beq DarkWorld
+    cmp.w #returningCode
+    beq DarkWorld
+    cmp.w #outwardCode
+    bne MazeStages
+DarkWorld:
+    sep #$20
+    stz.w $D9DA
+    cmp.b #(outwardCode-$D00)
+    beq StageEnd
+    stz.w $D99A
+    bra StageEnd
+AnotherWorld:
+    sep #$20
+    stz.w $DA1A
+    stz.w $DA5A
+OnlyCast:
+    sep #$20
+    stz.w $D99A
+StageEnd:
+    rep #$20
+    brl NextField
+MazeStages:
+    lda.w $D0A7
+    cmp.w #920
+    bne MaybeBridge
+    sep #$20
+    stz.w $D99A
+    stz.w $D9DA
+    stz.w $DA9A
+    brl StageEnd
+MaybeBridge:
+.IFDEF ChapterFour
+    cmp.w #922
+    bne NotWoods
+    sep #$20
+    stz.w $D99A
+    stz.w $D9DA
+    stz.w $DA9A
+    stz.w $DADA
+    brl StageEnd
+NotWoods:
+.ENDIF
+    cmp.w #921
+    bne OldStages
+    sep #$20
+    stz.w $D99A
+    stz.w $DA5A
+    brl StageEnd
+OldStages:
+.ENDIF
+.IFDEF ChapterTwo
+    cmp.w #$0397
+    bne OtherStage
+    lda.w $D51B
+    cmp.w #MealCode
+    bne NextField
+    sep #$20
+    stz.w $D99A
+    stz.w $DA1A
+    stz.w $DA5A
+    stz.w $DA9A
+    stz.w $DADA
+    rep #$20
+    bra NextField
+OtherStage:
+.ENDIF
     cmp.w #$0396
     bne NextField
     lda.w $D51B
@@ -579,3 +894,1259 @@ DrawTile:
     plx
     sec
     rtl
+
+.IFDEF Patrols
+; C2:1972. Only the explicit word-list handler reaches here. Its B0
+; points to the count. Keep the stock D7 navigation row and the three
+; FE header bytes. Only the bounding corners come from the private row.
+Layout:
+    lda.b $B2
+    cmp.b #GroupBank
+    bne NativeLayout
+    ldx.b $B0
+    cpx.w #Groups+6
+    bcc NativeLayout
+.IFDEF ChapterTwo
+.IFDEF ChapterThree
+.IFDEF ChapterFour
+    cpx.w #Groups+3552
+.ELSE
+    cpx.w #Groups+3360
+.ENDIF
+.ELSE
+    cpx.w #Groups+1376
+.ENDIF
+.ELSE
+    cpx.w #Groups+582
+.ENDIF
+    bcs NativeLayout
+    cpx.w $1436
+    bne NativeLayout
+    lda.l (GroupBank*$10000)+11,x
+    bne UseCorners
+NativeLayout:
+    lda.b $59
+    jml $C2176F
+UseCorners:
+    rep #$20
+    txa
+    clc
+    adc.w #12
+    pha
+    ldx.w #$7585
+    sep #$20
+    lda.b $59
+    cmp.b #2
+    beq CopyLayout
+.IFDEF ChapterTwo
+    ldx.w #$75C6
+    cmp.b #7
+    beq CopyLayout
+.ENDIF
+    ldx.w #$759F
+CopyLayout:
+    rep #$20
+    lda.w #$E0DE
+    cpx.w #$7585
+    beq StoreRow
+.IFDEF ChapterTwo
+    lda.w #$E129
+    cpx.w #$75C6
+    beq StoreRow
+.ENDIF
+    lda.w #$E0FC
+StoreRow:
+    sta.w $146E
+    clc
+    adc.w #10
+    sta.w $1470
+    sep #$20
+    lda.l $FE0000,x
+    sta.b $5A
+    lda.l $FE0002,x
+    sta.b $5B
+    lda.l $FE0001,x
+    sta.b $5C
+    ldy.w #1
+    plx
+    jml $C217C2
+
+; C1:1080. The final two images of groups 155..157 (also 165 on Floor 7) share
+; six blocks. Keep distinct actors, bounds, palettes and status records.
+; Only the initial ordered packet can alias its preceding image.
+Share:
+.IFDEF ChapterThree
+    lda.w $1306
+.IFDEF ChapterFour
+    cmp.b #103
+    beq TrySmall
+    cmp.b #251
+    bne NotNewCompact
+    cpy.w #0
+    bne NotNewCompact
+TrySmall:
+    brl NewCompact
+NotNewCompact:
+.ENDIF
+    cmp.b #248
+    bne NotCompact
+    brl Compact
+NotCompact:
+    cmp.b #192
+    bne NotTwins
+    brl Twins
+NotTwins:
+.ENDIF
+    cpy.w #108
+    bne Allocate
+.IFDEF ChapterTwo
+    cpx.w #18
+    bne Allocate
+    lda.w $1306
+    cmp.b #165
+    bne OriginalPair
+    rep #$20
+    lda.l $7ED0A7
+    cmp.w #$0387
+    bne Allocate16
+    lda.w $1436
+    cmp.w #Groups+646
+    beq PairImages
+    bra Allocate16
+OriginalPair:
+.ENDIF
+    cpx.w #18
+    bne Allocate
+    lda.w $1306
+    cmp.b #155
+    bcc Allocate
+    cmp.b #158
+    bcs Allocate
+    rep #$20
+    lda.l $7ED0A7
+    sec
+    sbc.w #$0384
+    cmp.w #2
+    bcs Allocate16
+    lda.w $1436
+    cmp.w #Groups+326
+    bcc Allocate16
+    cmp.w #Groups+422
+    bcs Allocate16
+PairImages:
+    lda.w $0F14
+    cmp.w $0F0E
+    bne Allocate16
+    lda.w $10C6
+    sta.w $10EA
+    lda.w $10C8
+    sta.w $10EC
+    lda.w $10CA
+    sta.w $10EE
+    sep #$20
+    lda.w $10DA
+    sta.w $10FE
+    jml $C1107F
+Allocate16:
+    sep #$20
+Allocate:
+    ; Save the packet index for the PLX after composition. The native
+    ; allocator preserves X. Its RTS resumes just after the displaced PHX.
+    phx
+    pea.w $1083
+    jml $C111AD
+
+; C1:1697. The ordinary path returns to the packed dimension setup
+; in retire.asm. The native caller still runs ReleaseEnemyBlocks.
+Retire:
+.IFDEF ChapterThree
+    lda.w $1306
+    cmp.b #192
+    bne NotRetireTwins
+    brl RetireTwins
+NotRetireTwins:
+.ENDIF
+    cpy.w #72
+    bcs PossiblePair
+OrdinaryRetire:
+    jml $C1169B
+PossiblePair:
+    beq CheckPair
+    cpy.w #108
+    bne OrdinaryRetire
+CheckPair:
+    lda.w $1306
+.IFDEF ChapterTwo
+    cmp.b #165
+    bne FirstChapterPair
+    rep #$20
+    lda.l $7ED0A7
+    cmp.w #$0387
+    sep #$20
+    beq SharedRetire
+    bra OrdinaryRetire
+FirstChapterPair:
+.ENDIF
+    cmp.b #155
+    bcc OrdinaryRetire
+    cmp.b #158
+    bcs OrdinaryRetire
+    lda.l $7ED0A8
+    cmp.b #3
+    bne OrdinaryRetire
+    lda.l $7ED0A7
+    cmp.b #$84
+    bcc OrdinaryRetire
+    cmp.b #$86
+    bcs OrdinaryRetire
+SharedRetire:
+    lda.w $10C6
+    cmp.b #$FF
+    beq OrdinaryRetire
+    cmp.w $10EA
+    bne OrdinaryRetire
+    ; Only discard the retiring copy's list. The last owner still
+    ; needs all six blocks until its own native retirement.
+    rep #$20
+    lda.w #$FFFF
+    sta.w $107E,y
+    sta.w $1080,y
+    sta.w $1082,y
+    sep #$20
+    jml $C116D9
+
+; C0:5E65. StartLongWander is only used as the patrol entry for our
+; sequence 6 actors. Hold cursor zero and use the saved branch byte as
+; a waypoint offset. Move one cell per task so a save can interrupt a leg.
+Patrol:
+    lda.b $8D
+    pha
+    lda.b $8E
+    pha
+    rep #$20
+    lda.w $D0A7
+    sec
+    sbc.w #$0381
+.IFDEF ChapterTwo
+.IFDEF ChapterThree
+.IFDEF ChapterFour
+    cmp.w #20
+.ELSE
+    cmp.w #15
+.ENDIF
+.ELSE
+    cmp.w #10
+.ENDIF
+.ELSE
+    cmp.w #5
+.ENDIF
+    bcs StockTask
+    cpy.w #$0040
+    bcc StockTask
+.IFDEF ChapterTwo
+    cpy.w #$03C0
+.ELSE
+    cpy.w #$02C0
+.ENDIF
+    bcs StockTask
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    sta.b $8D
+    tya
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    ora.b $8D
+    tax
+    lda.l Patrols,x
+    beq StockTask
+    tax
+    sep #$20
+    lda.w $D9D2,y
+    cmp.b #$19
+    bne StockTask
+    lda.w $D9D3,y
+    cmp.l Patrols,x
+    bne StockTask
+    lda.w $D9A6,y
+    cmp.l Patrols+1,x
+    beq PatrolTask
+StockTask:
+    sep #$20
+    pla
+    sta.b $8E
+    pla
+    sta.b $8D
+    ldx.w #$58
+    lda.b #16
+    sta.b $0D
+    jml $C05E6F
+PatrolTask:
+    pla
+    pla
+    rep #$20
+    lda.w #0
+    sta.w $D9B5,y
+    sep #$20
+NextTarget:
+    lda.w $D9C8,y
+    and.b #$FE
+    cmp.l Patrols+2,x
+    bcc ReadTarget
+    lda.b #0
+ReadTarget:
+    sta.w $D9C8,y
+    rep #$20
+    and.w #$00FF
+    stx.b $8D
+    clc
+    adc.b $8D
+    tax
+    lda.l Patrols+4,x
+    and.w #255
+    asl a
+    asl a
+    asl a
+    cmp.w $D9AC,y
+    bcc North
+    bne South
+    lda.l Patrols+3,x
+    and.w #255
+    asl a
+    asl a
+    asl a
+    cmp.w $D9AA,y
+    bcc West
+    bne East
+    sep #$20
+    lda.w $D9C8,y
+    inc a
+    inc a
+    sta.w $D9C8,y
+    ldx.b $8D
+    bra NextTarget
+North:
+    lda.w #0
+    bra Walk
+South:
+    lda.w #1
+    bra Walk
+West:
+    lda.w #2
+    bra Walk
+East:
+    lda.w #3
+Walk:
+    sep #$20
+    pha
+    lda.b #0
+    sta.w $D9B8,y
+    sta.w $D9C7,y
+    lda.b #1
+    sta.w $D9B7,y
+    sta.w $D9B9,y
+    pla
+    jml $C060E8
+.ENDIF
+
+.IFDEF ChapterTwo
+; FF:1A8C, after the original step handler has requested the room cue.
+; Replace only the door panel in the visible BG1 ring until the fade.
+; The descriptor remains closed for the return visit.
+Door:
+    pha
+    cmp.w #$00DF
+    bne NativeDoor
+    lda.w $D0A7
+    sec
+    sbc.w #$0381
+.IFDEF ChapterThree
+.IFDEF ChapterFour
+    cmp.w #19
+.ELSE
+    cmp.w #14
+.ENDIF
+.ELSE
+    cmp.w #9
+.ENDIF
+    bcc MazeDoor
+NativeDoor:
+    lda.w $D2D9
+    jml $FF1A90
+MazeDoor:
+    pla
+    phx
+    phy
+    ldx.b $12
+    cpx.w #$1AC0
+    bcs DoorDone
+    sep #$20
+    lda.w $D0E9
+    sec
+    sbc.w $D909
+    clc
+    adc.w $D91B
+    sta.b $8D
+    ldy.w #5
+DoorLine:
+    lda.w $D0E8
+    sec
+    sbc.w $D900
+    clc
+    adc.w $D912
+    dec a
+    sta.b $8E
+    lda.b #3
+    sta.b $8F
+    rep #$20
+    lda.b $8D
+    and.w #31
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    sta.b $90
+    lda.w $D924
+    and.w #$FC00
+    ora.b $90
+    sta.b $90
+DoorCell:
+    lda.b $8E
+    and.w #31
+    ora.b $90
+    sep #$20
+    sta.b $92
+    lda.b $8E
+    and.b #32
+    lsr a
+    lsr a
+    lsr a
+    eor.b $91
+    sta.b $93
+    rep #$20
+    lda.b $92
+    sta.b $00,x
+    lda.w #DoorVoid
+    sta.b $02,x
+    inx
+    inx
+    inx
+    inx
+    sep #$20
+    inc.b $8E
+    dec.b $8F
+    rep #$20
+    bne DoorCell
+    sep #$20
+    dec.b $8D
+    dey
+    bne DoorLine
+    rep #$20
+    stz.b $00,x
+    stx.b $12
+DoorDone:
+    ply
+    plx
+    sep #$20
+    jml $FF191A
+.ENDIF
+
+.IFDEF ChapterTwo
+; Storage shares the enhanced nine-copy limit with the bag.
+StoreRing:
+    lda.w $F461
+    cmp.b #9
+    bcs RingFull
+    inc.w $F461
+    lda.b #3
+    brl Skip
+RingFull:
+    lda.b #1
+    brl Skip
+
+; The saved party can contain an alias. Inspect its active rows, including
+; the reserve. Never infer membership from historical recruitment alone.
+Roster:
+    ldx.w #0
+    lda.w $F319
+    beq NoMember
+    cmp.b #7
+    bcs NoMember
+    rep #$20
+    and.w #255
+    tay
+    sep #$20
+RosterLoop:
+    lda.w $F000,x
+    cmp.b #18
+    beq FoundMember
+    cmp.b #33
+    bcc NextMember
+    cmp.b #41
+    bcc FoundMember
+NextMember:
+    rep #$20
+    txa
+    clc
+    adc.w #128
+    tax
+    sep #$20
+    dey
+    bne RosterLoop
+NoMember:
+    lda.b #2
+    brl Skip
+FoundMember:
+    ldy.w #0
+    brl ReadJump
+
+; 4E FE slot*64 (word), direction, target pixel (word).
+; Re-read operands after the native scheduler has used its scratch area.
+; Horizontal legs use direction 2 or 3, vertical legs 0 or 1.
+Stride:
+    ldy.w #1
+    rep #$20
+    lda.b [$78],y
+    tax
+    sep #$20
+    ldy.w #3
+    lda.b [$78],y
+    sta.w $D9A9,x
+    cmp.b #2
+    bcs MoveAxis
+    inx
+    inx
+MoveAxis:
+    ldy.w #4
+    rep #$20
+    lda.w $D9AA,x
+    cmp.b [$78],y
+    beq Arrived
+    bcc Forward
+    dec a
+    bra SetAxis
+Forward:
+    inc a
+SetAxis:
+    sta.w $D9AA,x
+    sep #$20
+    lsr a
+    lsr a
+    lsr a
+    and.b #3
+    pha
+    ldy.w #1
+    rep #$20
+    lda.b [$78],y
+    tax
+    sep #$20
+    pla
+    cmp.w $D9A4,x
+    beq StepTick
+    sta.w $D9A4,x
+    lda.w $D9A7,x
+    ora.b #$80
+    sta.w $D9A7,x
+StepTick:
+    jsl $C006E7
+    jsl $C006E7
+    bra Stride
+Arrived:
+    ldy.w #1
+    lda.b [$78],y
+    tax
+    sep #$20
+    stz.w $D9A4,x
+    lda.w $D9A7,x
+    ora.b #$80
+    sta.w $D9A7,x
+    lda.b #6
+    brl Skip
+.ENDIF
+
+.IFDEF ChapterThree
+; SelectFieldSpritePieces has already derived both half-sprite priorities.
+; Promote them together only on the near side of the narrow rail.
+Rail:
+    php
+    rep #$20
+    pha
+    lda.w $D0A7
+.IFDEF ChapterFour
+    cmp.w #534
+    bne CheckTemple
+    lda.w $D51B
+    cmp.w #harborCode
+    bne PortEnd
+    brl InFront
+PortEnd:
+    brl RailDone
+CheckTemple:
+.IFDEF SceneDepth
+    cmp.w #922
+    bne TempleRoom
+    ; Only the two parents at the Woodland conversation mark. Both halves
+    ; clear the overhang before switching back to normal field depth.
+    cpx.w #128
+    bcc PortEnd
+    cpx.w #256
+    bcs PortEnd
+    lda.w $D9AC,x
+    sec
+    sbc.w #224
+    cmp.w #32
+    bcs PortEnd
+    brl InFront
+TempleRoom:
+.ENDIF
+    cmp.w #920
+    bne CheckVoid
+.IFDEF SceneDepth
+    ; Slot 4 is airborne throughout its appearance in this room.
+    cpx.w #256
+    beq TempleFront
+.ENDIF
+    ; Raise ground actors only on the near side of each row of small bells.
+    lda.w $D9AA,x
+    cmp.w #176
+    bcs PortEnd
+    lda.w $D9AC,x
+    sec
+    sbc.w #104
+    cmp.w #32
+    bcc TempleFront
+    sbc.w #96
+    cmp.w #32
+    bcs PortEnd
+TempleFront:
+    brl InFront
+CheckVoid:
+.ENDIF
+    cmp.w #594
+    bne TryHubRail
+    lda.w $D51B
+    and.w #$FF00
+    cmp.w #$0D00
+.IFDEF ChapterFour
+    bne PortEnd
+.ELSE
+    bne RailDone
+.ENDIF
+    brl InFront
+TryHubRail:
+    cmp.w #896
+    beq HubRail
+    cmp.w #901
+    beq FirstRail
+    cmp.w #906
+    beq SecondRail
+    cmp.w #911
+    beq ThirdRail
+.IFDEF ChapterFour
+    cmp.w #916
+    beq ThirdRail
+.ENDIF
+    cmp.w #919
+    bne RailDone
+    lda.w $D9AC,x
+    sec
+    sbc.w #112
+.IFDEF ChapterFour
+    cmp.w #24
+.ELSE
+    cmp.w #40
+.ENDIF
+    bcs RailDone
+    lda.w $D9AA,x
+    sec
+    sbc.w #128
+    cmp.w #80
+    bcc InFront
+    bra RailDone
+HubRail:
+    lda.w $D9AC,x
+    sec
+    sbc.w #176
+.IFDEF ChapterFour
+    cmp.w #24
+.ELSE
+    cmp.w #40
+.ENDIF
+    bcs RailDone
+    lda.w $D9AA,x
+    sec
+    sbc.w #224
+    cmp.w #72
+    bcc InFront
+    bra RailDone
+FirstRail:
+    lda.w #296
+    bra CheckRail
+SecondRail:
+    lda.w #336
+    bra CheckRail
+ThirdRail:
+    lda.w #464
+CheckRail:
+    eor.w #$FFFF
+    sec
+    adc.w $D9AA,x
+    cmp.w #72
+    bcs RailDone
+    lda.w $D9AC,x
+    sec
+    sbc.w #112
+    cmp.w #40
+    bcs RailDone
+InFront:
+    sep #$20
+    lda.b #$30
+    tsb.b $9A
+    tsb.b $A6
+    rep #$20
+RailDone:
+    pla
+    plp
+    lda.b #$E1
+    sta.b $95
+    rtl
+
+; 4E F4 00/01 mask. One visibility edge per group, no half-updated frame.
+StageAction:
+    ldy.w #1
+    lda.b [$78],y
+    cmp.b #2
+    bcs Lighting
+    ldx.w #0
+    iny
+    lda.b [$78],y
+GroupNext:
+    lsr a
+    bcc GroupSkip
+    pha
+    dey
+    lda.b [$78],y
+    sta.w $D99A,x
+    lda.w $D9A7,x
+    ora.b #$80
+    sta.w $D9A7,x
+    iny
+    pla
+GroupSkip:
+    beq GroupDone
+    pha
+    rep #$20
+    txa
+    clc
+    adc.w #64
+    tax
+    sep #$20
+    pla
+    bra GroupNext
+GroupDone:
+    lda.b #3
+    brl Skip
+Lighting:
+    cmp.b #6
+    bne TryCompanion
+    rep #$20
+    lda.w #8
+    sta.w $DCAA
+    sta.w $DCAC
+    sep #$20
+    lda.b #2
+    brl Skip
+TryCompanion:
+    cmp.b #5
+    bne DimOrPair
+    ; Start the companion at the player's mark, independent of approach.
+    rep #$20
+    lda.w $D9AA
+    sta.w $DCAA
+    lda.w $D9AC
+    sta.w $DCAC
+    sep #$20
+    lda.b #2
+    brl Skip
+DimOrPair:
+    cmp.b #4
+    bcs Pair
+    iny
+    lda.b $84
+    cmp.b [$78],y
+    beq GroupDone
+    bcc Brighter
+    dec a
+    bra LightFrame
+Brighter:
+    inc a
+LightFrame:
+    sta.b $84
+    jsl $C006E7
+    jsl $C006E7
+    jsl $C006E7
+    jsl $C006E7
+    brl StageAction
+
+; Run two independent tracks on the same two-frame stride clock.
+; Parameters: mode, ticks, slot A, direction A, slot B, direction B.
+Pair:
+    iny
+    lda.b [$78],y
+PairTick:
+    pha
+    ldy.w #3
+    per +
+    brl PairActor
++:
+    nop
+    ldy.w #5
+    per +
+    brl PairActor
++:
+    nop
+.IFDEF ChapterFour
+    ldy.w #1
+    lda.b [$78],y
+    cmp.b #7
+    bne PairWait
+    ldy.w #7
+    per +
+    brl PairActor
++:
+    nop
+PairWait:
+.ENDIF
+    jsl $C006E7
+    jsl $C006E7
+    pla
+    dec a
+    bne PairTick
+.IFDEF ChapterFour
+    ldy.w #1
+    lda.b [$78],y
+    cmp.b #7
+    bne PairDone
+    lda.b #9
+    brl Skip
+PairDone:
+.ENDIF
+    lda.b #7
+    brl Skip
+PairActor:
+    rep #$20
+    lda.b [$78],y
+    and.w #$00FF
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    tax
+    iny
+    sep #$20
+    lda.b [$78],y
+    cmp.b #8
+    bcc PairVisible
+    stz.w $D99A,x
+    rts
+PairVisible:
+    pha
+    and.b #3
+    sta.w $D9A9,x
+    lda.b #1
+    sta.w $D99A,x
+    pla
+    cmp.b #4
+    bcc PairMove
+    stz.w $D9A4,x
+    bra PairDirty
+PairMove:
+    cmp.b #2
+    bcs PairX
+    inx
+    inx
+PairX:
+    rep #$20
+    lsr a
+    lda.w $D9AA,x
+    bcc PairDec
+    inc a
+    bra PairSet
+PairDec:
+    dec a
+PairSet:
+    sta.w $D9AA,x
+    sep #$20
+    lsr a
+    lsr a
+    lsr a
+    and.b #3
+    pha
+    lda.b [$78],y
+    cmp.b #2
+    bcs PairFrame
+    dex
+    dex
+PairFrame:
+    pla
+    sta.w $D9A4,x
+PairDirty:
+    lda.w $D9A7,x
+    ora.b #$80
+    sta.w $D9A7,x
+    rts
+.ENDIF
+
+.IFDEF ChapterThree
+BoyCheck:
+    lda.w $F319
+    beq BoyAbsent
+    cmp.b #7
+    bcs BoyAbsent
+    rep #$20
+    and.w #255
+    tay
+    ldx.w #0
+    sep #$20
+BoyNext:
+    lda.w $F000,x
+    cmp.b #9
+    beq BoyPresent
+    cmp.b #32
+    beq BoyPresent
+    rep #$20
+    txa
+    clc
+    adc.w #128
+    tax
+    sep #$20
+    dey
+    bne BoyNext
+BoyAbsent:
+    lda.b #2
+    brl Skip
+BoyPresent:
+    ldy.w #0
+    brl ReadJump
+.ENDIF
+
+.IFDEF ChapterThree
+; Floor 12, 192. Packet 2 repeats packet 1, both 2 by 4.
+Twins:
+    cpy.w #72
+    bne NotTwin
+    cpx.w #12
+    bne NotTwin
+    rep #$20
+    lda.w $1436
+    cmp.w #Groups+1510
+    bne NotTwin16
+    lda.w $0F0E
+    cmp.w $0F08
+    bne NotTwin16
+    lda.w $10A2
+    sta.w $10C6
+    lda.w $10A4
+    sta.w $10C8
+    lda.w $10A6
+    sta.w $10CA
+    lda.w $10A8
+    sta.w $10CC
+    sep #$20
+    lda.w $10B6
+    sta.w $10DA
+    jml $C1107F
+NotTwin16:
+    sep #$20
+NotTwin:
+    brl Allocate
+RetireTwins:
+    cpy.w #36
+    beq TwinOwner
+    cpy.w #72
+    bne NormalOwner
+TwinOwner:
+    lda.l $7ED0A7
+    cmp.b #$8C
+    bne NormalOwner
+    lda.l $7ED0A8
+    cmp.b #3
+    bne NormalOwner
+    lda.w $10A2
+    cmp.b #$FF
+    beq NormalOwner
+    cmp.w $10C6
+    bne NormalOwner
+    rep #$20
+    lda.w #$FFFF
+    sta.w $107E,y
+    sta.w $1080,y
+    sta.w $1082,y
+    sta.w $1084,y
+    sep #$20
+    jml $C116D9
+NormalOwner:
+    brl OrdinaryRetire
+
+; 6648 uses the same dimensions for packet bounds, selection and C1.
+; The actual enemy IDs and stats, palette keys and action tables stay native.
+Dimensions248:
+    lda.l $7E1306
+.IFDEF ChapterFour
+    cmp.b #103
+    bne CheckSmall
+    cpx.w #168
+    bne DefaultDim
+    rep #$20
+    lda.l $7E1436
+    cmp.w #Groups+1958
+    bne DefaultDim16
+    sep #$20
+    bra SmallDim
+CheckSmall:
+    cmp.b #251
+    bne CheckTrio
+    cpx.w #52
+    bne DefaultDim
+    rep #$20
+    lda.l $7E1436
+    cmp.w #Groups+3398
+    bne DefaultDim16
+    sep #$20
+    bra SmallDim
+CheckTrio:
+.ENDIF
+    cmp.b #248
+    bne DefaultDim
+    rep #$20
+    lda.l $7E1436
+    cmp.w #Groups+3302
+    bne DefaultDim16
+    lda.l $7ED0A7
+    cmp.w #911
+    bne DefaultDim16
+    sep #$20
+    cpx.w #27
+    beq SmallDim
+    cpx.w #25
+    beq SmallDim
+    cpx.w #20
+    bne DefaultDim
+SmallDim:
+    lda.b #$22
+    rtl
+DefaultDim16:
+    sep #$20
+DefaultDim:
+    lda.l $E6E400,x
+    rtl
+
+; Four contiguous blocks per image on a freshly cleared native buffer.
+; Each pair of 32px blocks is separated by a stride of 16 tiles.
+CompactSkip:
+    brl NotTwin16
+.IFDEF ChapterFour
+NewCompact:
+    rep #$20
+    lda.w $1436
+    cmp.w #Groups+1958
+    beq NewVerified
+    cmp.w #Groups+3398
+    bne CompactSkip
+NewVerified:
+    phx
+    phy
+    bra CompactSlot
+.ENDIF
+Compact:
+    rep #$20
+    lda.w $1436
+    cmp.w #Groups+3302
+    bne CompactSkip
+    lda.l $7ED0A7
+    cmp.w #911
+    bne CompactSkip
+    phx
+    phy
+CompactSlot:
+    cpy.w #0
+    beq CompactFirst
+    cpy.w #36
+    beq CompactSecond
+    ldx.w #8
+    bra CompactList
+CompactSecond:
+    ldx.w #4
+    bra CompactList
+CompactFirst:
+    ldx.w #0
+CompactList:
+    sep #$20
+    txa
+    sta.w $107E,y
+    inc a
+    sta.w $107F,y
+    inc a
+    sta.w $1080,y
+    inc a
+    sta.w $1081,y
+    rep #$20
+    stz.w $1123,x
+    stz.w $1125,x
+    txa
+    xba
+    asl a
+    tax
+    tay
+.IFDEF ChapterFour
+    lda.w $1436
+    cmp.w #Groups+3398
+    bne TryDouble
+    ldx.w #6144
+    bra BandStart
+TryDouble:
+    cmp.w #Groups+1958
+    bne BandStart
+    ldx.w #8192
+BandStart:
+.ENDIF
+    lda.w #4
+CompactBand:
+    pha
+    lda.w #128
+CompactWord:
+    pha
+    lda.l Trio,x
+    sta.w $3E00,y
+    lda.l Trio+1024,x
+    sta.w $3F00,y
+    inx
+    inx
+    iny
+    iny
+    pla
+    dec a
+    bne CompactWord
+    tya
+    clc
+    adc.w #256
+    tay
+    pla
+    dec a
+    bne CompactBand
+    ply
+    plx
+    sep #$20
+    jml $C1107F
+.ENDIF
+
+.IFDEF ChapterThree
+Deposit:
+.IFDEF ChapterFour
+    rep #$20
+    lda.w $D51B
+    cmp.w #ShardCode
+    sep #$20
+    bne StoreExpert
+    lda.w $F45C
+    cmp.b #99
+    bcs FilledShard
+    inc.w $F45C
+    lda.b #3
+    brl Skip
+FilledShard:
+    lda.b #1
+    brl Skip
+StoreExpert:
+.ENDIF
+    lda.w $F462
+    cmp.b #9
+    bcc CanStore
+    lda.b #1
+    brl Skip
+CanStore:
+    inc.w $F462
+    lda.b #3
+    brl Skip
+Dream:
+.IFDEF ChapterFour
+    lda.w $D0A7
+    cmp.b #$90
+    bcc OldDream
+    lda.w $F4F5
+    and.b #240
+    bra CheckDream
+OldDream:
+.ENDIF
+    lda.w $F4FD
+    and.b #30
+CheckDream:
+    ldy.w #1
+    cmp.b [$78],y
+    bcc NewDream
+    rep #$20
+    lda.w #1
+    brl Point
+NewDream:
+    lda.b #2
+    brl Skip
+.ENDIF
+
+.IFDEF ChapterFour
+; TestNewTrigger checks the terrain flag before calling TestFieldTrigger.
+; The extra cells are deliberately not in the native room scanner's table.
+StripFlag:
+    rep #$20
+    lda.w $D0A7
+    cmp.w #914
+    bne OrdinaryTerrain
+    tya
+    cmp.w #$2700
+    bcc OrdinaryTerrain
+    cmp.w #$2900
+    bcs OrdinaryTerrain
+    and.w #$007F
+    cmp.w #23
+    beq ExtraTrigger
+    cmp.w #46
+    bne OrdinaryTerrain
+ExtraTrigger:
+    sep #$20
+    lda.b #8
+    rtl
+OrdinaryTerrain:
+    sep #$20
+    lda [$19],y
+    and.b #8
+    rtl
+; At C0:EA84 alias only the trigger lookup, never the actual player cell.
+StripCell:
+    rep #$20
+    lda.w $D0A7
+    cmp.w #914
+    bne StripDone
+    lda.b $8D
+    cmp.w #$4E00
+    bcc StripDone
+    cmp.w #$5200
+    bcs StripDone
+    and.w #$00FF
+    cmp.w #23
+    beq SameStrip
+    cmp.w #46
+    bne StripDone
+SameStrip:
+    ora.w #$4D00
+    sta.b $8D
+StripDone:
+    ldx.w #0
+    rtl
+.ENDIF

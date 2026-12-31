@@ -43,8 +43,59 @@ ExtendedMap:
     sta.b $BA
     sep #$20
     lda.b #MapBank
+.IFDEF ChapterThree
+    brl Selected
+.ELSE
     bra Selected
+.ENDIF
 StockMap:
+.IFDEF ChapterThree
+    ; A transfer retains its event owner through SelectRecord. The same
+    ; map numbers reached by world travel always use their stock records.
+    lda.w $D51B
+    cmp.w #outwardCode
+    beq VoidMap
+    cmp.w #recountCode
+    beq VoidMap
+    cmp.w #returningCode
+    beq VoidMap
+    cmp.w #harborCode
+    beq PortMap
+    cmp.w #villageCode
+    beq TownMap
+    bra NativeMap
+VoidMap:
+    cpx.w #1188
+    bne NativeMap
+    lda.w #VoidStart
+    sta.b $B7
+    lda.w #VoidEnd
+    sta.b $BA
+    sep #$20
+    lda.b #VoidBank
+    brl Selected
+PortMap:
+    cpx.w #1068
+    bne NativeMap
+    lda.w #PortStart
+    sta.b $B7
+    lda.w #PortEnd
+    sta.b $BA
+    sep #$20
+    lda.b #PortBank
+    brl Selected
+TownMap:
+    cpx.w #82
+    bne NativeMap
+    lda.w #TownStart
+    sta.b $B7
+    lda.w #TownEnd
+    sta.b $BA
+    sep #$20
+    lda.b #TownBank
+    brl Selected
+NativeMap:
+.ENDIF
     lda.l $F80500,x
     sta.b $B7
     lda.l $F80502,x
@@ -276,7 +327,27 @@ MaybeStoryAction:
     beq StoryAction
     cmp.w #$0380
     bcc Reserved16
+.IFDEF ChapterTwo
+    cmp.w #$0397
+    beq StoryAction
+.IFDEF ChapterThree
+    cmp.w #$0398
+    beq StoryAction
+    cmp.w #$0399
+    beq StoryAction
+.IFDEF ChapterFour
+    cmp.w #922
+    beq StoryAction
+    cmp.w #917
+.ELSE
+    cmp.w #$0390
+.ENDIF
+.ELSE
+    cmp.w #$038B
+.ENDIF
+.ELSE
     cmp.w #$0386
+.ENDIF
     bcs Reserved16
 StoryAction:
     sep #$20

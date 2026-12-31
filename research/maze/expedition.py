@@ -1,4 +1,4 @@
-"""Cold world-map entry and connected five-floor play, with no live state edits."""
+"""Cold world-map entry and connected five- or ten-floor play, with no live state edits."""
 from dataclasses import replace
 from itertools import groupby
 from pathlib import Path
@@ -11,34 +11,101 @@ from . import ground,field,traverse,trials,starts
 from .field import probe,media
 
 
-def paths():
+def cautious(g,open_cells,a,b,floor,routes):
+    """Prefer skirting patrols when walking five late floors on one battery."""
+    import heapq
+    from . import patrols
+    cells = set()
+    for r in routes:
+        if r["floor"]==floor:
+            cells.update(ground.point(g.name,p,True) for p in patrols.sweep(r["spawn"],r["path"]*2))
+    near = {(x+u,y+v) for x,y in cells for u,v,_ in traverse.DIRECTIONS}
+    cost = {a:0}
+    todo = [(0,a)]
+    prev = {}
+    h,w = open_cells.shape
+    while todo:
+        t,p = heapq.heappop(todo)
+        if p==b:
+            seq = []
+            while p!=a:
+                parent,key = prev[p]
+                seq.append((key,p))
+                p = parent
+            return seq[::-1]
+        if t!=cost[p]:
+            continue
+        for dx,dy,key in traverse.DIRECTIONS:
+            x,y = z = p[0]+dx,p[1]+dy
+            if 0<=x<w and 0<=y<h and open_cells[y,x]:
+                d = t+1+50*(z in cells)+8*(z in near)
+                if d<cost.get(z,10**9):
+                    prev[z] = p,key
+                    cost[z] = d
+                    heapq.heappush(todo,(d,z))
+    raise ValueError("Unreachable checkpoint")
+
+
+def paths(second=False,third=False,routes=(),fourth=False):
     chunks = []
-    for i,name in enumerate(ground.ROOMS[1:6],1):
+    for i,name in enumerate(ground.ROOMS[1:21 if fourth else 16 if third else 11 if second else 6],1):
         g = ground.read(name)
         start = ground.STARTS[name]
-        dest = tuple(g.nav["exits"][0]["source_cells"][0]) if i<5 else (37,44)
-        for area,a,b in [(896+i,start,dest)]+([(1901,(37,43),(37,8))] if i==5 else []):
+        if i==20:
+            legs = [(916,start,(58,41)),(1916,(58,42),(58,8))]
+        elif i==15:
+            legs = [(911,start,(58,51)),(1911,(58,52),(58,8))]
+        elif i==5:
+            legs = [(901,start,(37,44)),(1901,(37,43),(37,8))]
+        elif i==10:
+            legs = [(906,start,(44,45)),(1906,(44,46),(44,8))]
+        else:
+            dest, = (tuple(e["source_cells"][0]) for e in g.nav["exits"] if e["mode"]==0)
+            legs = [(896+i,start,dest)]
+        for area,a,b in legs:
             keys = {}
-            for button,cell in traverse.path(g.reached,a,b):
+            # Floor 8 has its entrance a single step south of spawn.
+            # A walkable exit is not a shortcut through a wall.
+            open_cells = g.reached.copy()
+            for edge in g.nav["exits"]:
+                for x,y in edge["source_cells"]:
+                    if (x,y)!=b:
+                        open_cells[y,x] = False
+            path = cautious(g,open_cells,a,b,i,routes) if i>10 else traverse.path(open_cells,a,b)
+            for button,cell in path:
                 x,y = ground.point(name,a)
                 keys[128*y+x] = button
                 a = cell
-            if area==901:
-                x,y = ground.point(name,(37,43))
+            if area==916:
+                # Talk from two cells away, including the lateral approach.
+                for p in ((56,41),(60,41),(58,43)):
+                    u,v = g.check(p)
+                    keys[128*v+u] = "a"
+            if area in (901,906,911,916):
+                x,y = ground.point(name,(37,43) if area==901 else (44,46) if area==906 else (58,52) if area==911 else (58,42))
                 keys[128*y+x] = "a"
             chunks.append(f"[{area}]="+probe.lua(keys))
     return "local paths={"+",".join(chunks)+"}\n"
 
 
-def run(raw,seed,tag="original",refresh=False):
+def run(raw,seed,tag="original",refresh=False,*,second=False,third=False,routes=(),fourth=False,pause=0):
     folder = OUT.resolve()/"maze-expedition"/tag
     folder.mkdir(exist_ok=True,parents=True)
     script = folder/"walk.lua"
     keys = trials.buttons(trials.TRAVEL+" 1840:2150:1up 2200a")
     save = {t-890:k for t,k in save_keys(0,1).items() if t>=890}
-    script.write_text((probe.ROOT/"tests/mesen/routes.lua").read_text()+paths()+
+    body = Path(__file__).with_suffix('.lua').read_text()
+    if third:
+        keys = trials.buttons("910up 1060:2230:7a")
+        body = "local third=true\n"+body
+    if fourth:
+        keys = trials.buttons("910up 1060:1400:7a")
+        body = f"local fourth=true\nlocal pause={int(pause)}\n"+body
+    if second:
+        body = "local second=true\n"+body
+    script.write_text((probe.ROOT/"tests/mesen/routes.lua").read_text()+paths(second,third,routes,fourth)+
                       "local approach="+probe.lua(keys)+"\nlocal menu="+probe.lua(save)+"\n"+
-                      Path(__file__).with_suffix('.lua').read_text())
+                      body)
     trace = survey._capture(raw,script,folder,fixture=True,seed=seed,scenario="walk-"+tag,
                             timeout=950,refresh=refresh)
     return [line.split() for line in trace.splitlines()]
@@ -55,7 +122,7 @@ def starter(julian,vm):
     return media.replace(seed,0,media.packet(page,body=body))
 
 
-def milestones(rows,vm,groups):
+def milestones(rows,vm,groups,*,patrols=None):
     require(len(rows)>=3 and rows[-1][0]=="DONE" and rows[-2][0]=="result" and
             rows[-2][2:]==["hub"] and rows[-3][0]=="save" and
             rows[-3][1]==rows[-2][1]==rows[-1][1],"Unfinished expedition")
@@ -64,12 +131,28 @@ def milestones(rows,vm,groups):
             "Malformed step trace")
     def changes(i):
         return [k for k,_ in groupby(s[i] for s in steps)]
-    require(changes(1)==[896,897,898,899,900,901,918,901,896],"Disconnected room sequence")
-    require(changes(4)==[1,3,7,79,31,63] and changes(5)==list(range(13)),"Story discontinuity")
+    second = getattr(vm,"second",False)
+    rooms = [896,897,898,899,900,901,918,901]
+    bosses = [(176,896,7200),(177,918,4500)]
+    if second:
+        rooms += [902,903,904,905,906,919,906]
+        bosses.append((178,919,8600))
+        flags = [tuple(int(x,16) for x in row[2:]) for row in rows if row[0]=="progress"]
+        def sequence(i):
+            return [k for k,_ in groupby(r[i] for r in flags)]
+        require(sequence(0)==[0,96,160] and sequence(1)==[0]+list(range(8,201,16))
+                and sequence(2)==[0] and sequence(3)==[0,32],"Second chapter discontinuity")
+    require(changes(1)==rooms+[896],"Disconnected room sequence")
+    require(changes(4)==[1,3,7,79,31,63]+([191] if second else [])
+            and changes(5)==list(range(13)),"Story discontinuity")
     require(steps[-1][2:4]==(256,208) and steps[-1][6:8]==(0xff00b1,0),"Hub not active")
     seen = {s[8] for s in steps if s[7]}
     labels = ["sphinx","accept","guardian","arrival_0","member","scene","protect","princess",
               "prize","oath2","item","relay","return","lobby"]+[f"voice{i}a" for i in range(1,13)]
+    if second:
+        labels += ["checkpoint","family","absent_0","meal","dinner","siblings","confront",
+                   "truth","home","ring","bag","cleared","closed_0","back"]
+        labels += [f"echo{i}a" for i in range(1,13)]
     missing = [k for k in labels if 0xd00+vm.labels[k] not in seen]
     require(not missing,f"Missing events {missing}")
     fights = []
@@ -80,18 +163,28 @@ def milestones(rows,vm,groups):
                 f"Invalid group {number} at frame {t}")
         fights.append(dict(frame=t,room=area,cell=[x//8,y//8],group=number,
                            leader=actor&8191,hp=hp,flags=flags))
-    require([(f["group"],f["room"],f["hp"]) for f in fights if f["group"]>=176]==
-            [(176,896,7200),(177,918,4500)] and
-            {f["room"] for f in fights if 145<=f["group"]<=162}==set(range(897,902)),
-            "Battle coverage")
+    require([(f["group"],f["room"],f["hp"]) for f in fights if 176<=f["group"]<=178]==
+            bosses,"Boss coverage")
+    contacts = [f for f in fights if not 176<=f["group"]<=178]
+    if patrols is None:
+        require({f["room"] for f in contacts}==set(range(897,902)),"Battle coverage")
+    else:
+        # With fixed routes a player can avoid an entire floor of encounters.
+        # Require genuine contact with the correct route on every observed fight.
+        require(contacts,"No patrol contacts")
+        for f in contacts:
+            x,y = f["cell"]
+            cells = patrols[f["room"],f["group"]]
+            f["nearest"] = min(abs(x-u)+abs(y-v) for u,v in cells)
+            require(f["nearest"]<=2,"Encounter outside patrol")
     return dict(frames=int(rows[-1][1]),rooms=changes(1),flags=changes(4),voices=changes(5),
                 fights=fights,events=labels,inputs=sum(row[0]=="pad" for row in rows))
 
 
-def connected(ext,vm,julian,tag):
+def connected(ext,vm,julian,tag,*,patrols=None):
     source = starter(julian,vm)
     rows = run(ext.raw,source,tag,field.COLD)
-    report = milestones(rows,vm,ext.encounters)
+    report = milestones(rows,vm,ext.encounters,patrols=patrols)
     updated = bytes.fromhex(rows[-3][2])
     media.only(source,updated,1)
     body = traverse.snapshot(updated,1,896,(32,26))

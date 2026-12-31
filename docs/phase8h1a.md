@@ -1,5 +1,7 @@
 # 8H1a · Tatiana, Taotie and the second relay
 
+The [Point 2 preview](phase8h1b.md) includes the subsequent playable work through Floor 10.
+
 [First chapter review](phase8g2-review.md) · [Maze inventory](phase8-content.md) · [Existing items](phase8f.md) · [Roadmap](phase8-roadmap.md)
 
 **Research only.** The first chapter still ends at Point 1 on Floor 5. These findings describe the supplied reference and the acceptance tests for 8H1b. The next block has no new playable entrance, story flag, encounter or reward in this change.

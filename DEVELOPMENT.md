@@ -54,6 +54,14 @@ For the [fourth Gate and Kyrdlund playtest](docs/phase8i1.md), use `make test-ph
 
 For the [inn polish and quest review](docs/phase8i2-review.md), use `make test-phase8i2` offline or `make phase8i2` with the same private inputs. Open `build/phase8/quest-review/index.html`. Use starts 00, 03, 14 and 15 first. The previous story folder and production targets remain separate. Run `make party-names` afterwards to compare the [standard and corrected party names](docs/phase8i2-review.md#battle-names) in `build/phase8/party-review/index.html`.
 
+For the [8I3 battle review](docs/phase8i3-review.md), use `make test-phase8i3` offline or `make phase8i3` with the private assembly, verified Rev 1 image, Mesen and the generated start 15 seed. Open `build/phase8/battle-review/index.html` locally. The harness uses temporary media and requires no new patch.
+
+For the [8I3b private formation prototype](docs/phase8i3b.md), run `make test-phase8i3b` offline or `make phase8i3b` with the private 8I2 inputs and start 15. Open `build/phase8/battle-playtest/index.html` for the three disposable one-round sessions and the verification report.
+
+For the [combined 8I3c and 8I5 review](docs/phase8i5.md), run `make test-phase8i5` offline or `make phase8i5` with the 8I3b inputs and existing practice sessions. Open `build/phase8/skills-review/index.html` locally for the three original drills, the evasion calculator, the English copy comparisons and both optional menu previews.
+
+For the [single playable 8I5b build](docs/phase8i5b.md), run `make test-phase8i5b` offline or `make phase8i5b` with the private 8I2 inputs, original start 15 and Mesen. Open `build/phase8/combined-playtest/index.html` for the new launcher and checklist. This target leaves earlier practice sessions in place.
+
 For the [January 1 party name fix](docs/english.md#party-name-fix), run `make party-release` with the December 29 English and Enhanced builds and their manifests in place. It verifies the original and corrected ROM hashes, writes two ZIPs under `build/party-release/` and checks both patch routes in each ZIP. This target needs no Maze build, remaster data or playtest saves.
 
 For the [private summit playtest](docs/phase8h3.md), run `make test-phase8h3` offline or `make phase8h3` with the same private inputs. Open `build/phase8/maze-summit/index.html`. Start at 48 for the hub, 52 for the fight or 53 for Sarah. The guide points to a fresh set of launcher profiles. Keep each save with its own test cartridge.

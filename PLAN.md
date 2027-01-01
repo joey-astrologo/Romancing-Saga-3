@@ -188,10 +188,13 @@ The [storage guide](docs/storage.md) describes the private inputs for each build
 - [x] **8H3d** [Private integration](docs/phase8h3d.md). Player review complete. Keep the quiet pauses and Katarina’s short response. Track the forest timing and battle sprite observations in 8I6.
 - [x] **8I1a** [Fourth Gate dream](docs/phase8i1.md#fourth-gate) review complete, including party turns and arrowless narration in the [quest candidate](docs/phase8i2-review.md).
 - [x] **8I1b** [Kyrdlund mayor](docs/phase8i1.md#kyrdlund) review complete. Preserve all compensation outcomes.
-- [ ] **8I2** [Private review](docs/phase8i2-review.md) for Yang Fan and Muse. Preserve the Fire Fortress shortcut and original Vanguard scene. Check space again before extending the build.
-- [ ] **8I3** Prioritize Wormhole. Reproduce other reported battle issues on Rev 1 before choosing fixes.
+- [x] **8I2** [Quest review](docs/phase8i2-review.md) complete. The player approved Muse and Charl starts 14–16. Automated tests covered Yang Fan’s guards. Preserve the Fire Fortress shortcut and original Vanguard scene.
+- [x] **8I3a** [Battle investigation](docs/phase8i3-review.md). Compared 33 controlled Rev 1 cases with the supplied remaster code.
+- [x] **8I3b** [Private formation prototype](docs/phase8i3b.md). Correct the Open Delta unlock and prototype Wormhole. The combined playtest includes all three rounds.
+- [x] **8I3c** [Evasion review](docs/phase8i5.md). Test the remaster learning calculation separately on 8I3b. Keep the original technique roll and eligibility checks. Approved for Enhanced 2.0.
 - [x] **8I4** Closed by decision. Keep SFC recruitment rules, party size, reserve capacity and the existing save format.
-- [ ] **8I5** Consider clearer spell and technique descriptions. Equipment weight and formation speed displays are optional.
+- [x] **8I5** [Private menu review](docs/phase8i5.md). Compare all 145 help entries, fit 12 proposals and preview total armor weight and formation speed. Selected six effect corrections and weight. Omit formation speed.
+- [x] **8I5b** [Combined private playtest](docs/phase8i5b.md). One cartridge and three slots for the 8I3b rounds, 8I3c learning and 8I5 menus. Player review pending.
 - [ ] **8I6** Review encounter timing, sprite limits, item access, AI, dialogue consistency and cartridge space.
 - [ ] **8J** Integrate the selected work into the production build and independently verify the patch, recovery and compatibility before any release decision.
 

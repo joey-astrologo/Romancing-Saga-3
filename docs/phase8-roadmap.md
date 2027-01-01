@@ -2,7 +2,7 @@
 
 [Phase 8.1](phase8.md) · [Rules](phase8-inheritance.md) · [Content](phase8-content.md) · [Capacity](phase8-resources.md)
 
-**Status** — Enhanced 1.0 includes [8F4](phase8f4.md). [Build and play New Game+](phase8d.md) from any healthy Enhanced v5 save. Player review of the [private Phantom Maze build](phase8h3d.md) is complete. The [story review](phase8i1.md) led to two inn refinements. The [quest candidate](phase8i2-review.md) is ready for private review. Release builds remain unchanged.
+**Status** — Enhanced 1.0 includes [8F4](phase8f4.md). [Build and play New Game+](phase8d.md) from any healthy Enhanced v5 save. Player review of the [private Phantom Maze build](phase8h3d.md) is complete. The [story review](phase8i1.md) led to two inn refinements. The [quest review](phase8i2-review.md) is complete. The [combined battle and menu review](phase8i5.md) awaits player feedback. Release builds remain unchanged.
 
 ## Product boundaries
 
@@ -60,10 +60,10 @@ Effort is recommended reasoning intensity. Work is a relative **engineering** es
 | **8H3d · [Integration](phase8h3d.md)** | Review complete | Anna through Yama, all eight leads, gate and relay checks, repeated NG+, original adventure comparisons and capacity. |
 | **8I1a · [Fourth Gate dream](phase8i1.md#fourth-gate)** | Review complete | Four last-Gate routes, all eight leads, both eastern clues, solo and party rest, vision and return to Lance. |
 | **8I1b · [Kyrdlund mayor](phase8i1.md#kyrdlund)** | Review complete | Trap and victory history, two or three choices, one-time 10,000 aurum compensation and repeat conversations. |
-| **8I2 · [Quest continuity](phase8i2-review.md)** | Private review | Correct Yang Fan’s diversion, sleeping Muse’s talk target and the dream party list. Preserve the Fire Fortress shortcut, Galatea and Vanguard. |
-| **8I3 · Battle mechanics** | High | Prioritize Wormhole. Compare the original Rev 1 and remaster behavior for each reported issue. Preserve intentional mechanics and review evidence before changing balance. |
+| **8I2 · [Quest continuity](phase8i2-review.md)** | Review complete | Player approval for Muse and Charl in starts 14–16. Automated checks for Yang Fan’s diversion. Preserve the Fire Fortress shortcut, Galatea and Vanguard. |
+| **8I3 · [Battle mechanics](phase8i3-review.md)** | Private review | [8I3b](phase8i3b.md) corrects Open Delta and prototypes Wormhole in Enhanced 2.0. [8I3c](phase8i5.md) isolates the evasion roll. Use the [single playtest](phase8i5b.md) for all three rounds and the approved evasion change. |
 | **8I4 · Recruitment** | Closed | Preserve original recruitment limits, party and reserve behavior. No expansion, record recycling or save changes. |
-| **8I5 · Descriptions and optional stats** | Optional | Consider clearer spell and technique descriptions first. Consider showing equipment weight and formation speed only if useful and easy to fit. |
+| **8I5 · [Descriptions and optional stats](phase8i5.md)** | Private review | [Combined playtest](phase8i5b.md) includes six effect corrections and live equipment weight. |
 | **8I6 · Final polish** | High | Review forest contact timing, battle sprite limits, item availability, encounter and AI differences, dialogue consistency and storage. |
 | **8J · Independent release review** | Extra High · 4–8 | Repeat clean and warm links, all three target suites, independent BPS application, exact differences, recovery, performance, older and current cores, explicit maps and physical smoke tests where available. Publish no private evidence. Report limitations before a release decision. |
 
@@ -98,17 +98,17 @@ The upper estimate approaches the entire 528.5 KiB lower-window screen and excee
 
 ## Next goal
 
-Review [Charl’s dream party list](phase8i2-review.md#dream-party-selection) from start 15 or 16. Check the [battle command names](phase8i2-review.md#battle-names) separately. The guarded pool has 2,479 usable bytes and a largest span of 134 bytes. All 240 local event IDs are in use. Keep the previous builds available.
+Play the [combined private build](phase8i5b.md) once. Check equipment weight, six descriptions, the two Wormhole orders and Reverse Delta. Review feedback before 8I6 integration and space checks.
 
-After review, propose 8I3 starting with a Wormhole reproduction. Keep combat mechanics and release artifacts unchanged in this pass.
+Recheck placement before extending the build. The guarded pool has 2,479 usable bytes and a largest span of 134 bytes. All 240 local event IDs are in use. Keep the previous builds available.
 
 ## Scope decisions for 8I and 8J
 
-**8I3.** Verify Wormhole activation, eligible spells, counters, target, cost and turn cleanup. Investigate evasion learning, shield and status interactions, transformed weapons and Commander Mode unlocks. Check escape and double charging against Rev 1 first. Keep clone techniques intact. Retain Elder Ape and Gel behavior pending evidence. Avoid importing reported remaster regressions in tactics, sword state or equipment duplication.
+**8I3.** Use the approved evasion roll with SFC eligibility. Preserve Rev 1 blocking, weapon handling, escape and delayed costs pending further evidence. Keep clone techniques intact. Retain Elder Ape and Gel behavior pending evidence. Avoid importing reported remaster regressions in tactics, sword state or equipment duplication.
 
 **8I4 is closed.** The [party code](../src/code/membership.asm) allows six members. The [reserve service](../src/code/reserve_roster.asm) scans 27 minus party size. That leaves 21 reserve records with a full party. The [save tests](phase8-inheritance.md#measured-capacity-and-hazards) confirm the combined capacity. Event eligibility is separate. [SFC recruitment notes](https://w.atwiki.jp/aniwotawiki/pages/14666.html) count all eight protagonists from the start and report that many first-time joins close at 22 counted characters, with exceptions by character and event. Preserve those rules and existing NG+ behavior.
 
-**8I5 is a review only.** Compare spell and technique help against actual effects and available window space. Equipment weight and formation speed displays are lower priority. Leave storage organization, walk/run defaults, targeting, menu navigation and treasure presentation unchanged. Keep three manual slots. Exclude autosave and quick reset.
+**8I5.** Apply the six approved effect changes and display total armor weight. Exclude formation speed. Leave storage organization, walk/run defaults, targeting, menu navigation and treasure presentation unchanged. Keep three manual slots. Exclude autosave and quick reset.
 
 **8I6 and 8J.** Revisit the [forest timing and battle sprite observations](phase8h3d.md#original-adventure-and-performance) and measure storage before optimizing. Carry the [save workflow](phase8d.md), [inheritance exceptions](phase8e.md) and [item changes](phase8f.md) into production regression tests. Verify the Enhanced patch independently and keep Japanese and English builds unchanged. Physical hardware checks remain open. Publication requires a separate decision.
 

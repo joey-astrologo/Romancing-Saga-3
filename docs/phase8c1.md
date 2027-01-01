@@ -155,7 +155,7 @@ The first line is ROM-free. The 11 new unit tests also passed with file reads de
 
 **Follow-up.** The proposed research limits were used for the [completed 8C2 proof](phase8c2.md). The original recommendation follows. See [decisions for 8D](phase8c2.md#decisions-for-8d) for the current gate.
 
-Approve or revise the **32 KiB separate board and 16 KiB research reservation** for the [next goal](phase8-roadmap.md#decisions-and-suggested-next-goal). Decide whether a real console and flash-cart test is mandatory before player-facing release. I recommend requiring that evidence before promising reliable saves on those devices. Neither approval is needed to retain these research results.
+Approve or revise the **32 KiB separate board and 16 KiB research reservation** for the [8C2 experiment](phase8c2.md#experimental-layout). Decide whether a real console and flash-cart test is mandatory before player-facing release. I recommend requiring that evidence before promising reliable saves on those devices. Neither approval is needed to retain these research results.
 
 For 8C2, start with a host transaction model and an isolated native harness. Test every donor and destination pair, incompatible input rejection, generation selection and wrap, interrupted writes through the final marker, reread validation, cold reopen, full media, rollback and immutable source bytes. Include known checksum limitations and primary versus backup selection. Track native space, timing, stack and work-buffer lifetimes. Keep stock 8 KiB validation in [the existing codec](../tools/persistence.py), [mapper](../english/layout.py) and [worker](../tools/review/retro_worker.py). Introduce a separate, size-aware board and media adapter only in the approved follow-up.
 

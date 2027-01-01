@@ -1,6 +1,8 @@
 # Inn and quest review · 8I2
 
-**Private candidate for player review.** The [original story build](phase8i1.md), [Maze integration](phase8h3d.md) and ordinary build targets remain available. The [original investigation](phase8i2.md) describes the unmodified behavior. This pass leaves combat balance, the save format and the original Vanguard scene alone.
+**Private review complete.** On January 1, 2027, the player approved starts 14–16 covering sleeping Muse, the English party and battle names, and the return to the house after Charl goes alone. Automated checks covered the optional Yang Fan comparisons in starts 17–21.
+
+The [original story build](phase8i1.md), [Maze integration](phase8h3d.md) and ordinary build targets remain available. The [original investigation](phase8i2.md) describes the unmodified behavior. This pass leaves combat balance, the save format and the original Vanguard scene alone.
 
 ## Start here
 
@@ -88,4 +90,4 @@ Run `make test-phase8i2` offline. With the [private setup](../DEVELOPMENT.md) us
 - **Preservation** covers all 27 Maze maps, 178 patrol routes, 80 encounters, 392 earlier records and the hashes of Enhanced, 8H3d and 8I1. The 8I1 image still hashes to `6b8c8c8117ce07d42d309d5595d01f46b2dfb5f4d70dbe8885c8850eadff0073`. The reviewed candidate before the title demo fix hashes to `95cd8a51726eb5019ad0a5702e54daee3679c26b24a2dafab47d19331290ee06`. The rebuilt image hashes to `262954a121baf39a3a8cd2739b58c4bad25a78b3b1e3ec0f537aa353856b0f80`. Only the speech edits and cartridge checksums changed.
 - **Space** in the 484,992-byte pool includes 475,737 payload bytes and 5,240 guard bytes. Of 4,015 raw free bytes, **2,479 are usable in 246 ranges**. The largest is **134 bytes**. Usable space fell by 269 bytes from 8I1. All 240 local event IDs remain occupied, with 460 records across eight pages.
 
-Pause here for player review. Check placement again before any 8I3 work.
+Check placement again before extending the build for [8I3](phase8-roadmap.md#next-goal).

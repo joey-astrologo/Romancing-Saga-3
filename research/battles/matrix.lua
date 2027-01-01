@@ -1,0 +1,10 @@
+hook(case.Learned,function()
+    local cpu=emu.getState()
+    record("alias",cpu["cpu.y"],b(0x942),w(0xf52a),cpu["cpu.a"]&255)
+end)
+local function result(tag)
+    record(tag,b(0x159f),b(0x1596),b(0x1682),emu.getState()["cpu.a"]&255)
+end
+hook(case.Observed,function() result("row") end)
+hook(case.Negative,function() result("negative") end)
+run(case.frames,function(n) return keys[n] end)

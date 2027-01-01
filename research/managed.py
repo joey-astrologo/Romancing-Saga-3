@@ -40,6 +40,8 @@ def literals(ops, wanted):
                 require(not rows or len(args) == len(rows[0]), f"Ragged {active}")
                 rows.append(args)
                 pending = True
+            elif op == "ldc.r8":
+                args.append(float(value))
             elif op in ("int", "ldstr"):
                 args.append(value)
             elif op == "ldsfld" and value == "String.Empty":

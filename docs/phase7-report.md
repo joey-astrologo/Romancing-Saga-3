@@ -74,6 +74,8 @@ There are 410 WLA files under `english/asm`. The module listing join covers 392 
 
 ## Translation coverage
 
+**Later playtest finding.** The checks below missed two ways the game displays a name at runtime. Start 15 exposed Japanese in the dream party picker and in Charl’s command header. See the [party name comparison](phase8i2-review.md#battle-names) for the new tests and private builds. The findings below describe the scope of the original assessment.
+
 **Field.** The 3,072 slots divide into 347 empty, 605 without literals, 781 indexed triples, nine irregular triples, three numeric actors, 1,177 ordinary, six speakers, six inline views, one after a return, four prologue art, four native redirections and 129 helpers or diagnostics. These are original entry types. The English compiler emits 1,265 direct scripts, nine indirect scripts and six speaker bodies, occupying 396,220 bytes. Four more direct entries select prologue artwork. The compiler verifies 68,513 marker positions, 8,965 whole lines, 1,453 cells and 235 live templates. Inline and shared text make the counts non-additive across views.
 
 Of 556 original choices, 513 select directly, 19 delegate, 16 use name rows, four use forge logic and four redirect. The 536 physical English selection commands have a separate site comparison. 5CC moves three to 7AD. A1A, A76, A77, A8E, A8F, B2E and B2F use replacement logic. This is structural coverage. Many permutations of flags and party composition lack a recorded play session.

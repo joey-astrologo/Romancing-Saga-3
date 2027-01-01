@@ -92,7 +92,7 @@ def presets():
     return result
 
 
-def fitted(text,ids,log):
+def fitted(text,ids,log,*,narrator=False):
     # Original descriptors have 8x2, 9x3 and 14x4 text cells. Reserve
     # one cell on each line for English rounding and the pause prompt.
     wanted = presets().get(ids[0]) if ids else None
@@ -111,6 +111,11 @@ def fitted(text,ids,log):
     pages = [p[j:j+height] for p in wrapped for j in range(0,len(p),height)]
     log.append((ids,wanted,tag,len(pages),max(font().size(r) for p in pages for r in p)))
     body = b"\x2c\x4f\x40".join(b"\x24".join(map(line,p)) for p in pages)
+    if narrator:
+        # Native 3C fixed windows have no speaker tail. Use a centered
+        # 22x8 or 32x10 frame with the same line and page breaks.
+        frame = (0,9,0x22) if tag=="L" else (5,10,0x23)
+        return bytes((0x3c,*frame))+body+b"\x2c\x2a"
     return opening+b"\x28"+body+b"\x2c\x2a"+(b"\x4f\x1d" if opening else b"")
 
 

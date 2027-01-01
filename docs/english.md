@@ -2,6 +2,17 @@
 
 The two editions share one source tree. Start with the [Japanese toolchain](walkthrough.md) and the verified, unheadered Japanese v1.1 dump. The English target links additional WLA-DX modules and compiled translation records to that verified output. English edits never enter the stock link. [Engineering results](phase7-report.md) · [Investigation log](phase7.md) · [Playtest checklist](#private-playtest)
 
+## Party name fix
+
+The January 1 fix covers the party picker in Muse’s Dream and companion names in the battle command window. The [emulator comparison](phase8i2-review.md#battle-names) covers 41 name records. Run `make party-release` after building both December 29 editions to reproduce the [two archives](../research/maze/party_release.py) in `build/party-release/`. This separate target preserves the original builds for comparison.
+
+Choose **one** BPS in the matching ZIP. Use `from-jp` for clean, headerless Japanese v1.1 or `update-from` for the exact December 29 ROM of the same edition. Both routes yield the same corrected ROM within an edition. Back up your in-game save and load it with Continue. Standard English uses 8 KiB saves and Enhanced 1.0 uses 32 KiB RS3N v5 saves. Keep them separate.
+
+| Edition | December 29 input CRC32 | Corrected ROM SHA-256 |
+| --- | --- | --- |
+| Standard English | `9A2E2975` | `9fc591d27fec81de9b5396c263851450d2ea65b044f4d4d7a3dcfed4bbbacd69` |
+| Enhanced 1.0 | `4581C567` | `e82c468f4202eed1e40e4e83165e7157917cb584db8e2a72e29a5925de991f9f` |
+
 ## English menu update
 
 The December 29 build restores weapon names after closing a Skills list or equipping a technique. Inventory now says **Discard**, matching the remaster. Selecting that row sends the stack to storage subject to the original count limits. Press B to cancel. The command text is editable at `["windows","discard"]` in the resource overrides.

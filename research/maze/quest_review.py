@@ -12,6 +12,10 @@ from tools.resources import strategy
 from . import aftermath_checks as tests, third_checks, trials
 from .trials import word
 
+# Reachable talking positions in Pidona. The foot of the bed is solid.
+BEDSIDE = (11,12)
+CHARL = (22,23)
+
 
 def compare(stock):
     db = checked(PRIVATE/"reference/work/rs3.sqlite")
@@ -89,11 +93,12 @@ def enter(room,x,y,flags):
     return command(16,0)+[[0x28,"c0ef7e"],[0xefc0,pack("<BHBB",1,room,x,y).hex()]]+flags
 
 
-def investigate(v):
+def investigate(v,*,candidate=False):
     evidence = compare(v.ext.stock)
     _,src = tests.scenario(v.vm,v.julian,"dream")
+    raw = v.ext.raw if candidate else v.ext.stock
     def play(edits,keys,marks):
-        run = retro.play(max(marks),trials.buttons(keys),marks,raw=v.ext.stock,seed=src,edits=edits)
+        run = retro.play(max(marks),trials.buttons(keys),marks,raw=raw,seed=src,edits=edits)
         require(run["save"]==src,"Quest fixture wrote a save")
         return run["ram"]
 
@@ -103,18 +108,24 @@ def investigate(v):
         w = samples[end]
         route = third_checks.changes(word(s,0xd51b) for s in samples.values())
         require(word(samples[1290],0xd0a7)==n and event in route,key)
-        rows[key] = dict(room=n,position=[x,y],events=route,busy=w[0x76],stage=w[0xf4b5]&15,
+        stage_addr = {769:0xf4c5,74:0xf4c4,241:0xf4b5}[n]
+        rows[key] = dict(room=n,position=[x,y],events=route,busy=w[0x76],stage=w[stage_addr]&15,
                          wallet=word(w,0xf31a))
         return w
 
-    for name,x,y in (("Muse",11,17),("Charl",22,23)):
+    for name,(x,y),face in (("Muse",BEDSIDE,"down"),("Charl",CHARL,"up")):
         for stage,branch in ((9,0x55e),(10,0x55f)):
-            talk(name+str(stage),769,x,y,[[0xf489,"03"],[0xf4c5,f"{stage:02x}"]],
-                 "1290up 1320a",1440,branch)
+            quiet = candidate and name=="Muse"
+            key = name+str(stage)
+            w = talk(key,769,x,y,[[0xf489,"03"],[0xf4c5,f"{stage:02x}"]],
+                     f"1290{face} 1320a",1440,0xd00+v.vm.labels["end"] if quiet else branch)
+            require(bool(w[0x76])!=quiet and (not quiet or branch not in rows[key]["events"])
+                    and rows[key]["stage"]==stage,"Bedside interaction "+key)
     for cleared in (0,8):
         w = talk("Galatea"+str(cleared),74,26,30,[[0xf4c4,f"{cleared:02x}"]],
                  "1290:1330:1up 1370a",1570,0x32)
-        require(bool(w[0x76])==bool(w[0xd9da])==(not cleared),"Prayer persists after clear")
+        require(bool(w[0x76])==bool(w[0xd9da])==(not cleared)
+                and rows["Galatea"+str(cleared)]["stage"]==cleared,"Prayer persists after clear")
 
     prefix = "1290up 1320a 1450:1660:40a 1770a "
     for amount,reply in [(0,"1910a"),(3000,"1820down 1910a 1955a 2090a"),
@@ -128,16 +139,21 @@ def investigate(v):
         require(w[0xf4b5]&15==max(5,stage) and word(w,0xf31a)==100,"Interior progression")
 
     towers,edits = {},{}
-    for i in range(12):
-        stage,j = divmod(i,3)
-        room = (448,458,460)[j]
+    first = (89,3 if candidate else 0)
+    guards = {448:first,458:(75,1),460:(88,2)}
+    if candidate:
+        guards.update({449:first,461:guards[460]})
+    rooms = sorted(guards)
+    for i in range(4*len(rooms)):
+        stage,j = divmod(i,len(rooms))
+        room = rooms[j]
         t = 940+400*i
         edits[t] = enter(room,31,33,[[0xf4bd,f"{stage:x}0"]])
         towers[t+350] = (stage,room)
     for t,w in play(edits,"",list(towers)).items():
         stage,n = towers[t]
         pics = [w[p+58] for p in range(0xd9da,0xdc1a,64) if w[p]]
-        pic,limit = {448:(89,0),458:(75,1),460:(88,2)}[n]
+        pic,limit = guards[n]
         require(word(w,0xd0a7)==n and (pic in pics)==(stage<=limit) and
                 (n!=458 or 86 in pics),"Guard range")
         rows[f"Yang{stage}-{n}"] = pics
@@ -163,8 +179,11 @@ def investigate(v):
                   [0xf4c8,f"{gate:02x}"]]
         w = play({940:enter(334,22,47,[]),1300:command(6,192)+params},"",[1740])[1740]
         color = w[0xf4af]>>4
+        # 6C0 takes the high byte of random_byte * 7. A zero roll is
+        # valid. Check the product itself to distinguish a skipped roll.
+        rolled = w[0xef01]==7 and word(w,0xef02)==7*w[0xef00] and color==w[0xef03]
         require(word(w,0xd0a7)==331 and word(w,0xd51b)==0x6c0 and not w[0x76] and not w[0xf4c0]&15 and
-                (1<=color<=6 if name=="ordinary" else color==0),"Butterfly gate "+name)
+                (rolled if name=="ordinary" else color==0 and not rolled),"Butterfly gate "+name)
         rows["jungle-"+name] = color
     def battle(count):
         # Only hurry the countdown. The army script itself increments its
@@ -172,14 +191,18 @@ def investigate(v):
         edits = {940:command(10,16)}
         for i in range(count):
             edits[3000+500*i] = [[0x17f28,"0100"]]
-        r = play(edits,"1050:14800:25a",list(range(2500,14801,50)))
+        # The extended interpreter changes the timing of the first order.
+        # Use a faster button repeat for its unaccelerated early finish.
+        repeat = 23 if candidate and not count else 25
+        r = play(edits,f"1050:14800:{repeat}a",list(range(2500,14801,50)))
         for t,w in r.items():
             if word(w,0xd51b)==0xa11:
                 result,tier = w[0xf4a3],w[0xf4bd]>>4
-                require(w[0x17f51]==count and result&7==(0,0,1,2,4)[count] and not tier,
+                expected = (0,0,1,2,3)[count] if candidate else 0
+                require(w[0x17f51]==count and result&7==(0,0,1,2,4)[count] and tier==expected,
                         f"Diversion tier at interval {count}")
-                return dict(intervals=count,result=result,tier=tier,next_event=0xa11,frame=t)
+                return dict(intervals=count,result=result,tier=tier,next_event=0xa11,frame=t,repeat=repeat)
         raise ValueError("Diversion did not reach the compulsory encounter")
     with ThreadPoolExecutor(max_workers=3) as workers:
         timings = list(workers.map(battle,range(5)))
-    return dict(sources=evidence,stock_probes=rows,army=timings)
+    return {"sources":evidence,"candidate_probes" if candidate else "stock_probes":rows,"army":timings}

@@ -231,7 +231,12 @@ def verify():
     rom=sha(cart)
     installed={k:read(AUDIT/"systems"/rom/(k+".json"))
                for k in ("field","scan","menus","combat","assets","graphics","diagnostic")}
-    require(installed["menus"]["overview"]["sha256"]==rom,"Stale menu reads")
+    menus=installed["menus"]
+    # The archive's overview hashes its original dictionary layout. The
+    # installed check also verifies the complete updated Discard tables.
+    require(menus.get("installed_sha256",menus["overview"]["sha256"])==rom,"Stale menu reads")
+    if "installed_sha256" in menus:
+        require(menus["discard_cells"]==cart[0x16a704:0x16a70a].hex(),"Stale Discard cells")
     prior=read(REFERENCE/"work/phase7a2/audit.json")
     owners=read(ROOT/"analysis/ownership.json")
     sheet(stock,cart,owners)

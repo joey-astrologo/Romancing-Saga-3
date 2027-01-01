@@ -52,6 +52,10 @@ For the [private integration playtest](docs/phase8h3d.md), use `make test-phase8
 
 For the [fourth Gate and Kyrdlund playtest](docs/phase8i1.md), use `make test-phase8i1` offline or `make phase8i1` with the private inputs. Open `build/phase8/story-review/index.html` for the fresh Mesen folder. Try 00, 02, 03 and 08 with Continue → slot 1. The [quest audit](docs/phase8i2.md) uses disposable fixtures on the unchanged Enhanced base. Neither target packages a patch.
 
+For the [inn polish and quest review](docs/phase8i2-review.md), use `make test-phase8i2` offline or `make phase8i2` with the same private inputs. Open `build/phase8/quest-review/index.html`. Use starts 00, 03, 14 and 15 first. The previous story folder and production targets remain separate. Run `make party-names` afterwards to compare the [standard and corrected party names](docs/phase8i2-review.md#battle-names) in `build/phase8/party-review/index.html`.
+
+For the [January 1 party name fix](docs/english.md#party-name-fix), run `make party-release` with the December 29 English and Enhanced builds and their manifests in place. It verifies the original and corrected ROM hashes, writes two ZIPs under `build/party-release/` and checks both patch routes in each ZIP. This target needs no Maze build, remaster data or playtest saves.
+
 For the [private summit playtest](docs/phase8h3.md), run `make test-phase8h3` offline or `make phase8h3` with the same private inputs. Open `build/phase8/maze-summit/index.html`. Start at 48 for the hub, 52 for the fight or 53 for Sarah. The guide points to a fresh set of launcher profiles. Keep each save with its own test cartridge.
 
 For the [fixed patrol revision](docs/phase8g2-stable.md), run `make test-phase8g2-stable` offline or `make phase8g2-stable` for the complete private review and a new isolated session. Use `build/phase8/maze-revision/index.html` to find its launchers and compare the battle captures.

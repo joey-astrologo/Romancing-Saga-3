@@ -1,6 +1,6 @@
 # After the fourth Gate and the Kyrdlund mayor · 8I1
 
-**Private build ready for player review.** [8H3d](phase8h3d.md) remains separately playable. The [8I2 investigation](phase8i2.md) ran against unmodified Enhanced. The story build includes no quest corrections, balance changes or release patch.
+**Original private story build.** The [8I2 review](phase8i2-review.md) includes the two follow-up inn fixes. [8H3d](phase8h3d.md) remains separately playable. The [8I2 investigation](phase8i2.md) ran against unmodified Enhanced. The story build includes no quest corrections, balance changes or release patch.
 
 ## Start here
 

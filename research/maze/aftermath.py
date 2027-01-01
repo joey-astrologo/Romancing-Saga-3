@@ -93,8 +93,8 @@ def dream(v,lib):
     put("plans",turn(0,1)+east("eastPlans")+branch(35876,jump("inn")))
     put("eastPlans",branch(36010,jump("inn")))
     put("inn",transfer(v.dest[141])+turn(0,2)+gather(v))
-    put("sleep",wait(60)+DIM+wait(12)+v.test(255,"solo",1,0xf319)+speech(255,35953)+jump("sand"))
-    put("solo",speech(255,35992)+jump("sand"))
+    put("sleep",wait(60)+DIM+wait(12)+v.test(255,"solo",1,0xf319)+v.narrate(35953)+jump("sand"))
+    put("solo",v.narrate(35992)+jump("sand"))
     put("sand",b"\x4f\x06"+wait(38)+transfer(v.dest[372])+LIGHT+
         walk(0,(1,11),(2,24),(1,13))+east("known")+speech(0,36082)+jump("memo"))
     put("known",speech(0,36252)+jump("memo"))
@@ -129,6 +129,9 @@ def mayor(v,lib):
 
 
 class Script(integration.Script):
+    def narrate(self,n):
+        return speech(255,n)
+
     def link_variants(self,lib):
         # The temporary local slots must never shadow the existing END target.
         lib.index[END] = self.labels["end"]

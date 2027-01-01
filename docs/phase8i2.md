@@ -1,6 +1,6 @@
 # Quest continuity · 8I2 investigation
 
-**No corrections applied.** The [reproduction suite](../research/maze/quest_review.py) runs on the unchanged Enhanced base, with command comparisons against the pinned Japanese Rev 1 and the supplied remaster event database and map records. It uses disposable RAM setups for room transfers, actor conditions and timer boundaries. Each case checks the input battery is unchanged. `make phase8i1` records the evidence under `quests` in `build/phase8/story-review/report.json`. Map IDs and coordinates are decimal. Event IDs, addresses and flag values are hexadecimal.
+**Original investigation on the Enhanced base.** See the [separate 8I2 candidate](phase8i2-review.md) for corrections, controls and follow-up evidence. The [reproduction suite](../research/maze/quest_review.py) runs on the unchanged Enhanced base, with command comparisons against the pinned Japanese Rev 1 and the supplied remaster event database and map records. It uses disposable RAM setups for room transfers, actor conditions and timer boundaries. Each case checks the input battery is unchanged. `make phase8i1` records the evidence under `quests` in `build/phase8/story-review/report.json`. Map IDs and coordinates are decimal. Event IDs, addresses and flag values are hexadecimal.
 
 | Candidate | Finding | Recommendation after review |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ These probes isolate the shared state. The world-map journey could reset it betw
 
 ## Muse and Anna
 
-The [reported bedside issue](https://www.kitcc.org/~pyansu/romasaga3.html) reproduces in map 769. Set the room variant to 3 and Pidona stage B7 to 9 or A. Stand at (11,17) below Muse, then repeat from (22,23) below Charl. Face north and press A. At stage 9 both start 55E. At A both start 55F. The shared dispatcher 55D matches the checks at L67035–67040. Both supplied remaster actor records still point at 55D, so the table alone cannot explain a reported change in interaction. Verify any engine or scene-side filtering before selecting a replacement.
+The [reported bedside issue](https://www.kitcc.org/~pyansu/romasaga3.html) reproduces in map 769. Set the room variant to 3 and Pidona stage B7 to 9 or A. Face down from (11,12) at the head of Muse's bed and press A. Repeat from (22,23) facing up toward Charl. At stage 9 both start 55E. At A both start 55F. The shared dispatcher 55D matches the checks at L67035–67040. Both supplied remaster actor records still point at 55D, so the table alone cannot explain a reported change in interaction. Verify any engine or scene-side filtering before selecting a replacement.
 
 The original Anna answer 989 remained accessible before and after the dream prerequisite. The additional topic uses the source test at L68778–68780, B7 in D–F. The unchanged base showed six topics in both cases. The story link showed six before and seven after. Selecting the ordinary answer left Maze progress empty. No extra mandatory prerequisite surfaced.
 

@@ -23,12 +23,31 @@ def field():
 
 
 def menus():
+    from tools import item_stats, shop_prompts, tomahawk
+    # The reference predates the Discard label. Reconstruct its three
+    # cells with the independent font and verify both full dictionaries
+    # against the installed image, including the shared Tomahawk blanks.
+    old_stats,old_axe = item_stats.pack(),tomahawk.cells()
+    stats,axe = bytearray(old_stats),bytearray(old_axe)
+    check(stats[4:10]==bytes(6) and axe[50:56]==bytes.fromhex("58b178b198b1")
+          and not any(axe[-96:]) and not any(axe[0x2f8:0x318]),"Discard layout")
+    stats[4:10] = axe[50:56]
+    axe[50:56] = bytes.fromhex("f8b0")*3
+    axe[-96:] = shop_prompts.cell_data("Discard",3,4)
+    # The archive checks the same tables against both its original Rowan
+    # and the supplied cart. Project just the two verified tables back for
+    # that comparison. Preserve the hash of the archived reader's input.
+    legacy = bytearray(image)
+    for p,installed,original in ((item_stats.TABLE,stats,old_stats),(tomahawk.CELLS,axe,old_axe)):
+        check(image[p:p+len(installed)]==installed,f"English dictionary at {p:06X}")
+        legacy[p:p+len(installed)] = original
     labels=[]
-    overview=menu_inventory.inventory(image,source_rows=labels)
+    overview=menu_inventory.inventory(bytes(legacy),source_rows=labels)
     for module in (menu_formation_help,menu_objectives):
         for pc,_,data in module.changes(module.base.read()):
             check(image[pc:pc+len(data)]==data,f"Changed {module.__name__} at {pc:06X}")
-    return dict(overview=overview,labels=labels)
+    return dict(overview=overview,labels=labels,installed_sha256=r.sha(image),
+                discard_cells=stats[4:10].hex())
 
 
 def graphics():

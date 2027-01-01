@@ -2,7 +2,7 @@
 
 [Phase 8.1](phase8.md) · [Rules](phase8-inheritance.md) · [Content](phase8-content.md) · [Capacity](phase8-resources.md)
 
-**Status** — Enhanced 1.0 includes [8F4](phase8f4.md). [Build and play New Game+](phase8d.md) from any healthy Enhanced v5 save. Player review of the [private Phantom Maze build](phase8h3d.md) is complete. The [two story additions](phase8i1.md) are ready for private review. The [quest audit](phase8i2.md) is investigation only. Release builds remain unchanged.
+**Status** — Enhanced 1.0 includes [8F4](phase8f4.md). [Build and play New Game+](phase8d.md) from any healthy Enhanced v5 save. Player review of the [private Phantom Maze build](phase8h3d.md) is complete. The [story review](phase8i1.md) led to two inn refinements. The [quest candidate](phase8i2-review.md) is ready for private review. Release builds remain unchanged.
 
 ## Product boundaries
 
@@ -58,9 +58,9 @@ Effort is recommended reasoning intensity. Work is a relative **engineering** es
 | **8H2e · [Temple and Woodland revision](phase8h2e.md)** | Private review | Correct the stair route, tower outlines, flight and conversation depth. Compare with the preceding Point 4 build. |
 | **8H3a–c · [Summit](phase8h3.md)** | Private review | Point 4, Yama at 65,535 HP, Sarah’s memory, Master Ring, repeat visits, loss and NG+ checks. |
 | **8H3d · [Integration](phase8h3d.md)** | Review complete | Anna through Yama, all eight leads, gate and relay checks, repeated NG+, original adventure comparisons and capacity. |
-| **8I1a · [Fourth Gate dream](phase8i1.md#fourth-gate)** | Private review | Four last-Gate routes, all eight leads, both eastern clues, solo and party rest, vision and return to Lance. |
-| **8I1b · [Kyrdlund mayor](phase8i1.md#kyrdlund)** | Private review | Trap and victory history, two or three choices, one-time 10,000 aurum compensation and repeat conversations. |
-| **8I2 · [Quest continuity](phase8i2.md)** | Investigation | Review Yang Fan’s timing bits, the circus ticket and jungle state, Muse’s bedside interaction and the two control quests before approving fixes. |
+| **8I1a · [Fourth Gate dream](phase8i1.md#fourth-gate)** | Review complete | Four last-Gate routes, all eight leads, both eastern clues, solo and party rest, vision and return to Lance. |
+| **8I1b · [Kyrdlund mayor](phase8i1.md#kyrdlund)** | Review complete | Trap and victory history, two or three choices, one-time 10,000 aurum compensation and repeat conversations. |
+| **8I2 · [Quest continuity](phase8i2-review.md)** | Private review | Correct Yang Fan’s diversion, sleeping Muse’s talk target and the dream party list. Preserve the Fire Fortress shortcut, Galatea and Vanguard. |
 | **8I3 · Battle mechanics** | High | Prioritize Wormhole. Compare the original Rev 1 and remaster behavior for each reported issue. Preserve intentional mechanics and review evidence before changing balance. |
 | **8I4 · Recruitment** | Closed | Preserve original recruitment limits, party and reserve behavior. No expansion, record recycling or save changes. |
 | **8I5 · Descriptions and optional stats** | Optional | Consider clearer spell and technique descriptions first. Consider showing equipment weight and formation speed only if useful and easy to fit. |
@@ -98,9 +98,9 @@ The upper estimate approaches the entire 528.5 KiB lower-window screen and excee
 
 ## Next goal
 
-Pause for [private player review](phase8i1.md#start-here) of the fourth Gate dream and the mayor. The approved [Maze integration](phase8h3d.md) remains separately available. No quest corrections, later work or publication have been approved in this pass.
+Review [Charl’s dream party list](phase8i2-review.md#dream-party-selection) from start 15 or 16. Check the [battle command names](phase8i2-review.md#battle-names) separately. The guarded pool has 2,479 usable bytes and a largest span of 134 bytes. All 240 local event IDs are in use. Keep the previous builds available.
 
-Review the [8I2 evidence](phase8i2.md) before selecting corrections. The strongest candidate is the mismatch between Yang Fan’s battle result and the field event. Confirm the affected treasure guards first. The [latest capacity check](phase8i1.md#placement-and-remaining-space) leaves 2,748 usable bytes, with a largest span of 206 bytes and all local script IDs occupied.
+After review, propose 8I3 starting with a Wormhole reproduction. Keep combat mechanics and release artifacts unchanged in this pass.
 
 ## Scope decisions for 8I and 8J
 

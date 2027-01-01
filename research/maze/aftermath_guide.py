@@ -54,12 +54,14 @@ end,function() end)
         require(len(log)==3 and log[-1]=="DONE 1020 story" and battery.read_bytes()==data,
                 "Disk boot "+key)
         first,last = [[int(v,16) for v in s.split()[2:]] for s in log[:2]]
-        require(first==[start.number,start.x*8,start.y*8,leader,0,0] and last[4] and last[5]==expected,
+        busy,event = expected if isinstance(expected,tuple) else (1,expected)
+        require(first==[start.number,start.x*8,start.y*8,leader,0,0] and
+                bool(last[4])==bool(busy) and last[5]==event,
                 f"Bad Continue or trigger {key} {first} {last}")
         return dict(start=first,trigger=last,seed=probe.sha(data))
 
 
-def bundle(v):
+def bundle(v,extra=()):
     root = playtest.ROOT
     require(root.resolve()==Path.cwd()/root,"Unexpected session root")
     root.mkdir(parents=True,exist_ok=True)
@@ -76,6 +78,10 @@ def bundle(v):
     targets.extend([event("mayor")]*3+[event("hmph"),0x740,event("cleared")])
     cases = tests.cases(v.vm,v.julian)
     require(len(cases)==len(HELP),"Launcher list changed")
+    for key,start,data,expected in extra:
+        require(key not in cases,"Duplicate private start")
+        cases[key] = start,data
+        targets.append(expected)
     for i,(key,(start,data)) in enumerate(cases.items()):
         path = playtest.export(key,raw,data,(start.x,start.y),bundle=folder,episode=start,ports=ports)
         launcher = folder/f"{i:02}-{key}.command"

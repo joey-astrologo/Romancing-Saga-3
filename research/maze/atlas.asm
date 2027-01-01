@@ -49,6 +49,23 @@ ExtendedMap:
     bra Selected
 .ENDIF
 StockMap:
+.IFDEF GuardStart
+    ; Both entrances use the same first treasure room. Keep the
+    ; original map bank intact, including its compressed actor template.
+    cpx.w #896
+    beq FirstChest
+    cpx.w #898
+    bne OtherChest
+FirstChest:
+    lda.w #GuardStart
+    sta.b $B7
+    lda.w #GuardEnd
+    sta.b $BA
+    sep #$20
+    lda.b #GuardBank
+    brl Selected
+OtherChest:
+.ENDIF
 .IFDEF ChapterThree
     ; A transfer retains its event owner through SelectRecord. The same
     ; map numbers reached by world travel always use their stock records.

@@ -186,9 +186,9 @@ The [storage guide](docs/storage.md) describes the private inputs for each build
 - [x] **8H2e** [Temple and Woodland](docs/phase8h2e.md). Fit bell outlines, restage the stairs, keep the flying enemy above the bell and bring the parents in front of the tree.
 - [x] **8H3a–c** [Summit playtest](docs/phase8h3.md). Connect Point 4, Yama, Sarah’s memory and the Master Ring. Check defeat, return visits, storage, reload and NG+ on disposable media.
 - [x] **8H3d** [Private integration](docs/phase8h3d.md). Player review complete. Keep the quiet pauses and Katarina’s short response. Track the forest timing and battle sprite observations in 8I6.
-- [ ] **8I1a** [Fourth Gate dream](docs/phase8i1.md#fourth-gate) ready for private review. Check the warning, individual responses and return to Lance.
-- [ ] **8I1b** [Kyrdlund mayor](docs/phase8i1.md#kyrdlund) ready for private review. Check the choice wording, reaction and one-time compensation.
-- [ ] **8I2** [Quest investigation](docs/phase8i2.md) complete for this pass. Review the evidence and remaining route gaps before deciding on corrections.
+- [x] **8I1a** [Fourth Gate dream](docs/phase8i1.md#fourth-gate) review complete, including party turns and arrowless narration in the [quest candidate](docs/phase8i2-review.md).
+- [x] **8I1b** [Kyrdlund mayor](docs/phase8i1.md#kyrdlund) review complete. Preserve all compensation outcomes.
+- [ ] **8I2** [Private review](docs/phase8i2-review.md) for Yang Fan and Muse. Preserve the Fire Fortress shortcut and original Vanguard scene. Check space again before extending the build.
 - [ ] **8I3** Prioritize Wormhole. Reproduce other reported battle issues on Rev 1 before choosing fixes.
 - [x] **8I4** Closed by decision. Keep SFC recruitment rules, party size, reserve capacity and the existing save format.
 - [ ] **8I5** Consider clearer spell and technique descriptions. Equipment weight and formation speed displays are optional.

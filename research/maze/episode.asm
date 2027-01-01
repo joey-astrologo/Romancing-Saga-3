@@ -14,6 +14,38 @@
 Select:
     rep #$20
     lda.b $8D
+.IFDEF QuestPolish
+    ; Only filter a talk directed at the sleeping graphic. Charl and the
+    ; other room variants use this same dispatcher. Slots can move.
+    cmp.w #$055D
+    bne CheckAnna
+    lda.w $D0A7
+    cmp.w #769
+    bne Normal
+    lda.w $F4C5
+    and.w #$000F
+    cmp.w #9
+    bcc Normal
+    cmp.w #11
+    bcs Normal
+    lda.w $D519
+    and.w #$00FF
+    cmp.w #32
+    bcs Normal
+    xba
+    lsr a
+    lsr a
+    phx
+    tax
+    lda.w $D9D4,x
+    plx
+    and.w #$00FF
+    cmp.w #158
+    bne Normal
+    lda.w #QuietCode
+    bra Point
+CheckAnna:
+.ENDIF
     cmp.w #$0985
     bne MaybeStory
     sep #$20
@@ -1517,6 +1549,24 @@ Stride:
     sep #$20
     ldy.w #3
     lda.b [$78],y
+.IFDEF QuestPolish
+    ; The next walking pose can be eight pixels away. Request new
+    ; graphics on the first step of a turn, only during the inn scene.
+    cmp.w $D9A9,x
+    beq StepFacing
+    pha
+    rep #$20
+    lda.w $D51B
+    cmp.w #InnCode
+    sep #$20
+    bne RestoreFacing
+    lda.w $D9A7,x
+    ora.b #$80
+    sta.w $D9A7,x
+RestoreFacing:
+    pla
+StepFacing:
+.ENDIF
     sta.w $D9A9,x
     cmp.b #2
     bcs MoveAxis

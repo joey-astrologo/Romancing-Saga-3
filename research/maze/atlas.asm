@@ -53,6 +53,34 @@ StockMap:
     ; A transfer retains its event owner through SelectRecord. The same
     ; map numbers reached by world travel always use their stock records.
     lda.w $D51B
+.IFDEF Aftermath
+    cmp.w #VisionCode
+    bne OtherVision
+    cpx.w #1188
+    bne OtherVision
+    lda.w #VisionStart
+    sta.b $B7
+    lda.w #VisionEnd
+    sta.b $BA
+    sep #$20
+    lda.b #VisionBank
+    brl Selected
+OtherVision:
+.ENDIF
+.IFDEF Summit
+    cmp.w #EclipseCode
+    bne OtherStory
+    cpx.w #82
+    bne NativeMap
+    lda.w #MemoryStart
+    sta.b $B7
+    lda.w #MemoryEnd
+    sta.b $BA
+    sep #$20
+    lda.b #MemoryBank
+    brl Selected
+OtherStory:
+.ENDIF
     cmp.w #outwardCode
     beq VoidMap
     cmp.w #recountCode
@@ -323,6 +351,16 @@ MaybeStoryAction:
     bne RoomGate
     rep #$20
     lda.w $D0A7
+.IFDEF Aftermath
+    ; The isolated review save gives Anna just this one action.
+    cmp.w #144
+    bne CheckMaze
+    lda.w $D6BD,y
+    cmp.w #PlansCode
+    bne Reserved16
+    bra StoryAction
+CheckMaze:
+.ENDIF
     cmp.w #$0396
     beq StoryAction
     cmp.w #$0380
@@ -338,7 +376,11 @@ MaybeStoryAction:
 .IFDEF ChapterFour
     cmp.w #922
     beq StoryAction
+.IFDEF Summit
+    cmp.w #918
+.ELSE
     cmp.w #917
+.ENDIF
 .ELSE
     cmp.w #$0390
 .ENDIF

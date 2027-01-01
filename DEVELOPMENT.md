@@ -48,6 +48,12 @@ For the [private preview through Point 4](docs/phase8h2d.md), use `make test-pha
 
 For the [Temple and Woodland revision](docs/phase8h2e.md), run `make test-phase8h2e` offline or `make phase8h2e` with the private inputs. Open `build/phase8/maze-stairs/stairs.html` to compare the two walks. The full build writes the launcher guide to `build/phase8/maze-stairs/index.html`. Start with 33 for the diagonal descent and two gold bell tips and 42 for Woodland. Keep previous launchers and saves with their original builds.
 
+For the [private integration playtest](docs/phase8h3d.md), use `make test-phase8h3d` offline or `make phase8h3d` with the private inputs below. Open `build/phase8/maze-integration/index.html`. Use 53 for Sarah, 65 for Katarina or 66 to start at Anna with the Gates closed. Each run creates new, isolated Mesen profiles. Keep saves with their matching build.
+
+For the [fourth Gate and Kyrdlund playtest](docs/phase8i1.md), use `make test-phase8i1` offline or `make phase8i1` with the private inputs. Open `build/phase8/story-review/index.html` for the fresh Mesen folder. Try 00, 02, 03 and 08 with Continue → slot 1. The [quest audit](docs/phase8i2.md) uses disposable fixtures on the unchanged Enhanced base. Neither target packages a patch.
+
+For the [private summit playtest](docs/phase8h3.md), run `make test-phase8h3` offline or `make phase8h3` with the same private inputs. Open `build/phase8/maze-summit/index.html`. Start at 48 for the hub, 52 for the fight or 53 for Sarah. The guide points to a fresh set of launcher profiles. Keep each save with its own test cartridge.
+
 For the [fixed patrol revision](docs/phase8g2-stable.md), run `make test-phase8g2-stable` offline or `make phase8g2-stable` for the complete private review and a new isolated session. Use `build/phase8/maze-revision/index.html` to find its launchers and compare the battle captures.
 
 For the [connected chapter review](docs/phase8g2-review.md), use `make test-phase8g2-night` offline or `make phase8g2-night` with the same private inputs and emulators. The latter checks the original chapter, two event storage variants and an isolated Sphinx caption correction. It includes the [second relay research controls](docs/phase8h1a.md). Open `build/phase8/maze-expedition/index.html` for results. This target keeps existing sessions intact and writes separate, private evidence.

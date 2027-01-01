@@ -138,7 +138,7 @@ class Atlas(scatter.Cart):
         code,labels = compile_core(**args)
         require(len(code)==size,"Relocating changed core")
         self.symbols = {k:v+origin for k,v in labels.items()}
-        area[0] += size+len(vectors)+4+len(resources)*32
+        area[0] += size+len(vectors)+4+len(resources)*32+getattr(story,"extra_copy_bytes",0)
         # Preserve one contiguous area for the next story experiment.
         # Leave the room payloads to use the shorter fragments first.
         reserve = getattr(story,"reserve",12288) if motifs else 0
@@ -171,7 +171,7 @@ class Atlas(scatter.Cart):
             for number,i in refs:
                 pack_into("<H",vectors,16*(number-BASE)+i*2,offset&65535)
         stop = origin+len(code)+len(vectors)+len(routines)
-        require(stop+2<=bank_limit-reserve,"Copy programs exceeded reservation")
+        require(stop+2<=bank_limit-reserve,f"Copy programs exceeded reservation by {stop+2-bank_limit+reserve}")
         self.free.append([stop+2,bank_limit])
         self.store(origin,code+vectors+routines,"map reader")
         self.hook(0x3c8a,b'\xa9\xf8',b'\xa5\xb9',"map bank")

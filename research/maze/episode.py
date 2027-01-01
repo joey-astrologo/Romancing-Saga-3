@@ -25,7 +25,7 @@ def compile_core(**values):
     return code,{n:int(p,16) for p,n in re.findall(r'^00:([0-9A-Fa-f]+) (\w+)',symbols,re.M)}
 
 
-def verify_flags(stock,second=False,third=False,fourth=False):
+def verify_flags(stock,second=False,third=False,fourth=False,summit=False,aftermath=False):
     _,records,missing = field_maps.scan(stock)
     idx = []
     for addr,r in records.items():
@@ -37,6 +37,10 @@ def verify_flags(stock,second=False,third=False,fourth=False):
                 idx.append(stock[i+2-int(special)])
                 i += 5+special
             require(i==0x380000+addr+r['sites'][0x3ef9],"Chest stream alignment")
+    if aftermath:
+        require(not set(idx)&{132,133,134},"Mayor chest conflict")
+    if summit:
+        require(not set(idx)&{76,77},"Summit chest conflict")
     if fourth:
         require(not set(idx)&{10,11,92,93,94,95,185,186},"Fourth relay chest conflict")
     if third:
@@ -362,10 +366,10 @@ class Episode:
             cart.records[n] = bytes(rec)
 
     def install(self,cart):
-        verify_flags(cart.stock,getattr(self.vm,"second",False),getattr(self.vm,"third",False),getattr(self.vm,"fourth",False))
+        flags = {k:getattr(self.vm,k,False) for k in ("second","third","fourth","summit")}
+        verify_flags(cart.stock,aftermath=getattr(self,"aftermath",False),**flags)
         args = regions(cart)
-        args.update(encounters.install(cart,self.tables,self.placement,getattr(self.vm,"second",False),
-                                       getattr(self.vm,"third",False),getattr(self.vm,"fourth",False)))
+        args.update(encounters.install(cart,self.tables,self.placement,**flags))
         args.update(self.options(cart))
         args.update(MemoryCode=self.memory_code,EnterCode=0xd00+self.vm.labels['enter'],
                     PlaceArt=cart.put(bytes(cells(dialogue.font(),"Phantom Maze",10)),"place name"))

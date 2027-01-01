@@ -42,6 +42,10 @@ class Start:
     fourth: int = 0
     shard: int = -1
     revisit: bool = False
+    master: int = -1
+    finale: int = -1
+    captain: int = -1
+    journey: bool = False
 
 
 def cases(vm):
@@ -124,9 +128,30 @@ def cases(vm):
             "zahhak-loss":forest(strong=False),
             "woods-sarah":forest(role="sarah"),
         })
+        if getattr(vm,"summit",False):
+            from .summit import DONE,PENDING
+            def top(**kw):
+                marker = () if kw.get("finale") else (1,32,33,3328+vm.labels["summit"],74)
+                return late(917,32,35 if not marker else 34,248,fourth=198,actor=marker,**kw)
+            result.update({
+                "summit-seal":late(916,62,17,248,fourth=196,role="sarah"),
+                "yama":top(),
+                "yama-sarah":top(role="sarah"),
+                "yama-loss":top(strong=False),
+                "master-storage":top(master=0),
+                "master-full":top(master=9),
+                "summit-cleared":top(finale=DONE),
+                "master-claim":top(finale=PENDING),
+                "summit-early":replace(top(),family=32),
+            })
         for k,row in result.items():
             lead = {"sarah":2,"lead":4}.get(row.role,0)
+            if getattr(vm,"summit",False) and row.finale<0:
+                row = replace(row,finale=0)
             result[k] = replace(row,name=vm.names[lead])
+    if getattr(vm,"integration",False):
+        from .integration import scenarios
+        scenarios(result,vm)
     return result
 
 
@@ -254,6 +279,29 @@ def seed(julian,start):
         b[0x1e6] = (b[0x1e6]&240)|(start.shard&15)
         old = bytearray(old)
         old[0xf26] = start.shard&240
+    if start.finale>=0:
+        from .summit import DONE, PENDING, STATE
+        require(start.finale in (0,DONE,PENDING),"Invalid summit state")
+        p = PROGRESS+(STATE-0xf505)
+        b[p] = (b[p]&~(DONE|PENDING))|start.finale
+        if start.strong:
+            for row in range(6):
+                i = 2+41*row
+                b[i+40] = 0xf8
+                if not start.journey and start.number!=917 and not start.fourth&4:
+                    continue
+                # Stacked defenses for rapid finale review only. Avoid
+                # equipping a Master Ring before the actual award.
+                b[i+37:i+41] = bytes((0x7f,0x66,0xa6,0xf8))
+                b[i+9:i+13] = sum(50<<j for j in (0,8,14,20,26)).to_bytes(4,"little")
+        if start.finale==DONE:
+            b[0x129:0x12b] = bytes((249,1))
+        if start.master>=0:
+            b[0x129:0x161] = bytes(v for i in range(4,32) for v in (i,1))
+            b[0x1e9] = (b[0x1e9]&15)|(start.master<<4)
+    if start.captain>=0 or start.journey:
+        from .integration import position
+        position(b,start,ACTORS)
     out = media.replace(data,0,media.packet(old,body=b))
     require(media.select(out)=={0:media.page(out,0)},"Unusable start")
     return out

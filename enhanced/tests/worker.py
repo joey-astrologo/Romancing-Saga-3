@@ -24,7 +24,7 @@ class Option(c.Structure):
     _fields_ = [("key",Str),("value",Str)]
 
 
-def replay(core):
+def replay(core,controller=None):
     root = Path.cwd()
     if os.getenv("HOME") != str(root) or not (root/"request.json").is_file():
         raise ValueError("Worker requires a disposable home")
@@ -151,6 +151,11 @@ def replay(core):
         if files or samples or any(anchor-810<=n<anchor for n in marks):
             raise ValueError("Field sync requires in-memory state probes only")
         ram = memory(2)
+    if controller:
+        if files or edits or field:
+            raise ValueError("Interactive pad requires an unmodified memory-backed replay")
+        pad = controller(config["controller"])
+        ram = memory(2)
     t = elapsed = 0
     while t<config["end"]:
         t += 1
@@ -161,6 +166,9 @@ def replay(core):
                 raise ValueError("Invalid fixture")
             c.memmove(memory(2)+pos,raw,len(raw))
         pressed = keys.get(t-1,0)
+        if controller:
+            # Expose an immutable snapshot, never a writable pointer.
+            pressed = pad.buttons(t-1,c.string_at(ram,65536),pressed)
         step()
         if field and arrived is None and t>=anchor-810:
             state = c.string_at(ram,131072)
@@ -184,6 +192,8 @@ def replay(core):
     result = dict(core=info.name.decode(),version=info.version.decode(),fps=timing.fps,
                   region=function("get_region",U)(),options=sorted(seen),frames=frames,
                   arrived=arrived,elapsed=elapsed,audio=audio)
+    if controller:
+        result["pad"] = pad.trace
     function("unload_game",None)()
     function("deinit",None)()
     if files:

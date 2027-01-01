@@ -87,7 +87,11 @@ def export(scenario,raw,data,xy,*,bundle=None,episode=None,ports=None):
     else:
         number = episode.number
         name = next((k for k,n in ground.IDS.items() if n==number),"Anna")
-        logical = xy if number==144 else ground.point(name,xy,back=True)
+        if number<896:
+            name = {144:"Anna",522:"Kyrdlund mayor"}.get(number,"Field "+str(number))
+            logical = xy
+        else:
+            logical = ground.point(name,xy,back=True)
         flags = vars(episode)
         body = field.media.inspect(field.media.select(data)[0],0)
         require(int.from_bytes(body[262:264],"little")==number and

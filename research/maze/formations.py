@@ -40,11 +40,16 @@ def capture(raw,n,data):
                     177:(3120,"920a 1060:2800:60a"),
                     178:(3890,"920a 1050:3320:7a"),
                     179:(4870,"920a 1050:4350:7a"),
-                    180:(4520,"920a 1050:3820:7a")}.get(n,(1360,"910up"))
+                    180:(4520,"920a 1050:3820:7a"),
+                    181:(1800,"920a 1050:1300:7a")}.get(n,(1360,"910up"))
     end = menu+1050
     keys = trials.buttons(initial+f" {menu+60}:{end}:7a")
-    rows,after = probe.run(key,end,keys,frames=[menu],seed=data,raw=raw,body=OBSERVER.replace("table.concat(colors)",
-                               "hex(0x7600,160),table.concat(colors)") if n==180 else OBSERVER,
+    observer = OBSERVER
+    if n in (180,181):
+        # Zahhak and Yama use a separate per-cell palette map.
+        size = 8*(20 if n==180 else 15)
+        observer = observer.replace("table.concat(colors)",f"hex(0x7600,{size}),table.concat(colors)")
+    rows,after = probe.run(key,end,keys,frames=[menu],seed=data,raw=raw,body=observer,
                            observe=f"observe(n,{menu})",refresh=field.COLD)
     require(after==data and [r[0] for r in rows]==["command","mapped"] and
             int(rows[0][2],16)==n,f"Missing rendering phase for {n}")
@@ -79,6 +84,9 @@ def cases(grounds,vm,julian):
         from .encounters import FOURTH
         sources[180] = (20,starts.seed(julian,starts.cases(vm)["woods-away"]))
         expected.update(k-6400 for k in FOURTH)
+    if getattr(vm,"summit",False):
+        sources[181] = (21,starts.seed(julian,starts.cases(vm)["yama"]))
+        expected.add(181)
     require(set(sources)==expected,"Incomplete formation coverage")
     return sources
 

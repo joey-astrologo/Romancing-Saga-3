@@ -575,3 +575,30 @@ test-phase8h2e: test-phase8h2d
 phase8h2e: test-phase8h2e
 	@$(PYTHON) -B -m research.maze.verify
 	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.fourth_run --polish
+
+# Private summit and reward trial. No release or ordinary build dependency.
+.PHONY: test-phase8h3 phase8h3
+test-phase8h3: test-phase8h2e
+	@$(PYTHON) -B -m unittest research.maze.test_summit
+
+phase8h3: test-phase8h3
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.summit_run
+
+# Explicit private acceptance run. No patch packaging.
+.PHONY: test-phase8h3d phase8h3d
+test-phase8h3d: test-phase8h3
+	@$(PYTHON) -B -m unittest research.maze.test_integration
+
+phase8h3d: test-phase8h3d
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.summit_run --integrated
+
+# Opt-in private story review. The continuity investigation runs on stock Enhanced.
+.PHONY: test-phase8i1 phase8i1
+test-phase8i1: test-phase8h3d
+	@$(PYTHON) -B -m unittest research.maze.test_aftermath
+
+phase8i1: test-phase8i1
+	@$(PYTHON) -B -m research.maze.verify
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.aftermath_run

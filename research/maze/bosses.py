@@ -1,4 +1,4 @@
-"""Pinned evidence for all three bosses, checking each linked profile."""
+"""Pinned evidence for bosses, checking each linked profile."""
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -59,12 +59,16 @@ def constants():
 def audit(ext,tables):
     stock = compare.stock(ext.stock)
     image = ext.raw
-    linked = 5 if 180 in ext.encounters else 4 if 179 in ext.encounters else 3 if 178 in ext.encounters else 2
+    linked = sum(n in ext.encounters for n in range(176,182))
+    require(linked>=2 and all(n in ext.encounters for n in range(176,176+linked)),
+            "Incomplete chapter boss sequence")
     p, = [a for a,b,k in ext.writes if k=="episode profiles" and b-a==25*linked]
     # Decode the linked copies with the production schema. Only this
     # temporary buffer sees them substituted for ordinary FE enemy records.
     scratch = bytearray(image)
-    bosses = BOSSES+([(6579,219,"wanderlust")] if linked>=4 else [])+([(6580,169,"zahhak")] if linked==5 else [])
+    bosses = BOSSES+([(6579,219,"wanderlust")] if linked>=4 else [])+([(6580,169,"zahhak")] if linked>=5 else [])
+    if linked==6:
+        bosses.append((6581,12,"yama"))
     for i,(_,enemy,_) in enumerate(bosses[:linked]):
         a = 0x3e3f8b+25*enemy
         scratch[a:a+25] = image[p+25*i:p+25*i+25]
@@ -74,6 +78,8 @@ def audit(ext,tables):
         from .atlas import pointer
         for offset in (0xd114,0xd124,0xd20d):
             original[offset:offset+4] = b"\x22"+pointer(ext.small)
+    if linked==6:
+        original[0xd1ae:0xd1b2] = b"\x22"+pointer(ext.summit_actions)
     require(image[0x3e0000:0x3f0000]==original,"Unexpected global FE edit")
     path = checked(PRIVATE/"reference/work/rs3.sqlite")
     with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)) as db:
@@ -96,12 +102,19 @@ def audit(ext,tables):
                 list(tables["orders"][script]["enemies"].values())==[enemy],"Wrong formation")
         def project(d):
             return {k:d[k] for k in ref}
-        delta = compare.deltas(project(actual),ref)
+        expected = ref.copy()
+        if key=="yama":
+            require(ref["hp"]==66666 and (ref["primary"],ref["secondary"])==(160,163),"Yama changed")
+            expected["hp"] = 65535
+        delta = compare.deltas(project(actual),expected)
         if script-6400 in ext.encounters:
             require(not delta and ext.encounters[script-6400]["ids"]==[enemy],"Local profile drift")
         pages,attacks = {},{}
         for page in (ref["primary"],ref["secondary"]):
             sfc = [s['action'] for s in live["ActionPages"][page]["slots"]]
+            if key=="yama" and page==163:
+                require(not any(sfc),"Expected unused native second page")
+                sfc, = [list(image[a:b]) for a,b,label in ext.writes if label=="summit AI" and b-a==8]
             matches = [(i,r[1:]) for i,r in enumerate(tables["monster_act_ai_data"]) if r[0]==page]
             require(len(matches)==1 and matches[0][1]==sfc,"Unresolved AI page")
             pages[page] = dict(row=matches[0][0],slots=sfc)

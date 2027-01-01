@@ -7,7 +7,7 @@ LIMIT = 65535
 TEMPLATE = 0xfe3f8b + 25*12 + 4
 # C2:A444, immediately after CLC / ADC battleDamage. On carry reload max.
 # Otherwise CMP max / BCC store. Equality now falls through the max load.
-# Same length, no extra storage, original epilogue. Never installed by a build.
+# Same length, no extra storage, original epilogue. Linked only in the private summit.
 GUARD = (0xc2a444, bytes.fromhex("c58af0049002"), bytes.fromhex("b004c58a9002"))
 # Expand the original FE row with neutral progression and lead multiplier.
 # Do not rely on power-on values, which can saturate even a normal enemy.

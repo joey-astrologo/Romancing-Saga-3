@@ -16,7 +16,7 @@ WORKER = Path(__file__).with_name("worker.py")
 
 
 def play(end,buttons,marks=(),photos=(),*,seed=ERASED,raw=None,edits=None,core=None,mode=None,field=None,
-         audio=False,vram=False):
+         audio=False,vram=False,controller=None):
     raw = image() if raw is None else raw
     core = Path(core or cores.library()).resolve()
     require(core.is_file() and len(seed)==MEDIA and len(raw)==8388608 and
@@ -24,6 +24,9 @@ def play(end,buttons,marks=(),photos=(),*,seed=ERASED,raw=None,edits=None,core=N
     request = dict(end=end,buttons={n:1<<cores.KEYS.index(k) for n,k in buttons.items() if 0<=n<end},
                    snapshots=sorted(marks),pictures=sorted(photos),options={},board=mode,
                    fixtures=edits or {},field=field,audio=audio)
+    worker = WORKER
+    if controller:
+        worker,request["controller"] = controller
     with tempfile.TemporaryDirectory() as temp:
         home = Path(temp).resolve()
         env = dict.fromkeys(("HOME","TMPDIR","XDG_CONFIG_HOME","XDG_DATA_HOME","XDG_CACHE_HOME"),str(home))
@@ -33,7 +36,7 @@ def play(end,buttons,marks=(),photos=(),*,seed=ERASED,raw=None,edits=None,core=N
         if mode in ("metadata","files"):
             (home/"game.bml").write_bytes(BML)
             (home/"program.rom").write_bytes(raw)
-        result = subprocess.run([sys.executable,"-I","-B",WORKER,core],env=env,cwd=home,
+        result = subprocess.run([sys.executable,"-I","-B",worker,core],env=env,cwd=home,
                                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=600)
         require(result.returncode==0,result.stdout[-1200:].decode(errors="replace"))
         require((home/"game.sfc").read_bytes()==raw and (home/"seed").read_bytes()==seed,"Changed input")

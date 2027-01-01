@@ -14,7 +14,7 @@ THIRD = (6579,*range(6588,6599),*range(6620,6624),*range(6645,6650))
 FOURTH = (*range(6496,6509),6580,*range(6650,6654),6655)
 
 
-def install(cart,tables=None,placement=None,second=False,third=False,fourth=False):
+def install(cart,tables=None,placement=None,second=False,third=False,fourth=False,summit=False):
     if tables is None:
         tables = managed.extract()[0]
     # Indexed by eventBattle-1. Fixed 32 byte records in one bank. Never
@@ -22,25 +22,33 @@ def install(cart,tables=None,placement=None,second=False,third=False,fourth=Fals
     rows = bytearray((111 if fourth else 105 if third else 43 if second else 33)*32)
     profiles = bytearray()
     cart.encounters = {}
-    for script in SCRIPTS+(SECOND if second else ())+(THIRD if third else ())+(FOURTH if fourth else ()):
+    require(not summit or (second and third and fourth),"Summit needs earlier profiles")
+    scripts = (SCRIPTS+(SECOND if second else ())+(THIRD if third else ())+
+               (FOURTH if fourth else ())+((6581,) if summit else ()))
+    for script in scripts:
         encounter = script-6400
         row = tables['sp_battle_data'][encounter]
         slots = {int(k):v for k,v in tables['orders'][script]['enemies'].items()}
         ids = [v for _,v in sorted(slots.items())]
         require(row[0]==script and len(ids) in (1,2,3,4) and set(slots)<=set(range(5)),
                 "Unexpected managed encounter")
-        boss = 6576<=script<=6580
+        boss = 6576<=script<=6581
         if boss:
             enemy, = ids
-            require(enemy==(252,91,43,219,169)[script-6576],"Boss index")
+            require(enemy==(252,91,43,219,169,12)[script-6576],"Boss index")
             group = bytes((4,255,17,0,0,255))+pack('<H',enemy)
             p = 0x3e3f8b+25*enemy
             data = bytearray(cart.stock[p:p+25])
             ref = tables['monster_base_data'][enemy]
-            data[4:17] = pack('<H11B',*ref[7:19])
-            if script in (6578,6579,6580):
+            hp = ref[7]
+            if script==6581:
+                from .vitality import LIMIT
+                require(hp==66666 and ref[20:24]==[160,163,2,5],"Yama profile changed")
+                hp = LIMIT
+            data[4:17] = pack('<H11B',hp,*ref[8:19])
+            if script>=6578:
                 data[17:19] = bytes(ref[20:22])
-            if script in (6579,6580):
+            if script>=6579:
                 data[3] = ref[22] | (ref[23]<<5)
             profiles.extend(data)
         elif script==6649:

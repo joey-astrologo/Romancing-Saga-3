@@ -166,6 +166,12 @@ OrdinaryEscape:
     lda.b [$78],y
     brl PagedPoint
 NotFarLead:
+.IFDEF Summit
+    cmp.b #$FF
+    bne NotCompanion
+    brl Companion
+NotCompanion:
+.ENDIF
 .ENDIF
 .ENDIF
     rep #$20
@@ -420,7 +426,13 @@ Lookup:
     cmp.w #$0396
     beq TryGroup
     cmp.w #$0380
+.IFDEF Summit
+    bcs InMaze
+    brl StockGroup
+InMaze:
+.ELSE
     bcc StockGroup
+.ENDIF
 .IFDEF ChapterTwo
     cmp.w #$0397
     beq TryGroup
@@ -433,6 +445,15 @@ Lookup:
     cmp.w #922
     beq TryGroup
     cmp.w #917
+.IFDEF Summit
+    bne OutsideSummit
+    lda.w $1306
+    and.w #255
+    cmp.w #181
+    beq Group
+    bra StockGroup
+OutsideSummit:
+.ENDIF
 .ELSE
     cmp.w #$0390
 .ENDIF
@@ -558,6 +579,13 @@ Profile:
     cmp.b #$19
     bne ProfileDone
     ldy.w $1436
+.IFDEF Summit
+    cpy.w #Groups+1158
+    bne NotYama
+    ldy.w #Bosses+125
+    bra WriteBoss
+NotYama:
+.ENDIF
 .IFDEF ChapterTwo
 .IFDEF ChapterThree
 .IFDEF ChapterFour
@@ -598,6 +626,20 @@ ProfileDone:
 ; The map reader has already filled the actor template. Omit defeated
 ; one-time actors before allocating the live field slot.
 Spawn:
+.IFDEF Summit
+    ; Preserve the cast slot numbers, but remove the boss from the
+    ; collision map before the engine claims his cell.
+    rep #$20
+    lda.w $D0A7
+    cmp.w #917
+    bne SpawnNormal
+    lda.w $F4F3
+    and.w #$0030
+    beq SpawnNormal
+    lda.w #$0101
+    sta.w $B910
+SpawnNormal:
+.ENDIF
     rep #$20
     lda.w $D0A7
     cmp.w #$0380
@@ -771,6 +813,26 @@ Stage:
     cmp.w #896
     bcs MazeStages
     lda.w $D51B
+.IFDEF Summit
+.IFDEF Aftermath
+    cmp.w #SandsCode
+    bne MaybeVision
+    sep #$20
+    stz.w $D9DA
+    stz.w $DA1A
+    stz.w $DA5A
+    bra StageEnd
+MaybeVision:
+    cmp.w #VisionCode
+    bne NoVision
+    sep #$20
+    stz.w $DADA
+    bra OnlyCast
+NoVision:
+.ENDIF
+    cmp.w #EclipseCode
+    beq OnlyCast
+.ENDIF
     cmp.w #harborCode
     beq OnlyCast
     cmp.w #villageCode
@@ -800,6 +862,44 @@ StageEnd:
     brl NextField
 MazeStages:
     lda.w $D0A7
+.IFDEF Summit
+    cmp.w #917
+    bne OtherSummit
+    sep #$20
+    stz.w $DA1A
+    stz.w $DA5A
+    stz.w $DA9A
+    stz.w $DADA
+    ; Hidden actors still collide. Only bring the cast to the player's
+    ; mark during the scripted return from Sinon.
+    rep #$20
+    lda.w $D51B
+    cmp.w #HomeCode
+    bne AtSummit
+    lda.w #280
+    sta.w $DA2C
+    sta.w $DA6C
+    sta.w $DAAC
+    sta.w $DAEC
+    lda.w #256
+    sta.w $DA2A
+    sta.w $DA6A
+    sta.w $DAAA
+    sta.w $DAEA
+AtSummit:
+    sep #$20
+    lda.w $F4F3
+    and.b #$30
+    bne NoBoss
+    brl StageEnd
+NoBoss:
+    stz.w $D9DA
+    rep #$20
+    lda.w #8
+    sta.w $D9EA
+    brl NextField
+OtherSummit:
+.ENDIF
     cmp.w #920
     bne MaybeBridge
     sep #$20
@@ -1653,6 +1753,12 @@ GroupDone:
     lda.b #3
     brl Skip
 Lighting:
+.IFDEF Aftermath
+    cmp.b #8
+    bne NotGrant
+    brl MayorGrant
+NotGrant:
+.ENDIF
     cmp.b #6
     bne TryCompanion
     rep #$20
@@ -2053,6 +2159,18 @@ Deposit:
 .IFDEF ChapterFour
     rep #$20
     lda.w $D51B
+.IFDEF Summit
+    cmp.w #MasterCode
+    bne NotMaster
+    sep #$20
+    lda.w $F463
+    cmp.b #9
+    bcs FilledShard
+    inc.w $F463
+    lda.b #3
+    brl Skip
+NotMaster:
+.ENDIF
     cmp.w #ShardCode
     sep #$20
     bne StoreExpert
@@ -2149,4 +2267,138 @@ SameStrip:
 StripDone:
     ldx.w #0
     rtl
+.ENDIF
+
+.IFDEF Summit
+; 4E FF, character, 16-bit continuation. Count the reserve but skip
+; the protagonist. The compiler emits this only inside the final memory.
+Companion:
+    rep #$20
+    lda.w $F319
+    and.w #$FF
+    cmp.w #7
+    bcs NoCompanion
+    cmp.w #2
+    bcc NoCompanion
+    dec a
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    tax
+    ldy.w #2
+FindCompanion:
+    sep #$20
+    lda.w $F000,x
+    cmp.b [$78],y
+    beq CompanionPresent
+    rep #$20
+    txa
+    sec
+    sbc.w #128
+    tax
+    bne FindCompanion
+NoCompanion:
+    lda.w #5
+    brl Skip
+CompanionPresent:
+    iny
+    rep #$20
+    lda.b [$78],y
+    brl PagedPoint
+
+; CopyBattleProfile reads four words, indexed by eight times the page.
+; Leave the stock zero page in FE untouched outside this one encounter.
+SummitActions:
+    cpx.w #1304
+    bcc NativeActions
+    cpx.w #1312
+    bcs NativeActions
+    lda.w $1436
+    cmp.w #Groups+1158
+    bne NativeActions
+    lda.l $7ED0A7
+    cmp.w #917
+    bne NativeActions
+    lda.l YamaActions-1304,x
+    rtl
+NativeActions:
+    lda.l $FE5ECB,x
+    rtl
+.ENDIF
+
+.IFDEF Aftermath
+; Record only the three relocated commands. Preserve the native flag
+; handlers, including their saturation, and their original cursor increment.
+Trapped:
+    rep #$20
+    pha
+    lda.b $78
+    cmp.w #$1FB6
+    bne PassInc
+    sep #$20
+    lda.b $7A
+    cmp.b #$67
+    bne PassInc
+    lda.b #$10
+    tsb.w $F4FA
+PassInc:
+    rep #$20
+    pla
+    inc.b $78
+    jml $C0306D
+RatWon:
+    rep #$20
+    pha
+    lda.b $78
+    cmp.w #$074A
+    beq TestRats
+    cmp.w #$074F
+    bne PassSet
+TestRats:
+    sep #$20
+    lda.b $7A
+    cmp.b #$6D
+    bne PassSet
+    lda.b #$20
+    tsb.w $F4FA
+PassSet:
+    rep #$20
+    pla
+    inc.b $78
+    jml $C03055
+
+; 4E F4 08. Exactly 10,000 aurum fills the wallet and deposits its
+; previous balance. Saturate a full treasury like the native shop.
+MayorGrant:
+    lda.w $F4FA
+    and.b #$70
+    cmp.b #$30
+    bne GrantDone
+    rep #$20
+    lda.w $F31C
+    clc
+    adc.w $F31A
+    sta.w $F31C
+    lda.w $F31E
+    adc.w #0
+    sta.w $F31E
+    bcc FillPurse
+    lda.w #$FFFF
+    sta.w $F31C
+    sta.w $F31E
+FillPurse:
+    lda.w #$2710
+    sta.w $F31A
+    sep #$20
+    lda.b #$10
+    trb.w $F4FA
+    lda.b #$40
+    tsb.w $F4FA
+GrantDone:
+    lda.b #2
+    brl Skip
 .ENDIF

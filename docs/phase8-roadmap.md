@@ -2,7 +2,7 @@
 
 [Phase 8.1](phase8.md) · [Rules](phase8-inheritance.md) · [Content](phase8-content.md) · [Capacity](phase8-resources.md)
 
-**Status** — Enhanced 1.0 includes [8F4](phase8f4.md). [Build and play New Game+](phase8d.md) from any healthy Enhanced v5 save. The [8G1 private playtest](phase8g1e.md) now connects all 27 rooms. The release builds remain unchanged. Story progression, encounters and grants await review.
+**Status** — Enhanced 1.0 includes [8F4](phase8f4.md). [Build and play New Game+](phase8d.md) from any healthy Enhanced v5 save. Player review of the [private Phantom Maze build](phase8h3d.md) is complete. The [two story additions](phase8i1.md) are ready for private review. The [quest audit](phase8i2.md) is investigation only. Release builds remain unchanged.
 
 ## Product boundaries
 
@@ -51,13 +51,20 @@ Effort is recommended reasoning intensity. Work is a relative **engineering** es
 | **8G2e–g · [Chapter review](phase8g2-review.md)** | Extra High | Connected controller routes, loss and reload, boss comparison, isolated banner correction and paged event storage verified. See the [subsequent field review](phase8g2-stable.md). |
 | **8H1a · [Tatiana and gate research](phase8h1a.md)** | Extra High | Family scene, Taotie, rewards, workshop and relay evidence recorded. No playable extension. |
 | **8G2h–j · [Patrols and persistence](phase8-study.md)** | Extra High | Compare prescribed routes with both walks, test eight openings and inventory limits, cost an optional dictionary reader. Review encounter pressure first. |
-| **8H1a2 and 8H4a · [Gate and HP probes](phase8-study.md)** | Extra High | Native Gate flag tests and a guarded 65,535 HP experiment. Full campaign progression and Yama integration remain open. |
+| **8H1a2 and 8H4a · [Gate and HP probes](phase8-study.md)** | Extra High | Native Gate flag tests and a guarded 65,535 HP experiment. The summit trial now includes the guard. |
 | **8H1b · [Second block](phase8h1b.md)** | Extra High | Private playtest through Point 2. Verify Tatyana, the reward paths, Taotie Pattern development, all 39 battle pairs, both seal readings and safe returns. |
 | **8H1c–8H2b · [Third block](phase8h2b.md)** | Extra High | Private playtest through Point 3. Scene and railing fixes, fourth Gate, the Boy’s interlude, 52 patrols, Temple, Bridge, Wanderlust and the Expert Ring. |
 | **8H2c–8H2d · [Fourth block](phase8h2d.md)** | Extra High | Private through Point 4. Includes English window sizing, scene polish, 46 new patrols, Woodland, Zahhak, Deathshard and checkpoint returns. |
 | **8H2e · [Temple and Woodland revision](phase8h2e.md)** | Private review | Correct the stair route, tower outlines, flight and conversation depth. Compare with the preceding Point 4 build. |
-| **8H3 · Summit and integration** | Extra High · 4–7 | Resolve Yama's HP behavior and action logic, final reward and Sarah sequence. Exercise victory, loss, retreat restrictions, NG+ reset, all hero endings, optional content disabled and no new locks. |
-| **8I · Other story and selected fixes** | High to Extra High · 2–6 | Separate approval per scene or mechanic. Start with four-gate guidance and mayor choices. Verify hard-to-reach variants by script comparison, then by input. Require a reproducible bug and agreed behavior before changing stock mechanics. Defer platform conveniences. |
+| **8H3a–c · [Summit](phase8h3.md)** | Private review | Point 4, Yama at 65,535 HP, Sarah’s memory, Master Ring, repeat visits, loss and NG+ checks. |
+| **8H3d · [Integration](phase8h3d.md)** | Review complete | Anna through Yama, all eight leads, gate and relay checks, repeated NG+, original adventure comparisons and capacity. |
+| **8I1a · [Fourth Gate dream](phase8i1.md#fourth-gate)** | Private review | Four last-Gate routes, all eight leads, both eastern clues, solo and party rest, vision and return to Lance. |
+| **8I1b · [Kyrdlund mayor](phase8i1.md#kyrdlund)** | Private review | Trap and victory history, two or three choices, one-time 10,000 aurum compensation and repeat conversations. |
+| **8I2 · [Quest continuity](phase8i2.md)** | Investigation | Review Yang Fan’s timing bits, the circus ticket and jungle state, Muse’s bedside interaction and the two control quests before approving fixes. |
+| **8I3 · Battle mechanics** | High | Prioritize Wormhole. Compare the original Rev 1 and remaster behavior for each reported issue. Preserve intentional mechanics and review evidence before changing balance. |
+| **8I4 · Recruitment** | Closed | Preserve original recruitment limits, party and reserve behavior. No expansion, record recycling or save changes. |
+| **8I5 · Descriptions and optional stats** | Optional | Consider clearer spell and technique descriptions first. Consider showing equipment weight and formation speed only if useful and easy to fit. |
+| **8I6 · Final polish** | High | Review forest contact timing, battle sprite limits, item availability, encounter and AI differences, dialogue consistency and storage. |
 | **8J · Independent release review** | Extra High · 4–8 | Repeat clean and warm links, all three target suites, independent BPS application, exact differences, recovery, performance, older and current cores, explicit maps and physical smoke tests where available. Publish no private evidence. Report limitations before a release decision. |
 
 ### Resource envelopes
@@ -89,15 +96,21 @@ The upper estimate approaches the entire 528.5 KiB lower-window screen and excee
 | Medium | False matches, platform-specific changes or scope drift | Pin source versions, distinguish guides from executed evidence, compare native readers and Japanese scripts, require explicit decisions on uncertain changes. |
 | Medium | Translation dependency or private material enters public tree | Keep optional study separate, run file audit, regenerate from private inputs, exclude ROMs, game data, databases, saves and derived patches. |
 
-## Decisions and suggested next goal
+## Next goal
 
-1. Playtest the [independent save workflow](phase8d.md) on a dedicated 32 KiB board. Keep **No** selected on an unexpected first-use prompt. Physical hardware remains open.
-2. Review [inheritance](phase8e.md), especially repeated starter gear, the two sets after Herman’s transformation, the bank reset and SFC-specific limits. All three slots can be reused.
-3. Check [the item changes](phase8f.md) before deciding on the next phase. The workshop sale and staff substitution are playable. The other four accessories need permanent story rewards.
+Pause for [private player review](phase8i1.md#start-here) of the fourth Gate dream and the mayor. The approved [Maze integration](phase8h3d.md) remains separately available. No quest corrections, later work or publication have been approved in this pass.
 
-**For discussion after 8H2e · Review Point 4**
+Review the [8I2 evidence](phase8i2.md) before selecting corrections. The strongest candidate is the mismatch between Yang Fan’s battle result and the field event. Confirm the affected treasure guards first. The [latest capacity check](phase8i1.md#placement-and-remaining-space) leaves 2,748 usable bytes, with a largest span of 206 bytes and all local script IDs occupied.
 
-Try [the revised memory scenes](phase8h2e.md) with 33 and 42. Use [the fourth relay starts](phase8h2d.md#start-a-playtest) in the new folder to review the last checkpoint before the summit. The directory has 207 local IDs and 297 records overall.
+## Scope decisions for 8I and 8J
+
+**8I3.** Verify Wormhole activation, eligible spells, counters, target, cost and turn cleanup. Investigate evasion learning, shield and status interactions, transformed weapons and Commander Mode unlocks. Check escape and double charging against Rev 1 first. Keep clone techniques intact. Retain Elder Ape and Gel behavior pending evidence. Avoid importing reported remaster regressions in tactics, sword state or equipment duplication.
+
+**8I4 is closed.** The [party code](../src/code/membership.asm) allows six members. The [reserve service](../src/code/reserve_roster.asm) scans 27 minus party size. That leaves 21 reserve records with a full party. The [save tests](phase8-inheritance.md#measured-capacity-and-hazards) confirm the combined capacity. Event eligibility is separate. [SFC recruitment notes](https://w.atwiki.jp/aniwotawiki/pages/14666.html) count all eight protagonists from the start and report that many first-time joins close at 22 counted characters, with exceptions by character and event. Preserve those rules and existing NG+ behavior.
+
+**8I5 is a review only.** Compare spell and technique help against actual effects and available window space. Equipment weight and formation speed displays are lower priority. Leave storage organization, walk/run defaults, targeting, menu navigation and treasure presentation unchanged. Keep three manual slots. Exclude autosave and quick reset.
+
+**8I6 and 8J.** Revisit the [forest timing and battle sprite observations](phase8h3d.md#original-adventure-and-performance) and measure storage before optimizing. Carry the [save workflow](phase8d.md), [inheritance exceptions](phase8e.md) and [item changes](phase8f.md) into production regression tests. Verify the Enhanced patch independently and keep Japanese and English builds unchanged. Physical hardware checks remain open. Publication requires a separate decision.
 
 **Completed goal, 8C2 · Extra High**
 

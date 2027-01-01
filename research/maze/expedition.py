@@ -46,8 +46,8 @@ def cautious(g,open_cells,a,b,floor,routes):
     raise ValueError("Unreachable checkpoint")
 
 
-def paths(second=False,third=False,routes=(),fourth=False):
-    chunks = []
+def directions(second=False,third=False,routes=(),fourth=False):
+    rooms = {}
     for i,name in enumerate(ground.ROOMS[1:21 if fourth else 16 if third else 11 if second else 6],1):
         g = ground.read(name)
         start = ground.STARTS[name]
@@ -84,7 +84,13 @@ def paths(second=False,third=False,routes=(),fourth=False):
             if area in (901,906,911,916):
                 x,y = ground.point(name,(37,43) if area==901 else (44,46) if area==906 else (58,52) if area==911 else (58,42))
                 keys[128*y+x] = "a"
-            chunks.append(f"[{area}]="+probe.lua(keys))
+            rooms[area] = keys
+    return rooms
+
+
+def paths(second=False,third=False,routes=(),fourth=False):
+    chunks = [f"[{area}]="+probe.lua(keys)
+              for area,keys in directions(second,third,routes,fourth).items()]
     return "local paths={"+",".join(chunks)+"}\n"
 
 

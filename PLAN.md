@@ -173,7 +173,7 @@ The [storage guide](docs/storage.md) describes the private inputs for each build
 - [x] **8G2e–g** [Connected play, boss checks and event storage](docs/phase8g2-review.md). The Sphinx banner correction and paged reader remain independent experiments.
 - [x] **8H1a** [Second relay research](docs/phase8h1a.md). Trace the family scene, Taotie, grants, drops, development and gate states. No playable extension.
 - [x] **8G2h–j** [Patrols, repeated visits and dialogue compression](docs/phase8-study.md). Compare the first five floors, exercise all eight openings and measure optional storage.
-- [x] **8H1a2 and 8H4a** [Gate and Yama experiments](docs/phase8-study.md). Isolated native tests cover closure order and guarded healing at 65,535 HP. Campaign and boss integration remain open.
+- [x] **8H1a2 and 8H4a** [Gate and Yama experiments](docs/phase8-study.md). Isolated native tests cover closure order and guarded healing at 65,535 HP. See 8H3a–c for the private encounter.
 - [x] **8G2 combat review** [Check 20 battle layouts in both rendering modes](docs/phase8g2-formations.md) and estimate the remaining roaming groups.
 - [x] **8G2 battle graphics** [Chapter 1 revision](docs/phase8g2-stable.md). Resolve the nine flagged layouts, enforce the 20-block limit, check attacks and removals, and apply the approved Sphinx’s Riddle caption. Enemy stats and rosters stay unchanged.
 - [x] **8G2 field fixes** Restore walking poses for all six actors in [Khalid’s memory](docs/phase8g2-formations.md#khalids-memory). Verify the final poses and retry. Include the Sphinx on the initial 01 landing and check its absence after victory.
@@ -184,8 +184,16 @@ The [storage guide](docs/storage.md) describes the private inputs for each build
 - [x] **8H1c–8H2b** [Third relay playtest](docs/phase8h2b.md). Refine the first two memories and railing depth. Connect the Boy interlude, Floors 11–15, Wanderlust, the Expert Ring and Point 3.
 - [x] **8H2c–8H2d** [Fourth relay playtest](docs/phase8h2d.md). Refine scene depth, fit English windows, extend event dispatch and connect Point 3 through Floor 20, the Woodland, Zahhak, the Deathshard and Point 4.
 - [x] **8H2e** [Temple and Woodland](docs/phase8h2e.md). Fit bell outlines, restage the stairs, keep the flying enemy above the bell and bring the parents in front of the tree.
-- [ ] **8H3–I** Review Point 4 before starting the summit. Plan any additional story and mechanics changes separately.
-- [ ] **8J** Independent verification and patch, including recovery and compatibility evidence.
+- [x] **8H3a–c** [Summit playtest](docs/phase8h3.md). Connect Point 4, Yama, Sarah’s memory and the Master Ring. Check defeat, return visits, storage, reload and NG+ on disposable media.
+- [x] **8H3d** [Private integration](docs/phase8h3d.md). Player review complete. Keep the quiet pauses and Katarina’s short response. Track the forest timing and battle sprite observations in 8I6.
+- [ ] **8I1a** [Fourth Gate dream](docs/phase8i1.md#fourth-gate) ready for private review. Check the warning, individual responses and return to Lance.
+- [ ] **8I1b** [Kyrdlund mayor](docs/phase8i1.md#kyrdlund) ready for private review. Check the choice wording, reaction and one-time compensation.
+- [ ] **8I2** [Quest investigation](docs/phase8i2.md) complete for this pass. Review the evidence and remaining route gaps before deciding on corrections.
+- [ ] **8I3** Prioritize Wormhole. Reproduce other reported battle issues on Rev 1 before choosing fixes.
+- [x] **8I4** Closed by decision. Keep SFC recruitment rules, party size, reserve capacity and the existing save format.
+- [ ] **8I5** Consider clearer spell and technique descriptions. Equipment weight and formation speed displays are optional.
+- [ ] **8I6** Review encounter timing, sprite limits, item access, AI, dialogue consistency and cartridge space.
+- [ ] **8J** Integrate the selected work into the production build and independently verify the patch, recovery and compatibility before any release decision.
 
 See [the proposed goals, workload and exit tests](docs/phase8-roadmap.md). Preserve both production links and the English BPS byte for byte. Keep additions outside the matching and translation owners. Protect saves and require positive allocation evidence. No game changes are part of 8.1.
 

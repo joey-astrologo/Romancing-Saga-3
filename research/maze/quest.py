@@ -4,7 +4,7 @@ from struct import pack
 from english.build import read
 from research import require
 from tools import field_maps
-from . import aftermath, dialogue, party_names
+from . import aftermath, dialogue, intro_fix, party_names
 from .atlas import pointer
 from .episode import END
 from .field import probe
@@ -72,4 +72,11 @@ class Chapter(aftermath.Chapter):
     def link(self,cart):
         super().link(cart)
         diversion(cart)
-        party_names.install(cart,read(probe.OUT/"manifest.json")["ledger"])
+        ledger = read(probe.OUT/"manifest.json")["ledger"]
+        party_names.install(cart,ledger)
+        for p,data in intro_fix.edits(cart.stock,ledger).items():
+            end = p+len(data)
+            require(cart.image[p:end]==cart.stock[p:end] and
+                    all(end+2<=a or p>=b+2 for a,b,_ in cart.writes),"Intro patch overlap")
+            cart.image[p:end] = data
+            cart.writes.append((p,end,intro_fix.LABEL))

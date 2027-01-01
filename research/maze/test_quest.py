@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from enhanced.tests.integration import decode
-from . import aftermath, aftermath_guide, dialogue, party_names, party_release, quest, quest_guide
+from . import aftermath, aftermath_guide, dialogue, intro_fix, party_names, party_release, quest, quest_guide
 
 
 class QuestTests(unittest.TestCase):
@@ -62,6 +62,26 @@ class QuestTests(unittest.TestCase):
             body = bytearray([old])*0x249
             quest_guide.after_gon(body)
             self.assertEqual(body,bytes([old])*0x247+bytes([old|1,old]))
+
+    def test_intro_call(self):
+        rom = bytearray(0x52d900)
+        rom[0x52d838:0x52d845] = bytes.fromhex("c9c03b901bc9403eb016694099")
+        ledger = [(0x52d800,0x52d85c,"battle_calls_52D800","assembly"),
+                  (0x52d3e8,0x52d500,"mirror","shared"),(0x50955a,0x509d38,"mirror","shared")]
+        labels = {"battle":{"moves":[(0x3b8e,(0,"Twin Spike"))],"pad":{}},
+                  "windows":{"calls":{"82":[[0xd445,0xdd1d]],"80":[[0x9660,0x9cf8]]}}}
+        strips = (b"a"*128,b"b"*128)
+        with patch.object(intro_fix,"changes"),patch.object(intro_fix,"sources",return_value={"labels":labels}), \
+             patch.object(intro_fix,"font"),patch.object(intro_fix,"shout",return_value=(60,strips)), \
+             patch.object(intro_fix,"bubble",return_value=(9,33)):
+            edits = intro_fix.edits(rom,ledger)
+            self.assertEqual(edits,{0x52d839:b"\x8e",0x509680:b"".join(strips),
+                             0x52d4ce:bytes.fromhex("092180960097507f5253")+bytes(40)})
+            with self.assertRaises(ValueError):
+                intro_fix.edits(rom,ledger[:-1])
+            rom[0x509680] = 1
+            with self.assertRaises(ValueError):
+                intro_fix.edits(rom,ledger)
 
     def test_party_update(self):
         old = bytes(8388608)

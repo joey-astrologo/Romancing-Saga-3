@@ -620,3 +620,10 @@ party-names:
 .PHONY: party-release
 party-release:
 	@$(PYTHON) -B -m research.maze.party_release
+
+.PHONY: intro-release intro-check
+intro-release:
+	@$(PYTHON) -B -m research.maze.party_release --intro
+
+intro-check: intro-release
+	@PYTHONPATH=local/phase8/packages $(PYTHON) -Bu -m research.maze.intro_review

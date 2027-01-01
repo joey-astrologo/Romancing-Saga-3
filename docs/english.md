@@ -2,6 +2,19 @@
 
 The two editions share one source tree. Start with the [Japanese toolchain](walkthrough.md) and the verified, unheadered Japanese v1.1 dump. The English target links additional WLA-DX modules and compiled translation records to that verified output. English edits never enter the stock link. [Engineering results](phase7-report.md) · [Investigation log](phase7.md) · [Playtest checklist](#private-playtest)
 
+## Title demo update
+
+Leave the game running from startup for just under three minutes without pressing any buttons. In the second demo battle, Julian rides a dragon and calls out **Twin Spike!**. The [speech fix](../research/maze/intro_fix.py) uses the existing English attack name.
+
+After building both December 29 editions, run `make intro-release` to create the two combined ZIPs under `build/intro-release/`. These include the party name fix below. Use **one** BPS for your edition. Choose the clean Japanese v1.1 patch, the December 29 update, or the `update-from-party-names.bps` update if you already applied the January 1 name fix.
+
+| Edition | Party name fix input CRC32 | Combined ROM CRC32 | Combined ROM SHA-256 |
+| --- | --- | --- | --- |
+| Standard English | `141437E3` | `AA06154A` | `7caecef143239a22cc239b1329a672e0b95ba62b850f8e6dd57dc217c60b37d9` |
+| Enhanced 1.0 | `0F0E8E6A` | `6DCCE78E` | `2d0592fc24be849ca749bbcf5bf743508436873ae81705b32d6fe8ca64c90349` |
+
+With the private emulator setup, `make intro-check` rebuilds the ZIPs and [replays](../research/maze/intro_review.py) their patched outputs in Snes9x. It checks the lettering, compares the surrounding scene and samples the other demo attacks. See `rs3-en-before.png`, `rs3-en-after.png` and the corresponding `rs3-enhanced` captures in `build/intro-release/review/`.
+
 ## Party name fix
 
 The January 1 fix covers the party picker in Muse’s Dream and companion names in the battle command window. The [emulator comparison](phase8i2-review.md#battle-names) covers 41 name records. Run `make party-release` after building both December 29 editions to reproduce the [two archives](../research/maze/party_release.py) in `build/party-release/`. This separate target preserves the original builds for comparison.

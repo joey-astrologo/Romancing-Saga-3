@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from research import OUT, managed, require, space
 from . import (aftermath, aftermath_run as story, allrooms, field, footprint, integration,
-               party_names, quest, quest_review, starts, trials, visits)
+               intro_fix, party_names, quest, quest_review, starts, trials, visits)
 from .field import probe
 
 HOME = (OUT/"quest-review").resolve()
@@ -26,8 +26,12 @@ def audit(previous,control,accepted,baseline,chapter,ext):
     require(edits==[(end-len(quest.TAIL),end)] and changed==[end-24,end-17,end-10] and
             all((ext.stock[p],ext.raw[p])==(0x72,0x73) for p in changed),"Unexpected A10 edits")
     names = party_names.audit(ext.stock,ext.raw,ext.writes,ledger)
+    intro = intro_fix.edits(ext.stock,ledger)
+    require([(p,q) for p,q,k in ext.writes if k==intro_fix.LABEL]==
+            [(p,p+len(block)) for p,block in intro.items()] and
+            all(ext.raw[p:p+len(block)]==block for p,block in intro.items()),"Intro speech changed")
     pool = copy(ext)
-    pool.writes = [r for r in ext.writes if r[2] not in ("diversion event",party_names.LABEL)]
+    pool.writes = [r for r in ext.writes if r[2] not in ("diversion event",party_names.LABEL,intro_fix.LABEL)]
     pool,report = story.audit(previous,control,chapter,pool)
     old,new = accepted.vm,chapter.vm
     require(old.labels==new.labels and len(new.labels)==240 and
@@ -38,6 +42,7 @@ def audit(previous,control,accepted,baseline,chapter,ext):
     before = copy(baseline)
     before.writes = [r for r in before.writes if r[2]!="story event"]
     info = footprint.describe(before)
+    report["intro_edits"] = {f"{p:06X}":len(block) for p,block in intro.items()}
     report.update(story=STORY,name_edits=names,changed_records=diff,diversion_bytes=changed,
                   before={k:info[k] for k in ("available","largest","usable_ranges")})
     return pool,report

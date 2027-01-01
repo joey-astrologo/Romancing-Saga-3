@@ -68,6 +68,10 @@ Run `make party-names` after `make phase8i2` with the same emulator environment.
 
 Open `build/phase8/party-review/index.html` for the side-by-side captures. The English and Enhanced subfolders contain separate private candidate ROMs and patches. Both patches apply to clean Japanese v1.1. Ordinary build products and prior playtest folders stay unchanged. The standard English test uses a temporary 8 KiB battery and the Enhanced tests use disposable RS3N media.
 
+## Julian’s title demo
+
+Twin Spike at `$FD:3B8E` fell below the English battle speech lookup’s lower bound of `$3BC0`. The [fix](../research/maze/intro_fix.py) extends the directory back five slots and renders “Twin Spike!” with the existing font. Four empty slots preserve the original fallback for the intervening moves. The [combined release](english.md#title-demo-update) and new 8I2 builds share these edits. Existing playtest folders retain the earlier image.
+
 ## Fire Fortress and control quests
 
 **Keep the shortcut.** The [version comparison](https://www.kitcc.org/~pyansu/romasaga3.html) reports that it persists in the remaster. The [ticket route](https://snow-covered.com/saga/post-1247/) also works in the tested SFC conditions. With the circus placed in town 2 and Fairyville known, the paid and unpaid trials went from the booth through the regional map and atlas to Fairyville (553), then down the vine into the jungle (333). Payment reduced 100 aurum to 90 and left temporary flag AD at F. Walking away kept 100 and AD at zero.
@@ -81,7 +85,7 @@ Galatea’s active and cleared prayer states, all three Vanguard payments and th
 Run `make test-phase8i2` offline. With the [private setup](../DEVELOPMENT.md) used for 8I1, `make phase8i2` builds controls and the candidate, runs the checks and creates a new launcher folder. The [runner](../research/maze/quest_run.py) keeps `report.json`, `checks.json`, replay captures and traces under `build/phase8/quest-review/`. These are local review materials. No patch is packaged.
 
 - **Regression coverage** includes 58 groups and 93 story replays, four final Gate battles, 192 flag-order combinations, eight leads with both clue states, all party sizes, the mayor’s choices and money limits, reloads, New Game+, openings, Anna and Floor 10. Three Mesen samples covered 8,950 field interrupts without a reported sprite limit or late interrupt. This is emulator coverage. A full campaign, physical hardware and the [earlier timing observations](phase8h3d.md) remain outside these checks.
-- **Preservation** covers all 27 Maze maps, 178 patrol routes, 80 encounters, 392 earlier records and the hashes of Enhanced, 8H3d and 8I1. The 8I1 image still hashes to `6b8c8c8117ce07d42d309d5595d01f46b2dfb5f4d70dbe8885c8850eadff0073`. The candidate SHA-256 is `95cd8a51726eb5019ad0a5702e54daee3679c26b24a2dafab47d19331290ee06`.
+- **Preservation** covers all 27 Maze maps, 178 patrol routes, 80 encounters, 392 earlier records and the hashes of Enhanced, 8H3d and 8I1. The 8I1 image still hashes to `6b8c8c8117ce07d42d309d5595d01f46b2dfb5f4d70dbe8885c8850eadff0073`. The reviewed candidate before the title demo fix hashes to `95cd8a51726eb5019ad0a5702e54daee3679c26b24a2dafab47d19331290ee06`. The rebuilt image hashes to `262954a121baf39a3a8cd2739b58c4bad25a78b3b1e3ec0f537aa353856b0f80`. Only the speech edits and cartridge checksums changed.
 - **Space** in the 484,992-byte pool includes 475,737 payload bytes and 5,240 guard bytes. Of 4,015 raw free bytes, **2,479 are usable in 246 ranges**. The largest is **134 bytes**. Usable space fell by 269 bytes from 8I1. All 240 local event IDs remain occupied, with 460 records across eight pages.
 
 Pause here for player review. Check placement again before any 8I3 work.
